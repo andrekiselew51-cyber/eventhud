@@ -96,10 +96,12 @@ public class Plus {
         for (String t : lines) wide = Math.max(wide, mc.font.width(t));
         // над клавишами, слева внизу
         int y = h - 112 - lines.size() * 11;
+        Style.begin(g, "stats", 2, h - 112);
         UI.panel(g, 2, y, wide + 12, lines.size() * 11 + 4);
         for (String t : lines) {
             g.drawString(mc.font, t, 8, y + 3, UI.accent());
             y += 11;
         }
+        Style.end(g);
     }
 }

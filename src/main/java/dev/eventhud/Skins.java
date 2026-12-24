@@ -11,8 +11,10 @@ public class Skins {
     private static final int[] TOP = {0, 0x3B2A6B, 0x050A24, 0xF58FD0, 0x4A0A0A, 0x4FD8B0, 0x0B0018, 0};
     private static final int[] HORIZON = {0, 0xFF8A4A, 0x14204A, 0xFFD1EC, 0xB02818, 0xCFFFEA, 0x2A0A4A, 0};
 
-    static final String[] SWORD = {"обычный", "огненный", "ледяной", "аметист", "неон", "кровавый"};
-    private static final String[] SWORD_ID = {null, "fire", "ice", "amethyst", "neon", "blood"};
+    static final String[] SWORD = {"обычный", "огненный", "ледяной", "аметист", "неон", "кровавый",
+            "золотой", "изумруд", "галактика", "бездна"};
+    private static final String[] SKIN_ID = {null, "fire", "ice", "amethyst", "neon", "blood",
+            "gold", "emerald", "galaxy", "void"};
 
     public static int skyIndex() { return Math.floorMod(Config.INSTANCE.sky, SKY.length); }
 
@@ -37,11 +39,20 @@ public class Skins {
         return java.awt.Color.HSBtoRGB(hue, saturation, light) & 0xFFFFFF;
     }
 
+    /** Подменяет картинку меча, кирки, лопаты или топора в твоей руке. */
     public static ItemStack sword(ItemStack stack) {
-        int i = Math.floorMod(Config.INSTANCE.swordSkin, SWORD.length);
-        if (i == 0 || !stack.is(ItemTags.SWORDS)) return stack;
+        Config c = Config.INSTANCE;
+        String tool;
+        int skin;
+        if (stack.is(ItemTags.SWORDS)) { tool = "sword_"; skin = c.swordSkin; }
+        else if (stack.is(ItemTags.PICKAXES)) { tool = "pickaxe_"; skin = c.pickSkin; }
+        else if (stack.is(ItemTags.SHOVELS)) { tool = "shovel_"; skin = c.shovelSkin; }
+        else if (stack.is(ItemTags.AXES)) { tool = "axe_"; skin = c.axeSkin; }
+        else return stack;
+        int i = Math.floorMod(skin, SKIN_ID.length);
+        if (i == 0) return stack;
         ItemStack copy = stack.copy();
-        copy.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("eventhud", "sword_" + SWORD_ID[i]));
+        copy.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("eventhud", tool + SKIN_ID[i]));
         return copy;
     }
 

@@ -40,11 +40,13 @@ public class Info {
             String stats = String.format("%.1f / %.0f хп, броня %d", t.getHealth(), t.getMaxHealth(), t.getArmorValue());
             int wide = Math.max(mc.font.width(name), mc.font.width(stats)) + 12;
             int x = w / 2 + 16, y = h / 2 - 14;
+            Style.begin(g, "target", x, h / 2f);
             UI.panel(g, x, y, wide, 28);
             g.drawString(mc.font, name, x + 6, y + 4, 0xFFFFFFFF);
             g.drawString(mc.font, stats, x + 6, y + 15, UI.accent());
             float part = Math.max(0, Math.min(1, t.getHealth() / t.getMaxHealth()));
             g.fill(x + 3, y + 26, x + 3 + (int) ((wide - 6) * part), y + 27, 0xFFFF5555);
+            Style.end(g);
         }
 
         var lines = new ArrayList<String>();
@@ -62,11 +64,13 @@ public class Info {
             var chest = p.getItemBySlot(EquipmentSlot.CHEST);
             if (chest.is(Items.ELYTRA)) lines.add("Элитры: " + (chest.getMaxDamage() - chest.getDamageValue()));
         }
+        Style.begin(g, "info", w - 6, h / 2f - 40);
         int y = h / 2 - 40;
         for (String t : lines) {
             g.drawString(mc.font, t, w - mc.font.width(t) - 6, y, UI.accent());
             y += 11;
         }
+        Style.end(g);
 
         if (c.air && p.getAirSupply() < p.getMaxAirSupply())
             g.drawCenteredString(mc.font, "Воздух: " + Math.max(0, p.getAirSupply() / 20) + " с", w / 2, h / 2 + 80, 0xFF6BB8FF);
@@ -77,6 +81,7 @@ public class Info {
         // что лежит в рюкзаке, не открывая инвентарь
         if (c.inventory) {
             int x = w / 2 - 82, top = 60;
+            Style.begin(g, "inventory", w / 2f, top);
             UI.panel(g, x, top, 164, 56);
             var inv = p.getInventory();
             for (int i = 0; i < 27; i++) {
@@ -85,6 +90,7 @@ public class Info {
                 g.renderItem(stack, sx, sy);
                 g.renderItemDecorations(mc.font, stack, sx, sy);
             }
+            Style.end(g);
         }
     }
 }

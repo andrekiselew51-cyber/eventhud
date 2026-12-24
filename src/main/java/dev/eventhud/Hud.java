@@ -12,7 +12,11 @@ public class Hud {
     static void draw(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         Config c = Config.INSTANCE;
         if (c.arrows) arrows(g, mc, delta);
-        if (c.compass) compass(g, mc);
+        if (c.compass) {
+            Style.begin(g, "compass", g.guiWidth() / 2f, 3);
+            compass(g, mc);
+            Style.end(g);
+        }
     }
 
     // Только данные ванильной полосы локатора: сидящих, невидимых
@@ -37,14 +41,15 @@ public class Hud {
 
     private static void compass(GuiGraphics g, Minecraft mc) {
         int cx = g.guiWidth() / 2;
-        UI.round(g, cx - 100, 3, 200, 19, UI.BG);
+        int half = Config.INSTANCE.compassWidth;
+        if (Style.current == null || !Style.current.noBg) UI.round(g, cx - half, 3, half * 2, 19, UI.BG);
         float yaw = mc.player.getYRot();
         String[] names = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
         for (int a = 0; a < 360; a += 15) {
             float d = net.minecraft.util.Mth.wrapDegrees(a - yaw);
-            if (Math.abs(d) > 92) continue;
+            if (Math.abs(d) > half - 8) continue;
             int x = cx + Math.round(d);
-            int alpha = (int) (255 - Math.abs(d) * 2) << 24;
+            int alpha = (int) (255 - Math.abs(d) * 200 / half) << 24;
             if (a % 45 == 0)
                 g.drawCenteredString(mc.font, names[a / 45], x, 8, alpha | (a % 90 == 0 ? 0xFFFFFF : 0xA0A0B8));
             else g.fill(x, 10, x + 1, 14, alpha | 0x808098);
@@ -52,10 +57,11 @@ public class Hud {
         // метки прямо на компасе
         var p = mc.player;
         for (Config.Mark m : Config.INSTANCE.marks) {
+            if (!Config.INSTANCE.compassMarks) break;
             if (!m.dim().equals(EventHud.dim(mc))) continue;
             double dx = m.x() + 0.5 - p.getX(), dz = m.z() + 0.5 - p.getZ();
             float d = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
-            if (Math.abs(d) < 95) g.fill(cx + (int) d - 1, 18, cx + (int) d + 2, 21, 0xFFFFFF55);
+            if (Math.abs(d) < half - 5) g.fill(cx + (int) d - 1, 18, cx + (int) d + 2, 21, 0xFFFFFF55);
         }
         g.fill(cx - 1, 3, cx + 2, 6, UI.accent());
     }

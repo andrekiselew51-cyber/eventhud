@@ -30,6 +30,14 @@ public class Config {
     public boolean saturation = true, attackBar, itemCooldown = true, heldItem, hungerWarn = true;
     public boolean targetInfo, gameTime, weather, date, xp, online, height, fall = true, elytra = true;
     public boolean air = true, bowPower = true, inventory, hideScoreboard, hideBossBar, hideEffectIcons;
+    public java.util.Map<String, Style.S> styles = new java.util.HashMap<>();
+    public boolean gps = true, gpsXyz = true, gpsDir = true, gpsBiome = true, gpsMarks = true, compassMarks = true;
+    public int compassWidth = 100;
+    public int pickSkin, shovelSkin, axeSkin;
+    public double swingPower = 1, wingSpeed = 1, wingHeight;
+    public int menuTheme = 1;
+    public double menuOpacity = 0.75;
+    public boolean menuAnim = true;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();

@@ -21,6 +21,7 @@ public class Extras {
         if (c.cps) lines.add("CPS " + Tools.cps());
         if (c.timer) lines.add(Tools.time());
         int y0 = 5;
+        Style.begin(g, "fps", w - 3, 2);
         if (!lines.isEmpty()) {
             int wide = 0;
             for (String t : lines) wide = Math.max(wide, mc.font.width(t));
@@ -31,9 +32,15 @@ public class Extras {
             }
             y0 += 8;
         }
-        if (c.counters) Hud.counters(g, mc, y0);
+        Style.end(g);
+        if (c.counters) {
+            Style.begin(g, "counters", w - 5, y0);
+            Hud.counters(g, mc, y0);
+            Style.end(g);
+        }
         g.pose().popMatrix();
         if (c.armor) {
+            Style.begin(g, "armor", w - 4, h - 112);
             int y = h - 112;
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
@@ -50,10 +57,12 @@ public class Extras {
                 }
                 y += 19;
             }
+            Style.end(g);
         }
         if (c.keys) {
             g.pose().pushMatrix();
             g.pose().translate(c.keysX, c.keysY);
+            Style.begin(g, "keys", 5, h - 14);
             var o = mc.options;
             key(g, mc, 0, "W", "", o.keyUp.isDown(), 29, h - 100, 22, 22);
             key(g, mc, 1, "A", "", o.keyLeft.isDown(), 5, h - 76, 22, 22);
@@ -63,9 +72,14 @@ public class Extras {
             key(g, mc, 5, "ПКМ", Tools.rcps() + " cps", o.keyUse.isDown(), 41, h - 52, 34, 22);
             key(g, mc, 6, "ПРОБЕЛ", "", o.keyJump.isDown(), 5, h - 28, 46, 14);
             key(g, mc, 7, "SHIFT", "", o.keyShift.isDown(), 53, h - 28, 22, 14);
+            Style.end(g);
             g.pose().popMatrix();
         }
-        if (c.crosshair) crosshair(g, w / 2, h / 2, c.crosshairStyle, Config.COLORS[c.color]);
+        if (c.crosshair) {
+            Style.begin(g, "crosshair", w / 2f, h / 2f);
+            crosshair(g, w / 2, h / 2, c.crosshairStyle, UI.accent());
+            Style.end(g);
+        }
     }
 
     static final String[] STYLES = {"крестик", "мини", "точка", "крест+точка", "квадрат", "X", "круг", "T"};

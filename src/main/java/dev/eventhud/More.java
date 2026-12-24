@@ -52,12 +52,17 @@ public class More {
         Config c = Config.INSTANCE;
         int color = Config.COLORS[c.color];
         if (c.clock) {
+            Style.begin(g, "clock", g.guiWidth() / 2f, 3);
+            color = Style.color(color);
             String t = LocalTime.now().format(TIME) + "  День " + mc.level.getDayTime() / 24000;
             int top = c.compass ? 25 : 3, wide = mc.font.width(t) + 12;
             UI.round(g, g.guiWidth() / 2 - wide / 2, top, wide, 14, UI.BG);
             g.drawCenteredString(mc.font, t, g.guiWidth() / 2, top + 3, color);
+            Style.end(g);
         }
         if (c.effects) {
+            Style.begin(g, "effects", 2, g.guiHeight() / 2f - 30);
+            color = Style.color(Config.COLORS[c.color]);
             int y = g.guiHeight() / 2 - 30;
             for (var e : mc.player.getActiveEffects()) {
                 String time = e.isInfiniteDuration() ? "∞" : e.getDuration() / 20 + " с";
@@ -66,6 +71,7 @@ public class More {
                 g.drawString(mc.font, text, 7, y, color);
                 y += 15;
             }
+            Style.end(g);
         }
         if (c.armorWarn)
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,

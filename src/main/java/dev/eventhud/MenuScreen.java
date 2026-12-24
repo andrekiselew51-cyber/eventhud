@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"Руки", "Меч", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо"};
-    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8;
+    private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню"};
+    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9;
     private static final int W = 416, H = 232, ROWS = 7;
 
     /** Одна настройка: вкладка, подпись (по ней идёт поиск) и как создать её кнопку. */
@@ -32,6 +32,18 @@ public class MenuScreen extends Screen {
     private final java.util.Map<AbstractWidget, BooleanSupplier> switches = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> anim = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> glow = new java.util.HashMap<>();
+    private final List<AbstractWidget> gears = new ArrayList<>();
+    private static final java.util.Map<String, String> SETTINGS = java.util.Map.ofEntries(
+            java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Компас", "compass"),
+            java.util.Map.entry("FPS и скорость", "fps"), java.util.Map.entry("CPS", "fps"),
+            java.util.Map.entry("Клавиши", "keys"), java.util.Map.entry("Прочность брони", "armor"),
+            java.util.Map.entry("Счётчики предметов", "counters"), java.util.Map.entry("Часы", "clock"),
+            java.util.Map.entry("Таймеры зелий", "effects"), java.util.Map.entry("Свободные слоты", "stats"),
+            java.util.Map.entry("Статистика", "stats"), java.util.Map.entry("Кто под прицелом", "target"),
+            java.util.Map.entry("Рюкзак на экране", "inventory"), java.util.Map.entry("Свой прицел", "crosshair"),
+            java.util.Map.entry("Время мира", "info"), java.util.Map.entry("Погода", "info"),
+            java.util.Map.entry("Дата", "info"), java.util.Map.entry("Опыт", "info"),
+            java.util.Map.entry("Игроков онлайн", "info"), java.util.Map.entry("Высота", "info"));
 
     public MenuScreen() { super(Component.literal("EventHUD")); }
 
@@ -42,6 +54,7 @@ public class MenuScreen extends Screen {
         switches.clear();
         anim.clear();
         glow.clear();
+        gears.clear();
         left = width / 2 - W / 2;
         top = Math.max(2, height / 2 - H / 2);
 
@@ -58,7 +71,7 @@ public class MenuScreen extends Screen {
 
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
-            tabs.add(addWidget(button(TABS[i], left + 8, top + 32 + i * 22, 74, () -> {
+            tabs.add(addWidget(button(TABS[i], left + 8, top + 29 + i * 20, 74, () -> {
                 tab = t;
                 scroll = 0;
                 query = "";
@@ -83,6 +96,13 @@ public class MenuScreen extends Screen {
             var w = shown.get(i).factory().create(x0 + (i % columns) * (cell + 6),
                     y0 + (i / columns - scroll) * 27, cell);
             drawn.add(addWidget(w));
+            String id = SETTINGS.get(shown.get(i).label().get());
+            if (id != null) {
+                String title = shown.get(i).label().get();
+                w.setWidth(cell - 22);
+                gears.add(addWidget(button("⚙", w.getX() + cell - 20, w.getY(), 20,
+                        () -> minecraft.setScreen(new StyleScreen(this, id, title)))));
+            }
         }
         if (!query.isEmpty()) setFocused(search);
     }
@@ -101,6 +121,10 @@ public class MenuScreen extends Screen {
 
         cycle(SWORD, "Анимация меча", Swords.NAMES, () -> c.swingStyle, i -> c.swingStyle = i);
         cycle(SWORD, "Скин меча", Skins.SWORD, () -> c.swordSkin, i -> c.swordSkin = i);
+        cycle(SWORD, "Скин кирки", Skins.SWORD, () -> c.pickSkin, i -> c.pickSkin = i);
+        cycle(SWORD, "Скин лопаты", Skins.SWORD, () -> c.shovelSkin, i -> c.shovelSkin = i);
+        cycle(SWORD, "Скин топора", Skins.SWORD, () -> c.axeSkin, i -> c.axeSkin = i);
+        slider(SWORD, "Сила анимации", 0.3, 2, c.swingPower, v -> c.swingPower = v);
         slider(SWORD, "Скорость взмаха", 0.25, 3, c.swingSpeed, v -> c.swingSpeed = v);
         slider(SWORD, "Размер меча", 0.5, 2, c.swordSize, v -> c.swordSize = v);
         toggle(SWORD, "Парящий меч", () -> c.swordFloat, () -> c.swordFloat = !c.swordFloat);
@@ -123,11 +147,14 @@ public class MenuScreen extends Screen {
         toggle(COSMETIC, "Крылья", () -> c.wings, () -> c.wings = !c.wings);
         cycle(COSMETIC, "Вид крыльев", Skins.WINGS, () -> c.wingStyle, i -> c.wingStyle = i);
         slider(COSMETIC, "Размер крыльев", 0.5, 1.8, c.wingSize, v -> c.wingSize = v);
+        slider(COSMETIC, "Взмах крыльев", 0, 3, c.wingSpeed, v -> c.wingSpeed = v);
+        slider(COSMETIC, "Высота крыльев", -0.4, 0.4, c.wingHeight, v -> c.wingHeight = v);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
         String[] colors = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
         cycle(COSMETIC, "Цвет меню", colors, () -> c.color, i -> c.color = i);
 
+        toggle(HUD, "GPS", () -> c.gps, () -> c.gps = !c.gps);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
@@ -188,6 +215,13 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Скрыть таблицу справа", () -> c.hideScoreboard, () -> c.hideScoreboard = !c.hideScoreboard);
         toggle(INFO, "Скрыть полосу босса", () -> c.hideBossBar, () -> c.hideBossBar = !c.hideBossBar);
         toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
+
+        String[] themes = {"тёмное", "стекло", "3D", "неон"};
+        cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
+        slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
+        toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
+        String[] accents = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
+        cycle(MENU, "Цвет", accents, () -> c.color, i -> c.color = i);
 
         toggle(MARKS, "Маяк на метке", () -> c.beacon, () -> c.beacon = !c.beacon);
         toggle(MARKS, "Метка смерти", () -> c.deathMark, () -> c.deathMark = !c.deathMark);
@@ -275,12 +309,27 @@ public class MenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        opened += (1 - opened) * Math.min(1f, delta * 0.35f);
+        Config c = Config.INSTANCE;
+        opened += (1 - opened) * (c.menuAnim ? Math.min(1f, delta * 0.35f) : 1);
+        int theme = Math.floorMod(c.menuTheme, 4);
+        int alpha = (int) (c.menuOpacity * 255) << 24;
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int grow = Math.round((1 - opened) * 14);
-        UI.round(g, left - 2 + grow, top - 2 + grow, W + 4 - grow * 2, H + 4 - grow * 2, 0x50000000 | soft);
-        UI.round(g, left + grow, top + grow, W - grow * 2, H - grow * 2, 0xF20C0C14);
-        UI.round(g, left + 4, top + 4, 82, H - 8, 0xFF14141F);
+        if (theme == 2) // толщина панели
+            for (int i = 6; i > 0; i--)
+                UI.round(g, left + i, top + i, W, H, 0xFF000000 | (0x05050A + (6 - i) * 0x040406));
+        if (theme == 3) // свечение
+            for (int i = 6; i > 0; i--)
+                UI.round(g, left - i, top - i, W + i * 2, H + i * 2, ((7 - i) * 14) << 24 | soft);
+        else UI.round(g, left - 1 + grow, top - 1 + grow, W + 2 - grow * 2, H + 2 - grow * 2,
+                (theme == 1 ? 0x70FFFFFF : 0x50000000 | soft));
+        UI.round(g, left + grow, top + grow, W - grow * 2, H - grow * 2,
+                alpha | (theme == 1 ? 0x3A4458 : theme == 2 ? 0x1C1C2A : theme == 3 ? 0x05050A : 0x0C0C14));
+        UI.round(g, left + 4, top + 4, 82, H - 8, theme == 1 ? 0x22FFFFFF : 0x60202030);
+        if (theme == 1) { // блики на стекле
+            g.fillGradient(left + 2, top + 2, left + W - 2, top + 70, 0x30FFFFFF, 0x00FFFFFF);
+            g.fill(left + 3, top + 1, left + W - 3, top + 2, 0x80FFFFFF);
+        }
         g.fillGradient(left + 90, top + 4, left + W - 4, top + 30, 0x55000000 | soft, soft);
         g.drawString(font, "§lEventHUD", left + 14, top + 13, accent, false);
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
@@ -291,12 +340,13 @@ public class MenuScreen extends Screen {
             var w = tabs.get(i);
             boolean active = i == tab && query.isBlank();
             float k = glow(w, active || w.isMouseOver(mouseX, mouseY), delta);
-            UI.round(g, w.getX(), w.getY(), w.getWidth(), 20, ((int) (k * (active ? 90 : 45)) << 24) | soft);
+            UI.round(g, w.getX(), w.getY(), w.getWidth(), 19, ((int) (k * (active ? 90 : 45)) << 24) | soft);
             if (active) g.fill(w.getX(), w.getY() + 4, w.getX() + 2, w.getY() + 16, accent);
             g.drawString(font, TABS[i], w.getX() + 8 + Math.round(k * 3), w.getY() + 6,
                     active ? 0xFFFFFFFF : 0xFF9A9AAE, false);
         }
         for (var w : drawn) card(g, w, mouseX, mouseY, delta);
+        for (var w : gears) card(g, w, mouseX, mouseY, delta);
 
         boolean preview = query.isBlank() && tab == COSMETIC;
         if (preview) preview(g);
@@ -327,7 +377,19 @@ public class MenuScreen extends Screen {
         int x = w.getX(), y = w.getY(), wide = w.getWidth();
         float k = glow(w, w.isMouseOver(mouseX, mouseY), delta);
         UI.round(g, x - 1, y - 1, wide + 2, 24, ((int) (k * 150) << 24) | soft);
-        UI.round(g, x, y, wide, 22, 0xFF1A1A27);
+        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 4);
+        if (theme == 1) {
+            UI.round(g, x, y, wide, 22, 0x26FFFFFF);
+            g.fill(x + 3, y, x + wide - 3, y + 1, 0x55FFFFFF);
+        } else if (theme == 2) {
+            UI.round(g, x + 2, y + 3, wide, 22, 0xFF05050A);
+            UI.round(g, x, y, wide, 22, k > 0.5f ? 0xFF34344C : 0xFF29293C);
+            g.fill(x + 2, y, x + wide - 2, y + 1, 0xFF55557A);
+            g.fill(x + 2, y + 21, x + wide - 2, y + 22, 0xFF14141F);
+        } else if (theme == 3) {
+            UI.round(g, x, y, wide, 22, 0x90000000 | soft);
+            UI.round(g, x + 1, y + 1, wide - 2, 20, 0xFF08080F);
+        } else UI.round(g, x, y, wide, 22, 0xFF1A1A27);
         String text = w.getMessage().getString();
         var on = switches.get(w);
         if (w instanceof Slider slider) {
@@ -341,7 +403,12 @@ public class MenuScreen extends Screen {
             float now = anim.getOrDefault(w, goal);
             now += (goal - now) * Math.min(1f, delta * 0.6f);
             anim.put(w, now);
-            g.drawString(font, font.plainSubstrByWidth(text, wide - 36), x + 7, y + 7, 0xFFFFFFFF);
+            float fit = Math.min(1f, (wide - 38f) / font.width(text));
+            g.pose().pushMatrix();
+            g.pose().translate(x + 6, y + 11);
+            g.pose().scale(fit, fit);
+            g.drawString(font, text, 0, -4, 0xFFFFFFFF);
+            g.pose().popMatrix();
             UI.round(g, x + wide - 28, y + 6, 22, 10, goal == 1 ? accent : 0xFF45455C);
             UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, goal == 1 ? 0xFF101018 : 0xFFFFFFFF);
         } else {

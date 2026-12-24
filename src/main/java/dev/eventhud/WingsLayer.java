@@ -40,7 +40,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         Config c = Config.INSTANCE;
         var me = Minecraft.getInstance().player;
         if (!c.wings || state.isInvisible || me == null || state.id != me.getId()) return;
-        float flap = (float) (0.45 + 0.25 * Math.sin(state.ageInTicks * 0.15));
+        float flap = (float) (0.45 + 0.25 * Math.sin(state.ageInTicks * 0.15 * c.wingSpeed));
         float size = (float) c.wingSize;
         var type = RenderTypes.entityCutoutNoCull(texture(c.wingStyle));
         pose.pushPose();
@@ -48,7 +48,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         for (int side = -1; side <= 1; side += 2) {
             int s = side;
             pose.pushPose();
-            pose.translate(s * 0.08f, 0.2f, 0.15f);
+            pose.translate(s * 0.08f, 0.2f - (float) c.wingHeight, 0.15f);
             pose.mulPose(Axis.YP.rotation(-s * flap));
             pose.scale(size, size, size);
             nodes.submitCustomGeometry(pose, type, (matrix, buffer) -> {

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public class UI {
     static final int BG = 0xB012121C;
 
-    static int accent() { return Config.COLORS[Config.INSTANCE.color]; }
+    static int accent() { return Style.color(Config.COLORS[Config.INSTANCE.color]); }
 
     static void round(GuiGraphics g, int x, int y, int w, int h, int col) {
         g.fill(x + 2, y, x + w - 2, y + 1, col);
@@ -17,6 +17,7 @@ public class UI {
     }
 
     static void panel(GuiGraphics g, int x, int y, int w, int h) {
+        if (Style.current != null && Style.current.noBg) return;
         round(g, x + 1, y + 2, w, h, 0x50000000);           // тень
         round(g, x, y, w, h, BG);
         g.fillGradient(x + 1, y + 1, x + w - 1, y + h / 2, 0x22FFFFFF, 0x00FFFFFF); // блик
