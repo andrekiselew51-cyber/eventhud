@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"Руки", "Меч", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки"};
-    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7;
+    private static final String[] TABS = {"Руки", "Меч", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо"};
+    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8;
     private static final int W = 416, H = 232, ROWS = 7;
 
     /** Одна настройка: вкладка, подпись (по ней идёт поиск) и как создать её кнопку. */
@@ -58,7 +58,7 @@ public class MenuScreen extends Screen {
 
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
-            tabs.add(addWidget(button(TABS[i], left + 8, top + 34 + i * 23, 74, () -> {
+            tabs.add(addWidget(button(TABS[i], left + 8, top + 32 + i * 22, 74, () -> {
                 tab = t;
                 scroll = 0;
                 query = "";
@@ -172,6 +172,22 @@ public class MenuScreen extends Screen {
             action(CLIENT, "Сохранить " + id, () -> Config.saveProfile(id));
             action(CLIENT, "Включить " + id, () -> { Config.loadProfile(id); rebuildWidgets(); });
         }
+
+        toggle(INFO, "Кто под прицелом", () -> c.targetInfo, () -> c.targetInfo = !c.targetInfo);
+        toggle(INFO, "Рюкзак на экране", () -> c.inventory, () -> c.inventory = !c.inventory);
+        toggle(INFO, "Время мира", () -> c.gameTime, () -> c.gameTime = !c.gameTime);
+        toggle(INFO, "Погода", () -> c.weather, () -> c.weather = !c.weather);
+        toggle(INFO, "Дата", () -> c.date, () -> c.date = !c.date);
+        toggle(INFO, "Опыт", () -> c.xp, () -> c.xp = !c.xp);
+        toggle(INFO, "Игроков онлайн", () -> c.online, () -> c.online = !c.online);
+        toggle(INFO, "Высота", () -> c.height, () -> c.height = !c.height);
+        toggle(INFO, "Высота падения", () -> c.fall, () -> c.fall = !c.fall);
+        toggle(INFO, "Прочность элитр", () -> c.elytra, () -> c.elytra = !c.elytra);
+        toggle(INFO, "Воздух под водой", () -> c.air, () -> c.air = !c.air);
+        toggle(INFO, "Натяжение лука", () -> c.bowPower, () -> c.bowPower = !c.bowPower);
+        toggle(INFO, "Скрыть таблицу справа", () -> c.hideScoreboard, () -> c.hideScoreboard = !c.hideScoreboard);
+        toggle(INFO, "Скрыть полосу босса", () -> c.hideBossBar, () -> c.hideBossBar = !c.hideBossBar);
+        toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
 
         toggle(MARKS, "Маяк на метке", () -> c.beacon, () -> c.beacon = !c.beacon);
         toggle(MARKS, "Метка смерти", () -> c.deathMark, () -> c.deathMark = !c.deathMark);
@@ -327,7 +343,7 @@ public class MenuScreen extends Screen {
             anim.put(w, now);
             g.drawString(font, font.plainSubstrByWidth(text, wide - 36), x + 7, y + 7, 0xFFFFFFFF);
             UI.round(g, x + wide - 28, y + 6, 22, 10, goal == 1 ? accent : 0xFF45455C);
-            UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, 0xFFFFFFFF);
+            UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, goal == 1 ? 0xFF101018 : 0xFFFFFFFF);
         } else {
             g.drawCenteredString(font, text, x + wide / 2, y + 7, 0xFFFFFFFF);
         }

@@ -32,6 +32,7 @@ public class EventHud implements ClientModInitializer {
         Plus.register();
         WingsLayer.register();
         Helpers.register();
+        Info.register();
         Tools.register(cat);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "marks"), (g, delta) -> draw(g, delta));
     }
