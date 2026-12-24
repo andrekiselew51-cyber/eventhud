@@ -46,21 +46,4 @@ public class Skins {
     }
 
     static final String[] WINGS = {"ангел", "демон", "бабочка", "пламя", "лёд", "радуга"};
-    private static final String[] FEATHER = {"...####.", ".######.", "########", "######..", "#####...", "###.....", "##......"};
-    private static final String[] BAT = {"......##", "...#####", ".#######", "########", "##.##.##", "#...#..#", "........"};
-    private static final String[] BUTTERFLY = {".....###", "..######", "########", "####....", "######..", ".#####..", "..###..."};
-
-    /** Маска одного крыла: слева направо = от спины наружу. */
-    static String[] wingShape(int i) { return i == 1 ? BAT : i == 2 ? BUTTERFLY : FEATHER; }
-
-    static int wingColor(int i, int x, int row) {
-        return switch (i) {
-            case 1 -> row < 2 ? 0x200008 : 0x8A0A14;
-            case 2 -> (x + row) % 3 == 0 ? 0x201030 : x > 4 ? 0xFF66CC : 0xAA55FF;
-            case 3 -> x > 5 ? 0xFFE040 : x > 2 ? 0xFF8010 : 0xD02000;
-            case 4 -> x > 4 ? 0xE8FBFF : 0x5AA9FF;
-            case 5 -> java.awt.Color.HSBtoRGB(x / 8f, 0.8f, 1f) & 0xFFFFFF;
-            default -> 0xFFFFFF;
-        };
-    }
 }

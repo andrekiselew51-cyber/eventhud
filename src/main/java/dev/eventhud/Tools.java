@@ -75,23 +75,6 @@ public class Tools {
             var dust = new DustParticleOptions(Config.COLORS[c.color] & 0xFFFFFF, 0.8f);
             double yaw = Math.toRadians(p.yBodyRot);
             double fx = -Math.sin(yaw), fz = Math.cos(yaw);
-            if (c.wings && p.tickCount % 3 == 0) {
-                int style = Math.floorMod(c.wingStyle, Skins.WINGS.length);
-                String[] shape = Skins.wingShape(style);
-                // взмах: концы крыльев ходят вперёд-назад
-                double flap = Math.sin(p.tickCount * 0.25) * 0.05;
-                for (int row = 0; row < shape.length; row++)
-                    for (int x = 0; x < shape[row].length(); x++) {
-                        if (shape[row].charAt(x) != '#') continue;
-                        var wing = new DustParticleOptions(Skins.wingColor(style, x, row), 0.55f);
-                        double back = 0.32 + x * (0.03 + flap);
-                        for (int side = -1; side <= 1; side += 2) {
-                            double out = side * (0.15 + x * 0.14);
-                            mc.level.addParticle(wing, p.getX() - fx * back + fz * out, p.getY() + 1.75 - row * 0.15,
-                                    p.getZ() - fz * back - fx * out, 0, 0, 0);
-                        }
-                    }
-            }
             if (c.swordTrail && p.swinging && p.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
                 var look = p.getLookAngle();
                 for (int i = -3; i <= 3; i++)

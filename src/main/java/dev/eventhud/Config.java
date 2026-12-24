@@ -24,6 +24,10 @@ public class Config {
     public int outline = 1;
     public double outlineWidth = 1;
     public boolean combo = true, reach = true;
+    public int swingStyle;
+    public boolean swordFloat;
+    public double wingSize = 1;
+    public boolean saturation = true, attackBar, itemCooldown = true, heldItem, hungerWarn = true;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();

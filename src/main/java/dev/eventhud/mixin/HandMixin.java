@@ -39,6 +39,9 @@ public class HandMixin {
             pose.scale(s, s, s);
             pose.translate(-px, 0.52, 0.72);
         }
+        if (stack.is(net.minecraft.tags.ItemTags.SWORDS))
+            dev.eventhud.Swords.apply(pose, right, c.noSwing ? 0 : player.getAttackAnim(frame)
+                    * (hand == player.swingingArm ? 1 : 0), player.tickCount + frame);
     }
 
     @Inject(method = "renderArmWithItem", at = @At("RETURN"))
@@ -51,7 +54,13 @@ public class HandMixin {
     private ItemStack eventhud$skin(ItemStack stack) { return dev.eventhud.Skins.sword(stack); }
 
     @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
-    private float swing(float attack) { return Config.INSTANCE.noSwing ? 0 : attack; }
+    private float swing(float attack) {
+        // свой стиль заменяет обычный взмах меча
+        var me = net.minecraft.client.Minecraft.getInstance().player;
+        boolean custom = Config.INSTANCE.swingStyle != 0 && me != null
+                && me.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS);
+        return Config.INSTANCE.noSwing || custom ? 0 : attack;
+    }
 
     @ModifyVariable(method = "renderArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 3)
     private float equip(float height) { return Config.INSTANCE.noEquip ? 0 : height; }
