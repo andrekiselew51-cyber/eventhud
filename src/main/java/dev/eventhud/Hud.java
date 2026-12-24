@@ -1,0 +1,90 @@
+package dev.eventhud;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Стрелки локатора, компас и счётчики предметов. */
+public class Hud {
+    static void draw(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
+        Config c = Config.INSTANCE;
+        if (c.arrows) arrows(g, mc, delta);
+        if (c.compass) compass(g, mc);
+    }
+
+    // Только данные ванильной полосы локатора: сидящих, невидимых
+    // и при выключенном локаторе сервер сюда не присылает
+    private static void arrows(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
+        var me = mc.getCameraEntity();
+        if (me == null || mc.level == null) return;
+        int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
+        mc.player.connection.getWaypointManager().forEachWaypoint(me, point -> {
+            var id = point.id().left();
+            if (id.isEmpty() || id.get().equals(me.getUUID())) return;
+            double angle = point.yawAngleToCamera(mc.level, mc.gameRenderer.getMainCamera(),
+                    e -> delta.getGameTimeDeltaPartialTick(true));
+            g.pose().pushMatrix();
+            g.pose().translate(cx, cy);
+            g.pose().rotate((float) Math.toRadians(angle));
+            for (int i = 0; i < 6; i++) g.fill(-i - 1, -31 + i, i + 1, -30 + i, 0xA0000000);
+            for (int i = 0; i < 5; i++) g.fill(-i, -30 + i, i, -29 + i, UI.accent());
+            g.pose().popMatrix();
+        });
+    }
+
+    private static void compass(GuiGraphics g, Minecraft mc) {
+        int cx = g.guiWidth() / 2;
+        UI.round(g, cx - 100, 3, 200, 19, UI.BG);
+        float yaw = mc.player.getYRot();
+        String[] names = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
+        for (int a = 0; a < 360; a += 15) {
+            float d = net.minecraft.util.Mth.wrapDegrees(a - yaw);
+            if (Math.abs(d) > 92) continue;
+            int x = cx + Math.round(d);
+            int alpha = (int) (255 - Math.abs(d) * 2) << 24;
+            if (a % 45 == 0)
+                g.drawCenteredString(mc.font, names[a / 45], x, 8, alpha | (a % 90 == 0 ? 0xFFFFFF : 0xA0A0B8));
+            else g.fill(x, 10, x + 1, 14, alpha | 0x808098);
+        }
+        // метки прямо на компасе
+        var p = mc.player;
+        for (Config.Mark m : Config.INSTANCE.marks) {
+            if (!m.dim().equals(EventHud.dim(mc))) continue;
+            double dx = m.x() + 0.5 - p.getX(), dz = m.z() + 0.5 - p.getZ();
+            float d = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
+            if (Math.abs(d) < 95) g.fill(cx + (int) d - 1, 18, cx + (int) d + 2, 21, 0xFFFFFF55);
+        }
+        g.fill(cx - 1, 3, cx + 2, 6, UI.accent());
+    }
+
+    static int counters(GuiGraphics g, Minecraft mc, int y) {
+        boolean refresh = System.currentTimeMillis() - counted > 250;
+        if (refresh) counted = System.currentTimeMillis();
+        Item[] items = {Items.TOTEM_OF_UNDYING, Items.GOLDEN_APPLE, Items.ARROW};
+        for (int k = 0; k < items.length; k++) {
+            Item item = items[k];
+            if (refresh) cache[k] = count(mc, item);
+            int n = cache[k];
+            if (n == 0) continue;
+            UI.panel(g, g.guiWidth() - 47, y, 42, 18);
+            g.renderItem(new ItemStack(item), g.guiWidth() - 44, y + 1);
+            g.drawString(mc.font, "" + n, g.guiWidth() - 25, y + 5, 0xFFFFFFFF);
+            y += 20;
+        }
+        return y;
+    }
+
+    private static final int[] cache = new int[3];
+    private static long counted;
+
+    private static int count(Minecraft mc, Item item) {
+        var inv = mc.player.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++)
+            if (inv.getItem(i).is(item)) n += inv.getItem(i).getCount();
+        return n;
+    }
+}

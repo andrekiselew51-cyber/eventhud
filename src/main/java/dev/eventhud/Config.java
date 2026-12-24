@@ -1,0 +1,69 @@
+package dev.eventhud;
+
+import com.google.gson.Gson;
+import net.fabricmc.loader.api.FabricLoader;
+import java.nio.file.*;
+import java.util.*;
+
+public class Config {
+    public double rightX, rightY, rightZ, leftX, leftY, leftZ;
+    public double swingSpeed = 1, brightness = 1;
+    public boolean noSwing, noEquip;
+    public boolean fps = true, armor = true, keys = true, crosshair, halo, trail, swordFx;
+    public double swordSize = 1;
+    public boolean beacon = true, deathMark = true, effects = true, armorWarn = true, clock = true;
+    public java.util.Map<String, String> profiles = new java.util.HashMap<>();
+    public int crosshairStyle;
+    public boolean staticHands, wings, swordTrail, autoSprint, cps = true, timer = true;
+    public int color, timerMinutes;
+    public int sky, swordSkin, wingStyle;
+    public boolean toggleSneak, noHurtCam, noFire, noRain, ram, light, server;
+    public boolean arrows = true, compass = true, counters = true, smoothZoom = true;
+    public double zoomPower = 4;
+    public boolean lowHp = true, hitMarker = true, blockName = true, netherCoords = true, freeSlots, session;
+    public int outline = 1;
+    public double outlineWidth = 1;
+    public boolean combo = true, reach = true;
+    public float infoX, infoY, marksX, marksY, keysX, keysY;
+    public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
+    public List<Mark> marks = new ArrayList<>();
+    public record Mark(String name, int x, int y, int z, String dim) {}
+
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("eventhud.json");
+    public static Config INSTANCE = load();
+
+    private static Config load() {
+        try {
+            Config c = new Gson().fromJson(Files.readString(FILE), Config.class);
+            if (c != null) return c;
+        } catch (Exception ignored) {}
+        return new Config();
+    }
+
+    public static void saveProfile(String id) {
+        var marks = INSTANCE.marks;
+        var profiles = INSTANCE.profiles;
+        INSTANCE.marks = null;
+        INSTANCE.profiles = null;
+        String json = new Gson().toJson(INSTANCE);
+        INSTANCE.marks = marks;
+        INSTANCE.profiles = profiles;
+        profiles.put(id, json);
+        save();
+    }
+
+    public static void loadProfile(String id) {
+        String json = INSTANCE.profiles.get(id);
+        if (json == null) return;
+        Config c = new Gson().fromJson(json, Config.class);
+        c.marks = INSTANCE.marks;
+        c.profiles = INSTANCE.profiles;
+        INSTANCE = c;
+        save();
+    }
+
+    public static void save() {
+        try { Files.writeString(FILE, new Gson().toJson(INSTANCE)); }
+        catch (Exception e) { e.printStackTrace(); }
+    }
+}
