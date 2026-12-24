@@ -23,6 +23,7 @@ public class More {
             String t = message.getString();
             String low = t.toLowerCase();
             if (overlay || !(low.contains("ивент") || low.contains("аирдроп") || low.contains("event"))) return;
+            Gps.read(t);
             events.addFirst(LocalTime.now().format(TIME) + " " + t);
             while (events.size() > 5) events.removeLast();
         });

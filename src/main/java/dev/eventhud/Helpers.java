@@ -32,6 +32,11 @@ public class Helpers {
         if (c.hungerWarn && survival && p.getFoodData().getFoodLevel() <= 6)
             g.drawCenteredString(mc.font, "Пора поесть", w / 2, h / 2 + 56, 0xFFFFAA00);
 
+        if (c.totemWarn && survival && !p.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING))
+            g.drawCenteredString(mc.font, "Нет тотема в руке", w / 2, h / 2 + 92, 0xFFFF5555);
+        if (c.fullWarn && survival && p.getInventory().getNonEquipmentItems().stream().noneMatch(s -> s.isEmpty()))
+            g.drawCenteredString(mc.font, "Инвентарь полон", w / 2, h / 2 + 104, 0xFFFFAA00);
+
         var held = p.getMainHandItem();
         if (held.isEmpty()) return;
         if (c.itemCooldown) {

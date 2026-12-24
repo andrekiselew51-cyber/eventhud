@@ -24,7 +24,9 @@ public class MenuScreen extends Screen {
     private static int tab;
     private String query = "";
     private int scroll, left, top, total;
-    private float opened;
+    private float opened, slide;
+    private int slideTab = -1;
+    private static final String[] ICONS = {"✋", "⚔", "☀", "✦", "▣", "☠", "⚙", "⚑", "ℹ", "☰"};
     private EditBox search, name, coords;
     private final List<Option> options = new ArrayList<>();
     private final List<AbstractWidget> drawn = new ArrayList<>();
@@ -34,7 +36,7 @@ public class MenuScreen extends Screen {
     private final java.util.Map<AbstractWidget, Float> glow = new java.util.HashMap<>();
     private final List<AbstractWidget> gears = new ArrayList<>();
     private static final java.util.Map<String, String> SETTINGS = java.util.Map.ofEntries(
-            java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Компас", "compass"),
+            java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Стрелка GPS", "gpsarrow"), java.util.Map.entry("Компас", "compass"),
             java.util.Map.entry("FPS и скорость", "fps"), java.util.Map.entry("CPS", "fps"),
             java.util.Map.entry("Клавиши", "keys"), java.util.Map.entry("Прочность брони", "armor"),
             java.util.Map.entry("Счётчики предметов", "counters"), java.util.Map.entry("Часы", "clock"),
@@ -155,6 +157,7 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Цвет меню", colors, () -> c.color, i -> c.color = i);
 
         toggle(HUD, "GPS", () -> c.gps, () -> c.gps = !c.gps);
+        toggle(HUD, "Стрелка GPS", () -> c.gpsArrow, () -> c.gpsArrow = !c.gpsArrow);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
@@ -174,6 +177,8 @@ public class MenuScreen extends Screen {
 
         toggle(FIGHT, "Заряд удара", () -> c.attackBar, () -> c.attackBar = !c.attackBar);
         toggle(FIGHT, "Перезарядка предмета", () -> c.itemCooldown, () -> c.itemCooldown = !c.itemCooldown);
+        toggle(FIGHT, "Нет тотема", () -> c.totemWarn, () -> c.totemWarn = !c.totemWarn);
+        toggle(FIGHT, "Инвентарь полон", () -> c.fullWarn, () -> c.fullWarn = !c.fullWarn);
         toggle(FIGHT, "Комбо", () -> c.combo, () -> c.combo = !c.combo);
         toggle(FIGHT, "Дальность удара", () -> c.reach, () -> c.reach = !c.reach);
         toggle(FIGHT, "Отметка удара", () -> c.hitMarker, () -> c.hitMarker = !c.hitMarker);
@@ -334,7 +339,26 @@ public class MenuScreen extends Screen {
         g.drawString(font, "§lEventHUD", left + 14, top + 13, accent, false);
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
+        if (c.menuAnim) {
+            double time = System.currentTimeMillis() / 1000.0;
+            // искры медленно поднимаются за карточками
+            for (int i = 0; i < 24; i++) {
+                int px = left + 92 + (i * 53) % (W - 100);
+                double rise = (time * (6 + i % 5) + i * 31) % (H - 40);
+                int py = top + H - 6 - (int) rise;
+                int fade = (int) (90 * (1 - rise / (H - 40)));
+                g.fill(px, py, px + 1 + i % 2, py + 1 + i % 2, fade << 24 | soft);
+            }
+            // блик бежит по верхней кромке
+            int shine = left + 90 + (int) (time * 90 % (W - 140));
+            g.fillGradient(shine, top + 29, shine + 46, top + 31, 0xFF000000 | soft, soft);
+        }
+        g.fill(left + 94, top + 30, left + W - 10, top + 31, 0x50000000 | soft);
+
         super.render(g, mouseX, mouseY, delta);
+
+        if (slideTab != tab) { slideTab = tab; slide = c.menuAnim ? 1 : 0; }
+        slide += (0 - slide) * Math.min(1f, delta * 0.3f);
 
         for (int i = 0; i < tabs.size(); i++) {
             var w = tabs.get(i);
@@ -342,11 +366,15 @@ public class MenuScreen extends Screen {
             float k = glow(w, active || w.isMouseOver(mouseX, mouseY), delta);
             UI.round(g, w.getX(), w.getY(), w.getWidth(), 19, ((int) (k * (active ? 90 : 45)) << 24) | soft);
             if (active) g.fill(w.getX(), w.getY() + 4, w.getX() + 2, w.getY() + 16, accent);
-            g.drawString(font, TABS[i], w.getX() + 8 + Math.round(k * 3), w.getY() + 6,
+            g.drawString(font, ICONS[i] + " " + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + 6,
                     active ? 0xFFFFFFFF : 0xFF9A9AAE, false);
         }
+        // карточки выезжают при смене вкладки
+        g.pose().pushMatrix();
+        g.pose().translate(slide * 24, 0);
         for (var w : drawn) card(g, w, mouseX, mouseY, delta);
         for (var w : gears) card(g, w, mouseX, mouseY, delta);
+        g.pose().popMatrix();
 
         boolean preview = query.isBlank() && tab == COSMETIC;
         if (preview) preview(g);
