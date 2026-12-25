@@ -17,3 +17,15 @@ jobs:
           test "$size" -le 400000
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }
+      - name: tmp-signatures
+        if: always()
+        run: |
+          j=""
+          for x in $(find "$HOME/.gradle" .gradle -name '*.jar' 2>/dev/null | grep -i minecraft); do
+            if unzip -l "$x" | grep -q 'net/minecraft/client/Options.class'; then j="$x"; break; fi
+          done
+          echo "SIG jar $j"
+          for c in net.minecraft.client.player.LocalPlayer net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.world.item.component.ItemContainerContents net.minecraft.world.entity.item.PrimedTnt net.minecraft.world.inventory.ClickType; do
+            echo "SIG == $c"
+            javap -p -cp "$j" $c | grep -E ' drop\(|slotClicked|hoveredSlot|nonEmpty|getFuse|public static final' | sed 's/^/SIG /' || true
+          done
