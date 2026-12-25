@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
     private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню", "Темы"};
-    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10;
+    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10, FAV = 11;
     private static final int W = 416, H = 232, ROWS = 7;
 
     /** Одна настройка: вкладка, подпись (по ней идёт поиск) и как создать её кнопку. */
@@ -26,7 +26,11 @@ public class MenuScreen extends Screen {
     private int scroll, left, top, total;
     private float opened, slide;
     private int slideTab = -1;
-    private static final String[] ICONS = {"✋", "⚔", "☀", "✦", "▣", "☠", "⚙", "⚑", "ℹ", "☰", "★"};
+    private static final String[] ICONS = {"✋", "⚔", "☀", "✦", "▣", "☠", "⚙", "⚑", "ℹ", "☰", "★", "♥"};
+    private final java.util.Map<AbstractWidget, net.minecraft.world.item.ItemStack> iconOf = new java.util.HashMap<>();
+    private final java.util.Map<AbstractWidget, String> keyOf = new java.util.HashMap<>();
+    private AbstractWidget hovered;
+    private long hoveredAt;
     private EditBox search, name, coords;
     private final List<Option> options = new ArrayList<>();
     private final List<AbstractWidget> drawn = new ArrayList<>();
@@ -73,6 +77,8 @@ public class MenuScreen extends Screen {
         anim.clear();
         glow.clear();
         gears.clear();
+        iconOf.clear();
+        keyOf.clear();
         left = width / 2 - W / 2;
         top = Math.max(2, height / 2 - H / 2);
 
@@ -90,7 +96,7 @@ public class MenuScreen extends Screen {
 
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
-            tabs.add(addWidget(button(TABS[i], left + 8, top + 29 + i * 18, 74, () -> {
+            tabs.add(addWidget(button(TABS[i], left + 8, top + 27 + i * 17, 74, () -> {
                 tab = t;
                 scroll = 0;
                 query = "";
@@ -100,7 +106,8 @@ public class MenuScreen extends Screen {
 
         fill();
         String find = query.trim().toLowerCase(java.util.Locale.ROOT);
-        var shown = options.stream().filter(o -> find.isEmpty() ? o.tab() == tab
+        var shown = options.stream().filter(o -> find.isEmpty()
+                ? (tab == FAV ? Config.INSTANCE.favorites.contains(key(o.label().get())) : o.tab() == tab)
                 : (o.label().get() + " " + TABS[o.tab()]).toLowerCase(java.util.Locale.ROOT).contains(find)).toList();
 
         int columns = 2, x0 = left + 94, y0 = top + 36, cell = 154;
@@ -115,6 +122,9 @@ public class MenuScreen extends Screen {
             var w = shown.get(i).factory().create(x0 + (i % columns) * (cell + 6),
                     y0 + (i / columns - scroll) * 27, cell);
             drawn.add(addWidget(w));
+            String key = key(shown.get(i).label().get());
+            keyOf.put(w, key);
+            if (Config.INSTANCE.menuIcons) iconOf.put(w, MenuArt.icon(key, shown.get(i).tab()));
             String id = SETTINGS.get(shown.get(i).label().get());
             if (id != null) {
                 String title = shown.get(i).label().get();
@@ -126,7 +136,51 @@ public class MenuScreen extends Screen {
         if (!query.isEmpty()) setFocused(search);
     }
 
-    private static boolean depth() { return Math.floorMod(Config.INSTANCE.menuTheme, 8) == 6; }
+    private static String key(String label) {
+        int at = label.indexOf(':');
+        return at < 0 ? label : label.substring(0, at);
+    }
+
+    // правая кнопка мыши добавляет функцию в «Избранное» и убирает из него
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (event.button() == 1)
+            for (var w : drawn) {
+                String key = keyOf.get(w);
+                if (key == null || !w.isMouseOver(event.x(), event.y())) continue;
+                var fav = Config.INSTANCE.favorites;
+                if (!fav.remove(key)) fav.add(key);
+                Config.save();
+                rebuildWidgets();
+                return true;
+            }
+        return super.mouseClicked(event, twice);
+    }
+
+    private static int[] wearing() {
+        Config c = Config.INSTANCE;
+        return new int[]{c.mask, c.hat, c.backpack, c.cape, c.pet, c.glasses, c.scarf, c.tail, c.wings ? 1 : 0, c.wingStyle};
+    }
+
+    private void wear(int[] o) {
+        if (o == null || o.length < 10) return;
+        Config c = Config.INSTANCE;
+        c.mask = o[0]; c.hat = o[1]; c.backpack = o[2]; c.cape = o[3]; c.pet = o[4];
+        c.glasses = o[5]; c.scarf = o[6]; c.tail = o[7]; c.wings = o[8] == 1; c.wingStyle = o[9];
+        Config.save();
+        rebuildWidgets();
+    }
+
+    private void randomOutfit() {
+        var r = new java.util.Random();
+        wear(new int[]{r.nextInt(GearLayer.MASKS.length), r.nextInt(GearLayer.HATS.length), r.nextInt(GearLayer.PACKS.length),
+                r.nextInt(GearLayer.CAPES.length), r.nextInt(GearLayer.PETS.length), r.nextInt(GearLayer.GLASSES.length),
+                r.nextInt(GearLayer.SCARVES.length), r.nextInt(GearLayer.TAILS.length), 1, r.nextInt(Skins.WINGS.length)});
+    }
+
+    private static int look() { return Math.floorMod(Config.INSTANCE.menuTheme, 12); }
+
+    private static boolean depth() { return look() == 6; }
 
     private float tiltX, tiltY; // куда «повёрнуто» меню, следует за мышью
 
@@ -166,10 +220,10 @@ public class MenuScreen extends Screen {
         g.fill(x + 2, y - up + h - 1, x + w - 2, y - up + h, 0x50000000);
     }
 
-    private static boolean winter() { return Math.floorMod(Config.INSTANCE.menuTheme, 8) == 7; }
+    private static boolean winter() { return look() == 7; }
 
     // морозные темы рисуют текст без прямоугольников
-    private static boolean frost() { return Math.floorMod(Config.INSTANCE.menuTheme, 8) == 5 || winter(); }
+    private static boolean frost() { return look() == 5 || winter() || look() == 8 || look() == 9; }
 
     // матовое стекло с инеем по краям
     private void frostPanel(GuiGraphics g, boolean moving) {
@@ -311,6 +365,12 @@ public class MenuScreen extends Screen {
         toggle(VISUAL, "Без огня на экране", () -> c.noFire, () -> c.noFire = !c.noFire);
         toggle(VISUAL, "Без дождя", () -> c.noRain, () -> c.noRain = !c.noRain);
 
+        action(COSMETIC, "Случайный образ", this::randomOutfit);
+        action(COSMETIC, "Снять всё", () -> wear(new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, c.wingStyle}));
+        action(COSMETIC, "Запомнить образ 1", () -> { c.outfit1 = wearing(); Config.save(); });
+        action(COSMETIC, "Надеть образ 1", () -> wear(c.outfit1));
+        action(COSMETIC, "Запомнить образ 2", () -> { c.outfit2 = wearing(); Config.save(); });
+        action(COSMETIC, "Надеть образ 2", () -> wear(c.outfit2));
         toggle(COSMETIC, "Крылья", () -> c.wings, () -> c.wings = !c.wings);
         cycle(COSMETIC, "Вид крыльев", Skins.WINGS, () -> c.wingStyle, i -> c.wingStyle = i);
         slider(COSMETIC, "Размер крыльев", 0.5, 1.8, c.wingSize, v -> c.wingSize = v);
@@ -432,7 +492,9 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Скрыть полосу босса", () -> c.hideBossBar, () -> c.hideBossBar = !c.hideBossBar);
         toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
 
-        String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее"};
+        String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
+                "космос", "сакура", "ночной неон", "чистый"};
+        toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
         toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
@@ -557,11 +619,14 @@ public class MenuScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Config c = Config.INSTANCE;
         opened += (1 - opened) * (c.menuAnim ? Math.min(1f, delta * 0.35f) : 1);
-        int theme = Math.floorMod(c.menuTheme, 8);
+        int theme = look();
         int alpha = (int) (c.menuOpacity * 255) << 24;
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int grow = Math.round((1 - opened) * 14);
-        if (depth()) depthPanel(g, mouseX, mouseY, delta);
+        g.pose().pushMatrix();
+        g.pose().translate(0, (1 - opened) * 40); // меню выплывает снизу
+        if (look() >= 8) MenuArt.panel(g, look(), left, top, W, H, c.menuAnim);
+        else if (depth()) depthPanel(g, mouseX, mouseY, delta);
         else if (winter()) winterPanel(g, mouseX, mouseY, delta);
         else if (frost()) frostPanel(g, c.menuAnim);
         else {
@@ -601,7 +666,7 @@ public class MenuScreen extends Screen {
         }
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
-        if (c.menuAnim && !frost() && !depth()) {
+        if (c.menuAnim && !frost() && !depth() && look() != 11) {
             double time = System.currentTimeMillis() / 1000.0;
             // искры медленно поднимаются за карточками
             for (int i = 0; i < 24; i++) {
@@ -639,7 +704,17 @@ public class MenuScreen extends Screen {
         // карточки выезжают при смене вкладки
         g.pose().pushMatrix();
         g.pose().translate(slide * 24, 0);
-        for (var w : drawn) card(g, w, mouseX, mouseY, delta);
+        int order = 0;
+        for (var w : drawn) {
+            g.pose().pushMatrix();
+            g.pose().translate(slide * 6 * order++, 0); // карточки въезжают по очереди
+            card(g, w, mouseX, mouseY, delta);
+            var icon = iconOf.get(w);
+            if (icon != null) g.renderItem(icon, w.getX() + 2, w.getY() + 3);
+            if (tab != FAV && c.favorites.contains(keyOf.getOrDefault(w, "")))
+                g.drawString(font, "♥", w.getX() + w.getWidth() - 6, w.getY() - 2, 0xFFFF6F91);
+            g.pose().popMatrix();
+        }
         for (var w : gears) card(g, w, mouseX, mouseY, delta);
         g.pose().popMatrix();
 
@@ -657,13 +732,32 @@ public class MenuScreen extends Screen {
             g.drawString(font, last == null ? "пока нет" : font.plainSubstrByWidth(last, 308),
                     left + 96, top + 214, 0xFFFFFFFF);
         } else {
-            if (drawn.isEmpty()) g.drawCenteredString(font, "Ничего не найдено", left + 251, top + 100, 0xFF9A9AAE);
+            if (drawn.isEmpty()) g.drawCenteredString(font, tab == FAV && query.isBlank() ? "Правая кнопка по функции добавит её сюда" : "Ничего не найдено", left + 251, top + 100, 0xFF9A9AAE);
             if (total > ROWS) {
                 int track = ROWS * 27 - 5, bar = track * ROWS / total;
                 int y = top + 36 + (track - bar) * scroll / (total - ROWS);
                 g.fill(left + W - 7, y, left + W - 5, y + bar, accent);
             }
         }
+        tooltip(g, mouseX, mouseY);
+        g.pose().popMatrix();
+    }
+
+    private void tooltip(GuiGraphics g, int mouseX, int mouseY) {
+        AbstractWidget over = null;
+        for (var w : drawn) if (w.isMouseOver(mouseX, mouseY)) over = w;
+        if (over != hovered) { hovered = over; hoveredAt = System.currentTimeMillis(); }
+        if (over == null || System.currentTimeMillis() - hoveredAt < 500) return;
+        String key = keyOf.get(over);
+        if (key == null) return;
+        String first = MenuArt.HINTS.getOrDefault(key, key);
+        String second = Config.INSTANCE.favorites.contains(key) ? "ПКМ: убрать из избранного" : "ПКМ: в избранное";
+        int wide = Math.max(font.width(first), font.width(second)) + 8;
+        int x = Math.min(mouseX + 8, width - wide - 2), y = Math.min(mouseY + 10, height - 26);
+        g.nextStratum(); // поверх значков
+        UI.round(g, x, y, wide, 24, 0xF0101018);
+        g.drawString(font, first, x + 4, y + 3, 0xFFFFFFFF);
+        g.drawString(font, second, x + 4, y + 13, 0xFF9A9AAE);
     }
 
     private static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
@@ -735,7 +829,7 @@ public class MenuScreen extends Screen {
             return;
         }
         UI.round(g, x - 1, y - 1, wide + 2, 24, ((int) (k * 150) << 24) | soft);
-        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 8);
+        int theme = look();
         if (theme == 1) {
             UI.round(g, x, y, wide, 22, 0x26FFFFFF);
             g.fill(x + 3, y, x + wide - 3, y + 1, 0x55FFFFFF);
@@ -750,10 +844,16 @@ public class MenuScreen extends Screen {
         } else if (theme == 3) {
             UI.round(g, x, y, wide, 22, 0x90000000 | soft);
             UI.round(g, x + 1, y + 1, wide - 2, 20, 0xFF08080F);
+        } else if (theme == 10) {
+            UI.round(g, x, y, wide, 22, 0xC0000000 | soft);
+            UI.round(g, x + 1, y + 1, wide - 2, 20, 0xFF0A0A12);
+        } else if (theme == 11) {
+            UI.round(g, x, y, wide, 22, k > 0.5f ? 0xFF353B49 : 0xFF272C37);
         } else UI.round(g, x, y, wide, 22, 0xFF1A1A27);
         }
         String text = w.getMessage().getString();
         var on = switches.get(w);
+        int pad = iconOf.containsKey(w) ? 17 : 0;
         if (on != null && on.getAsBoolean() && !depth()) {
             g.fillGradient(x + 2, y + 1, x + wide - 2, y + 21, 0x30000000 | soft, soft);
             g.fill(x, y + 4, x + 2, y + 18, accent);
@@ -763,22 +863,22 @@ public class MenuScreen extends Screen {
             int to = x + 5 + (int) ((wide - 10) * slider.progress());
             g.fill(x + 5, y + 17, to, y + 19, accent);
             UI.round(g, to - 2, y + 15, 5, 6, 0xFFFFFFFF);
-            g.drawCenteredString(font, text, x + wide / 2, y + 4, 0xFFFFFFFF);
+            g.drawCenteredString(font, text, x + pad + (wide - pad) / 2, y + 4, 0xFFFFFFFF);
         } else if (on != null) {
             float goal = on.getAsBoolean() ? 1 : 0;
             float now = anim.getOrDefault(w, goal);
             now += (goal - now) * Math.min(1f, delta * 0.6f);
             anim.put(w, now);
-            float fit = Math.min(1f, (wide - 38f) / font.width(text));
+            float fit = Math.min(1f, (wide - 38f - pad) / font.width(text));
             g.pose().pushMatrix();
-            g.pose().translate(x + 6, y + 11);
+            g.pose().translate(x + 6 + pad, y + 11);
             g.pose().scale(fit, fit);
             g.drawString(font, text, 0, -4, 0xFFFFFFFF);
             g.pose().popMatrix();
             UI.round(g, x + wide - 28, y + 6, 22, 10, goal == 1 ? accent : 0xFF45455C);
             UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, goal == 1 ? 0xFF101018 : 0xFFFFFFFF);
         } else {
-            g.drawCenteredString(font, text, x + wide / 2, y + 7, 0xFFFFFFFF);
+            g.drawCenteredString(font, text, x + pad + (wide - pad) / 2, y + 7, 0xFFFFFFFF);
         }
     }
 
@@ -788,11 +888,12 @@ public class MenuScreen extends Screen {
         String text = (winter() ? "§l" : "") + w.getMessage().getString();
         var on = switches.get(w);
         int color = k > 0.5f ? 0xFFFFFFFF : 0xFFEAF6FF;
-        float room = on != null ? wide - 34f : wide - 6f;
+        int pad = iconOf.containsKey(w) ? 17 : 0;
+        float room = (on != null ? wide - 34f : wide - 6f) - pad;
         float fit = Math.min(1.2f, room / font.width(text));
         boolean slider = w instanceof Slider;
         g.pose().pushMatrix();
-        g.pose().translate(on != null ? x + 4 : x + wide / 2f, y + (slider ? 8 : 11));
+        g.pose().translate(on != null ? x + 4 + pad : x + pad + (wide - pad) / 2f, y + (slider ? 8 : 11));
         g.pose().scale(fit, fit);
         g.drawString(font, text, on != null ? 0 : -font.width(text) / 2, -4, color);
         g.pose().popMatrix();
@@ -833,6 +934,21 @@ public class MenuScreen extends Screen {
             else if (label.startsWith("Хвост")) shownKind = 8;
         }
         Config c = Config.INSTANCE;
+        boolean pointing = false;
+        for (var w : drawn) {
+            String k = keyOf.getOrDefault(w, "");
+            if (w.isMouseOver(mouseX, mouseY) && java.util.List.of("Крылья", "Вид крыльев", "Маска", "Шапка", "Рюкзак",
+                    "Плащ", "Питомец", "Очки", "Шарф", "Хвост").contains(k)) pointing = true;
+        }
+        if (!pointing && minecraft.player != null) {
+            int px = left + 300, py = top + 40;
+            UI.round(g, px, py, 108, 186, 0xFF1A1A27);
+            g.drawCenteredString(font, "Твой образ", px + 54, py + 6, UI.accent());
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
+                    g, px + 2, py + 18, px + 106, py + 172, 55, 0.0625f, mouseX, mouseY, minecraft.player);
+            g.drawCenteredString(font, "Спина: F5", px + 54, py + 174, 0xFF9A9AAE);
+            return;
+        }
         String kind = "wings", id, name;
         switch (shownKind) {
             case 1 -> { kind = "mask"; int i = Math.floorMod(c.mask, GearLayer.MASKS.length);

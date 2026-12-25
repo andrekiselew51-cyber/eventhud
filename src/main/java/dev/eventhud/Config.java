@@ -47,6 +47,9 @@ public class Config {
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;
     public int hudStyle;
+    public boolean menuIcons = true;
+    public java.util.Set<String> favorites = new java.util.LinkedHashSet<>();
+    public int[] outfit1, outfit2;
     public int glasses, scarf, tail, lockedSlots;
     public boolean shulkerView = true, pickups = true, tntTimer = true, sessionInfo;
     public long playSeconds;
