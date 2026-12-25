@@ -642,7 +642,7 @@ public class MenuScreen extends Screen {
             g.drawString(font, on + "/" + switches.size(), left + 196, top + 13, 0xFF9A9AAE);
         }
         boolean preview = query.isBlank() && tab == COSMETIC;
-        if (preview) preview(g);
+        if (preview) preview(g, mouseX, mouseY);
         if (query.isBlank() && tab == MARKS) {
             g.drawString(font, "Ивенты из чата:", left + 96, top + 202, 0xFFFFFF55);
             var last = More.events.peekFirst();
@@ -807,25 +807,47 @@ public class MenuScreen extends Screen {
         }
     }
 
-    // картинка выбранных крыльев
-    private void preview(GuiGraphics g) {
+    // какую косметику показывать на картинке: ту, на чью кнопку навели
+    private int shownKind;
+
+    private void preview(GuiGraphics g, int mouseX, int mouseY) {
+        for (var w : drawn) {
+            if (!w.isMouseOver(mouseX, mouseY)) continue;
+            String label = w.getMessage().getString();
+            if (label.startsWith("Крылья") || label.contains("крыл")) shownKind = 0;
+            else if (label.startsWith("Маска")) shownKind = 1;
+            else if (label.startsWith("Шапка")) shownKind = 2;
+            else if (label.startsWith("Рюкзак")) shownKind = 3;
+            else if (label.startsWith("Плащ")) shownKind = 4;
+            else if (label.startsWith("Питомец")) shownKind = 5;
+        }
+        Config c = Config.INSTANCE;
+        String kind = "wings", id, name;
+        switch (shownKind) {
+            case 1 -> { kind = "mask"; int i = Math.floorMod(c.mask, GearLayer.MASKS.length);
+                id = GearLayer.MASK_ID[i]; name = "Маска: " + GearLayer.MASKS[i]; }
+            case 2 -> { kind = "hat"; int i = Math.floorMod(c.hat, GearLayer.HATS.length);
+                id = GearLayer.HAT_ID[i]; name = "Шапка: " + GearLayer.HATS[i]; }
+            case 3 -> { kind = "pack"; int i = Math.floorMod(c.backpack, GearLayer.PACKS.length);
+                id = GearLayer.PACK_ID[i]; name = "Рюкзак: " + GearLayer.PACKS[i]; }
+            case 4 -> { kind = "cape"; int i = Math.floorMod(c.cape, GearLayer.CAPES.length);
+                id = GearLayer.CAPE_ID[i]; name = "Плащ: " + GearLayer.CAPES[i]; }
+            case 5 -> { kind = "pet"; int i = Math.floorMod(c.pet, GearLayer.PETS.length);
+                id = GearLayer.PET_ID[i]; name = "Питомец: " + GearLayer.PETS[i]; }
+            default -> { int i = Math.floorMod(c.wingStyle, Skins.WINGS.length);
+                id = WingsLayer.FILES[i]; name = "Крылья: " + Skins.WINGS[i]; }
+        }
         int x = left + 300, y = top + 40;
         UI.round(g, x, y, 108, 150, 0xFF1A1A27);
-        var texture = WingsLayer.texture(Config.INSTANCE.wingStyle);
-        g.drawCenteredString(font, Skins.WINGS[Math.floorMod(Config.INSTANCE.wingStyle, Skins.WINGS.length)],
-                x + 54, y + 8, UI.accent());
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 22, y + 24, 0, 0, 64, 64, 64, 64);
-        Config c = Config.INSTANCE;
-        icon(g, GearLayer.MASK_ID[Math.floorMod(c.mask, GearLayer.MASKS.length)], "mask_", x + 6, y + 94);
-        icon(g, GearLayer.HAT_ID[Math.floorMod(c.hat, GearLayer.HATS.length)], "hat_", x + 38, y + 94);
-        icon(g, GearLayer.PACK_ID[Math.floorMod(c.backpack, GearLayer.PACKS.length)], "pack_", x + 70, y + 94);
-        g.drawCenteredString(font, "В игре: F5", x + 54, y + 128, 0xFF9A9AAE);
-    }
-
-    private void icon(GuiGraphics g, String id, String kind, int x, int y) {
-        UI.round(g, x, y, 32, 32, 0x60000000);
-        if (id != null)
-            g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.texture(kind + id), x + 4, y + 4, 0, 0, 24, 24, 24, 24);
+        float fit = Math.min(1f, 102f / font.width(name));
+        g.pose().pushMatrix();
+        g.pose().translate(x + 54, y + 10);
+        g.pose().scale(fit, fit);
+        g.drawString(font, name, -font.width(name) / 2, -4, UI.accent());
+        g.pose().popMatrix();
+        var texture = GearLayer.picture(id == null ? "none" : kind + "_" + id);
+        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 6, y + 17, 0, 0, 96, 120, 96, 120);
+        g.drawCenteredString(font, "В игре: F5", x + 54, y + 138, 0xFF9A9AAE);
     }
 
     @Override

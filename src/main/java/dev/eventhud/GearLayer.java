@@ -32,6 +32,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         return Identifier.fromNamespaceAndPath("eventhud", "textures/cosmetic/" + name + ".png");
     }
 
+    /** Картинка «как это выглядит на персонаже» для меню. */
+    static Identifier picture(String name) {
+        return Identifier.fromNamespaceAndPath("eventhud", "textures/preview/" + name + ".png");
+    }
+
     private GearLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) { super(parent); }
 
     @SuppressWarnings("unchecked")
