@@ -47,6 +47,9 @@ public class Config {
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;
     public int hudStyle;
+    public long playSeconds;
+    public int deaths;
+    public String chatFilter = "";
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
@@ -80,6 +83,8 @@ public class Config {
         if (json == null) return;
         Config c = new Gson().fromJson(json, Config.class);
         c.marks = INSTANCE.marks;
+        c.playSeconds = INSTANCE.playSeconds;
+        c.deaths = INSTANCE.deaths;
         c.turboSaved = INSTANCE.turboSaved;
         c.profiles = INSTANCE.profiles;
         INSTANCE = c;

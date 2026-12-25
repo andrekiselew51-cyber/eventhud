@@ -22,8 +22,14 @@ public class TextsScreen extends Screen {
             box(40 + i * 22, "Сообщение " + (i + 1), c.messages, i);
             box(122 + i * 22, "Заметка " + (i + 1), c.notes, i);
         }
+        var filter = new EditBox(font, width / 2 - 150, 192, 300, 18, Component.literal("Фильтр"));
+        filter.setMaxLength(200);
+        filter.setHint(Component.literal("Скрывать в чате слова (через запятую)"));
+        filter.setValue(c.chatFilter);
+        filter.setResponder(text -> c.chatFilter = text);
+        addRenderableWidget(filter);
         addRenderableWidget(Button.builder(Component.literal("Готово"), b -> onClose())
-                .bounds(width / 2 - 50, 196, 100, 20).build());
+                .bounds(width / 2 - 50, 214, 100, 20).build());
     }
 
     private void box(int y, String hint, String[] values, int i) {

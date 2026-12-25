@@ -26,11 +26,25 @@ public class Events {
     private static long shownAt, startsAt, soundAt;
 
     static void register() {
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !blocked(message.getString()));
         // только сообщения сервера; обычный чат игроков не меняется
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
                 overlay || !Config.INSTANCE.chatTime ? message
                         : Component.literal("§7[" + LocalTime.now().format(TIME) + "]§r ").append(message));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "events"), (g, delta) -> draw(g));
+    }
+
+    private static boolean blocked(String text) {
+        String low = text.toLowerCase(java.util.Locale.ROOT);
+        for (String word : Config.INSTANCE.chatFilter.toLowerCase(java.util.Locale.ROOT).split(","))
+            if (!word.isBlank() && low.contains(word.trim())) return true;
+        return false;
+    }
+
+    static void died(int[] at, String dim) {
+        history.add(0, new Entry(LocalTime.now().format(TIME),
+                "Смерть: " + at[0] + " " + at[1] + " " + at[2], at, dim));
+        while (history.size() > 20) history.remove(history.size() - 1);
     }
 
     static void add(String message) {

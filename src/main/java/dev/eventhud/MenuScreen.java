@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню"};
-    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9;
+    private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню", "Темы"};
+    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10;
     private static final int W = 416, H = 232, ROWS = 7;
 
     /** Одна настройка: вкладка, подпись (по ней идёт поиск) и как создать её кнопку. */
@@ -26,7 +26,7 @@ public class MenuScreen extends Screen {
     private int scroll, left, top, total;
     private float opened, slide;
     private int slideTab = -1;
-    private static final String[] ICONS = {"✋", "⚔", "☀", "✦", "▣", "☠", "⚙", "⚑", "ℹ", "☰"};
+    private static final String[] ICONS = {"✋", "⚔", "☀", "✦", "▣", "☠", "⚙", "⚑", "ℹ", "☰", "★"};
     private EditBox search, name, coords;
     private final List<Option> options = new ArrayList<>();
     private final List<AbstractWidget> drawn = new ArrayList<>();
@@ -73,7 +73,7 @@ public class MenuScreen extends Screen {
 
         for (int i = 0; i < TABS.length; i++) {
             int t = i;
-            tabs.add(addWidget(button(TABS[i], left + 8, top + 29 + i * 20, 74, () -> {
+            tabs.add(addWidget(button(TABS[i], left + 8, top + 29 + i * 18, 74, () -> {
                 tab = t;
                 scroll = 0;
                 query = "";
@@ -267,6 +267,18 @@ public class MenuScreen extends Screen {
         String[] looks = {"новый", "стекло", "минимал"};
         cycle(MENU, "Стиль HUD", looks, () -> c.hudStyle, i -> c.hudStyle = i);
 
+        // цвет меню, стиль меню, стиль HUD, крылья
+        theme("Тема: Лёд", 1, 4, 0, 4);
+        theme("Тема: Огонь", 2, 3, 0, 3);
+        theme("Тема: Лес", 3, 2, 0, 8);
+        theme("Тема: Сакура", 4, 1, 1, 9);
+        theme("Тема: Золото", 5, 2, 0, 7);
+        theme("Тема: Тишина", 0, 0, 2, -1);
+        action(THEMES, "Журнал смертей и ивентов", () -> minecraft.setScreen(new EventsScreen(this)));
+        action(THEMES, "Фильтр чата", () -> minecraft.setScreen(new TextsScreen(this)));
+        action(THEMES, "Наиграно: " + c.playSeconds / 3600 + " ч " + c.playSeconds / 60 % 60 + " мин", () -> {});
+        action(THEMES, "Смертей: " + c.deaths, () -> {});
+
         toggle(MARKS, "Маяк на метке", () -> c.beacon, () -> c.beacon = !c.beacon);
         toggle(MARKS, "Метка смерти", () -> c.deathMark, () -> c.deathMark = !c.deathMark);
     }
@@ -309,7 +321,22 @@ public class MenuScreen extends Screen {
     // ---------- виды кнопок ----------
 
     private Button button(String text, int x, int y, int w, Runnable action) {
-        return Button.builder(Component.literal(text), b -> action.run()).bounds(x, y, w, 22).build();
+        // вкладки слева стоят плотнее, чем карточки
+        int tall = x == left + 8 ? 17 : 22;
+        return Button.builder(Component.literal(text), b -> action.run()).bounds(x, y, w, tall).build();
+    }
+
+    private void theme(String label, int color, int menu, int hud, int wing) {
+        action(THEMES, label, () -> {
+            Config c = Config.INSTANCE;
+            c.color = color;
+            c.menuTheme = menu;
+            c.hudStyle = hud;
+            c.wings = wing >= 0;
+            if (wing >= 0) c.wingStyle = wing;
+            Config.save();
+            rebuildWidgets();
+        });
     }
 
     private void action(int t, String label, Runnable run) {
@@ -392,11 +419,6 @@ public class MenuScreen extends Screen {
             g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
             letter += font.width(ch);
         }
-        if (top >= 17 && minecraft.player != null) { // плашка с ником над меню
-            String hello = "Привет, " + minecraft.player.getName().getString();
-            UI.round(g, left, top - 17, font.width(hello) + 14, 13, 0xD010121E);
-            g.drawString(font, hello, left + 7, top - 14, 0xFFFFFFFF);
-        }
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
         if (c.menuAnim) {
@@ -424,9 +446,9 @@ public class MenuScreen extends Screen {
             var w = tabs.get(i);
             boolean active = i == tab && query.isBlank();
             float k = glow(w, active || w.isMouseOver(mouseX, mouseY), delta);
-            UI.round(g, w.getX(), w.getY(), w.getWidth(), 19, ((int) (k * (active ? 90 : 45)) << 24) | soft);
-            if (active) g.fill(w.getX(), w.getY() + 4, w.getX() + 2, w.getY() + 16, accent);
-            g.drawString(font, ICONS[i] + " " + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + 6,
+            UI.round(g, w.getX(), w.getY(), w.getWidth(), 17, ((int) (k * (active ? 90 : 45)) << 24) | soft);
+            if (active) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
+            g.drawString(font, ICONS[i] + " " + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + 5,
                     active ? 0xFFFFFFFF : 0xFF9A9AAE, false);
         }
         // карточки выезжают при смене вкладки

@@ -11,7 +11,8 @@ import net.minecraft.server.level.ParticleStatus;
 /** Пресеты производительности и заботливые напоминания. */
 public class Care {
     private static long lastBreak = System.currentTimeMillis();
-    private static boolean warned;
+    private static boolean warned, dead;
+    private static int ticks;
 
     /** 0 — слабый ПК, 1 — баланс, 2 — красота. Меняет обычные настройки игры. */
     static void preset(Minecraft mc, int level) {
@@ -31,6 +32,19 @@ public class Care {
             if (mc.player == null || mc.level == null) return;
             Config c = Config.INSTANCE;
             long now = System.currentTimeMillis();
+            if (++ticks >= 20) {
+                ticks = 0;
+                c.playSeconds++;
+                if (c.playSeconds % 60 == 0) Config.save();
+            }
+            boolean down = mc.player.isDeadOrDying();
+            if (down && !dead) {
+                c.deaths++;
+                var at = mc.player.blockPosition();
+                Events.died(new int[]{at.getX(), at.getY(), at.getZ()}, EventHud.dim(mc));
+                Config.save();
+            }
+            dead = down;
             if (c.breakReminder && now - lastBreak > 3_600_000) {
                 lastBreak = now;
                 mc.player.displayClientMessage(Component.literal("§eПрошёл ещё час игры. Разомнитесь и попейте воды."), false);
