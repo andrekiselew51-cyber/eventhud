@@ -56,6 +56,7 @@ public class Config {
     public int bowSkin, shieldSkin, totemSkin;
     public String friends = "";
     public boolean depthApplied; // один раз включить объёмное меню
+    public boolean winterApplied; // один раз включить новогоднее меню
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
