@@ -63,10 +63,10 @@ def scarf(i):
 def tail(i):
     t, tip = tex(f"cosmetic/tail_{i}.png"), tex(f"cosmetic/tail_{i}_tip.png")
     if i == "bunny": return cube(t, 0, .68, .21, .09)
-    out, parts = [], [(.70, .17, .065), (.75, .28, .08), (.74, .40, .09), (.68, .51, .08), (.58, .58, .055)]
+    out, parts = [], [(.68, .18, .07), (.76, .30, .09), (.80, .44, .11), (.78, .59, .115), (.70, .72, .10), (.58, .81, .07)]
     for n, (y, z, r) in enumerate(parts):
-        out += cube(tip if n == 4 else t, 0, y, z, r * (.6 if i == "cat" else 1))
-        if i == "dragon" and 0 < n < 4: out += cube(tip, 0, y - r - .025, z, .025)
+        out += cube(tip if n == 5 else t, 0, y, z, r * (.6 if i == "cat" else 1))
+        if i == "dragon" and 0 < n < 5: out += cube(tip, 0, y - r - .025, z, .025)
     return out
 def wings(i):
     t, out, flap = tex(f"wings/{i}.png"), [], .45
@@ -124,7 +124,7 @@ SETS = {
     "pet": ("Питомцы", pet, FRONT, PET, pairs("slime ghost bee cat bot", "слизень призрак пчёлка котик робот")),
     "glasses": ("Очки", glasses, FRONT, HEAD, pairs("black sun pink gold neon shade", "чёрные тёмные розовые золотые неон закат")),
     "scarf": ("Шарфы", scarf, FRONT, HEAD, pairs("red blue green rainbow candy black", "алый синий зелёный радуга леденец чёрный")),
-    "tail": ("Хвосты", tail, 140, FULL, pairs("fox cat wolf dragon bunny", "лиса кот волк дракон кролик")),
+    "tail": ("Хвосты", tail, 105, (.2, .28, 2.45), pairs("fox cat wolf dragon bunny", "лиса кот волк дракон кролик")),
     "wings": ("Крылья", wings, BACK, WING, pairs("angel demon butterfly flame ice rainbow shadow gold emerald sakura galaxy toxic fairy dragonfly mech crystal bat phoenix moon stars lightning leaves bones neon",
               "ангел демон бабочка пламя лёд радуга тень золото изумруд сакура галактика токсик фея стрекоза механика кристалл нетопырь феникс луна звёзды молния листья кости неон")),
 }

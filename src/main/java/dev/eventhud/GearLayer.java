@@ -135,12 +135,12 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             return;
         }
         float thick = tail == 2 ? 0.6f : 1f;
-        float[][] parts = {{0.70f, 0.17f, 0.065f}, {0.75f, 0.28f, 0.08f}, {0.74f, 0.40f, 0.09f},
-                {0.68f, 0.51f, 0.08f}, {0.58f, 0.58f, 0.055f}};
+        float[][] parts = {{0.68f, 0.18f, 0.07f}, {0.76f, 0.30f, 0.09f}, {0.80f, 0.44f, 0.11f},
+                {0.78f, 0.59f, 0.115f}, {0.70f, 0.72f, 0.10f}, {0.58f, 0.81f, 0.07f}};
         for (int i = 0; i < parts.length; i++) {
             float[] p = parts[i];
-            cube(pose, nodes, i == parts.length - 1 ? n + "_tip" : n, light, sway * i, p[0], p[1], p[2] * thick);
-            if (tail == 4 && i > 0 && i < 4) // шипы дракона
+            cube(pose, nodes, i == parts.length - 1 ? n + "_tip" : n, light, sway * i * 0.8f, p[0], p[1], p[2] * thick);
+            if (tail == 4 && i > 0 && i < 5) // шипы дракона
                 cube(pose, nodes, n + "_tip", light, sway * i, p[0] - p[2] - 0.025f, p[1], 0.025f);
         }
     }
