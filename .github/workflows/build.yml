@@ -11,7 +11,10 @@ jobs:
         with: { gradle-version: '9.2.1' }
       - run: gradle build
       - run: |
-          jar=$(find ~/.gradle .gradle -name 'minecraft*.jar' | grep -i mojang | grep -v sources | head -1)
+          jar=""
+          for f in $(find "$HOME/.gradle" .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
+            if unzip -l "$f" | grep -q 'net/minecraft/client/particle/ParticleEngine.class'; then jar="$jar:$f"; fi
+          done
           echo "JAR=$jar"
           for c in net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.particle.ParticleEngine 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase'; do
             echo "== $c"; javap -classpath "$jar" "$c" | grep -E " (shouldRender|createParticle|getRenderShape)\(" || true
