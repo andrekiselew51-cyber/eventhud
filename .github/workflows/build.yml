@@ -28,3 +28,13 @@ jobs:
           test "$size" -le 400000
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }
+      - name: tmp-signatures
+        if: always()
+        run: |
+          j=""
+          for x in $(find "$HOME/.gradle" .gradle -name '*.jar' 2>/dev/null | grep -i minecraft); do
+            if unzip -l "$x" | grep -q 'net/minecraft/client/Options.class'; then j="$x"; break; fi
+          done
+          for c in net.minecraft.client.gui.screens.inventory.InventoryScreen net.minecraft.client.gui.components.events.GuiEventListener; do
+            javap -p -cp "$j" $c | grep -E 'renderEntity|mouseClicked' | sed 's/^/MSIG /' || true
+          done
