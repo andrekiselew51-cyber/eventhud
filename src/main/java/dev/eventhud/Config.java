@@ -44,6 +44,7 @@ public class Config {
     public String[] messages = {"", "", ""}, notes = {"", "", ""};
     public int cape, pet, hitEffect, hitSound;
     public boolean breakReminder = true, nightWarn = true, stackTotal = true;
+    public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
@@ -77,6 +78,7 @@ public class Config {
         if (json == null) return;
         Config c = new Gson().fromJson(json, Config.class);
         c.marks = INSTANCE.marks;
+        c.turboSaved = INSTANCE.turboSaved;
         c.profiles = INSTANCE.profiles;
         INSTANCE = c;
         save();

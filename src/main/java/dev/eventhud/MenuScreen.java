@@ -193,6 +193,10 @@ public class MenuScreen extends Screen {
         toggle(FIGHT, "Сигнал брони", () -> c.armorWarn, () -> c.armorWarn = !c.armorWarn);
         toggle(FIGHT, "Сигнал голода", () -> c.hungerWarn, () -> c.hungerWarn = !c.hungerWarn);
 
+        toggle(CLIENT, "Турбо FPS", () -> Config.INSTANCE.turboSaved != null, () -> {
+            Turbo.toggle(minecraft);
+            rebuildWidgets();
+        });
         var video = minecraft.options;
         slider(CLIENT, "Плавные чанки, сек", 0, 2, video.chunkSectionFadeInTime().get(), v -> {
             video.chunkSectionFadeInTime().set(v);
@@ -442,6 +446,7 @@ public class MenuScreen extends Screen {
             java.util.Map.entry("Стрелки локатора", "Стрелки к игрокам из полосы локатора"),
             java.util.Map.entry("Плавные чанки, сек", "Новые участки мира появляются плавно"),
             java.util.Map.entry("FPS: слабый ПК", "Уменьшает дальность и частицы в настройках игры"),
+            java.util.Map.entry("Турбо FPS", "Максимум FPS; выключи, чтобы вернуть настройки"),
             java.util.Map.entry("Крылья", "Видны только тебе, смотри через F5"),
             java.util.Map.entry("Подписи меток", "Название и расстояние прямо над точкой"),
             java.util.Map.entry("Копировать код настроек", "Поделись своим HUD с другом"));

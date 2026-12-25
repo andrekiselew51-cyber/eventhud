@@ -73,7 +73,7 @@ public class Extra {
     }
 
     // в код не входят метки, профили, сообщения и заметки: чужой код не должен ничего отправлять в чат
-    private static final String[] PRIVATE = {"marks", "profiles", "messages", "notes"};
+    private static final String[] PRIVATE = {"marks", "profiles", "messages", "notes", "turboSaved"};
 
     static void copyCode(Minecraft mc) {
         JsonObject json = new Gson().toJsonTree(Config.INSTANCE).getAsJsonObject();
