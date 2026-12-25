@@ -561,7 +561,7 @@ public class MenuScreen extends Screen {
                 text = HINTS.getOrDefault(w.getMessage().getString(), HINTS.getOrDefault(label, label));
             }
         int half = font.width(text) / 2 + 8;
-        UI.round(g, width / 2 - half, y, half * 2, 14, 0xD0101018);
+        if (!frost()) UI.round(g, width / 2 - half, y, half * 2, 14, 0xD0101018);
         g.drawCenteredString(font, text, width / 2, y + 3, 0xFFCCCCDD);
     }
 
