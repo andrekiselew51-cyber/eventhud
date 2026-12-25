@@ -57,6 +57,11 @@ public class MenuScreen extends Screen {
             Config.INSTANCE.hudStyle = 3;
             Config.save();
         }
+        if (!Config.INSTANCE.depthApplied) {
+            Config.INSTANCE.depthApplied = true;
+            Config.INSTANCE.menuTheme = 6;
+            Config.save();
+        }
         drawn.clear();
         tabs.clear();
         switches.clear();
@@ -116,7 +121,47 @@ public class MenuScreen extends Screen {
         if (!query.isEmpty()) setFocused(search);
     }
 
-    private static boolean frost() { return Math.floorMod(Config.INSTANCE.menuTheme, 6) == 5; }
+    private static boolean depth() { return Math.floorMod(Config.INSTANCE.menuTheme, 7) == 6; }
+
+    private float tiltX, tiltY; // куда «повёрнуто» меню, следует за мышью
+
+    // толстая плита: боковые грани и тень смещаются вслед за мышью
+    private void depthPanel(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        float goalX = Config.INSTANCE.menuAnim ? (mouseX - width / 2f) / width * 2 : 0;
+        float goalY = Config.INSTANCE.menuAnim ? (mouseY - height / 2f) / height * 2 : 0;
+        tiltX += (Math.max(-1, Math.min(1, goalX)) - tiltX) * Math.min(1f, delta * 0.25f);
+        tiltY += (Math.max(-1, Math.min(1, goalY)) - tiltY) * Math.min(1f, delta * 0.25f);
+        int accent = UI.accent();
+        float sx = -tiltX * 12, sy = 10 - tiltY * 7;
+        for (int i = 3; i >= 1; i--) // мягкая тень на расстоянии
+            UI.round(g, left + Math.round(sx * 1.6f) - i * 2, top + Math.round(sy * 1.6f) - i * 2,
+                    W + i * 4, H + i * 4, 0x22000000);
+        for (int i = 10; i >= 1; i--) // боковая грань
+            UI.round(g, left + Math.round(sx * i / 10), top + Math.round(sy * i / 10), W, H,
+                    UI.mix(accent, 0xFF05060C, 0.35f + i * 0.06f));
+        UI.round(g, left - 1, top - 1, W + 2, H + 2, accent);
+        UI.round(g, left, top, W, H, 0xFF161A2A);
+        g.fillGradient(left + 2, top + 2, left + W - 2, top + H / 2, 0x22FFFFFF, 0x00FFFFFF);
+        // утопленная область с настройками и выступающая боковая колонка
+        g.fill(left + 90, top + 33, left + W - 4, top + H - 4, 0xFF0D101C);
+        g.fill(left + 90, top + 33, left + W - 4, top + 35, 0x90000000);
+        g.fill(left + 90, top + 35, left + 92, top + H - 4, 0x70000000);
+        UI.round(g, left + 7, top + 7, 80, H - 8, 0xFF07080F);
+        UI.round(g, left + 4, top + 4, 80, H - 8, 0xFF222840);
+        g.fill(left + 6, top + 4, left + 82, top + 5, 0x50FFFFFF);
+    }
+
+    // выпуклая кнопка: чем ближе мышь, тем выше поднимается
+    private static void block(GuiGraphics g, int x, int y, int w, int h, float lift, int face, int side) {
+        int up = Math.round(lift * 2);
+        UI.round(g, x + 3, y + 4, w, h, 0x80000000);
+        for (int i = 3; i >= 1; i--) UI.round(g, x, y - up + i, w, h, side);
+        UI.round(g, x, y - up, w, h, face);
+        g.fill(x + 2, y - up, x + w - 2, y - up + 1, 0x60FFFFFF);
+        g.fill(x + 2, y - up + h - 1, x + w - 2, y - up + h, 0x50000000);
+    }
+
+    private static boolean frost() { return Math.floorMod(Config.INSTANCE.menuTheme, 7) == 5; }
 
     // матовое стекло с инеем по краям
     private void frostPanel(GuiGraphics g, boolean moving) {
@@ -305,7 +350,7 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Скрыть полосу босса", () -> c.hideBossBar, () -> c.hideBossBar = !c.hideBossBar);
         toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
 
-        String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз"};
+        String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём"};
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
         toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
@@ -430,11 +475,12 @@ public class MenuScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Config c = Config.INSTANCE;
         opened += (1 - opened) * (c.menuAnim ? Math.min(1f, delta * 0.35f) : 1);
-        int theme = Math.floorMod(c.menuTheme, 6);
+        int theme = Math.floorMod(c.menuTheme, 7);
         int alpha = (int) (c.menuOpacity * 255) << 24;
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int grow = Math.round((1 - opened) * 14);
-        if (frost()) frostPanel(g, c.menuAnim);
+        if (depth()) depthPanel(g, mouseX, mouseY, delta);
+        else if (frost()) frostPanel(g, c.menuAnim);
         else {
         if (theme == 2) // толщина панели
             for (int i = 6; i > 0; i--)
@@ -472,7 +518,7 @@ public class MenuScreen extends Screen {
         }
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
-        if (c.menuAnim && !frost()) {
+        if (c.menuAnim && !frost() && !depth()) {
             double time = System.currentTimeMillis() / 1000.0;
             // искры медленно поднимаются за карточками
             for (int i = 0; i < 24; i++) {
@@ -486,7 +532,7 @@ public class MenuScreen extends Screen {
             int shine = left + 90 + (int) (time * 90 % (W - 140));
             g.fillGradient(shine, top + 29, shine + 46, top + 31, 0xFF000000 | soft, soft);
         }
-        if (!frost()) g.fill(left + 94, top + 30, left + W - 10, top + 31, 0x50000000 | soft);
+        if (!frost() && !depth()) g.fill(left + 94, top + 30, left + W - 10, top + 31, 0x50000000 | soft);
 
         super.render(g, mouseX, mouseY, delta);
 
@@ -497,9 +543,12 @@ public class MenuScreen extends Screen {
             var w = tabs.get(i);
             boolean active = i == tab && query.isBlank();
             float k = glow(w, active || w.isMouseOver(mouseX, mouseY), delta);
-            if (!frost()) UI.round(g, w.getX(), w.getY(), w.getWidth(), 17, ((int) (k * (active ? 90 : 45)) << 24) | soft);
-            if (active && !frost()) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
-            g.drawString(font, ICONS[i] + " " + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + 5,
+            if (depth())
+                block(g, w.getX(), w.getY(), w.getWidth(), 14, k, active ? UI.mix(UI.accent(), 0xFF161A2A, 0.45f) : 0xFF2C3352,
+                        0xFF10131F);
+            else if (!frost()) UI.round(g, w.getX(), w.getY(), w.getWidth(), 17, ((int) (k * (active ? 90 : 45)) << 24) | soft);
+            if (active && !frost() && !depth()) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
+            g.drawString(font, ICONS[i] + " " + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + (depth() ? 3 - Math.round(k * 2) : 5),
                     active ? 0xFFFFFFFF : frost() ? 0xFFD4E8F6 : 0xFF9A9AAE, frost());
             if (active && frost()) g.fill(w.getX() + 7, w.getY() + 15, w.getX() + 62, w.getY() + 16, 0xFFBDEBFF);
         }
@@ -588,13 +637,21 @@ public class MenuScreen extends Screen {
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int x = w.getX(), y = w.getY(), wide = w.getWidth();
         float k = glow(w, w.isMouseOver(mouseX, mouseY), delta);
-        y -= Math.round(k);
+        y -= Math.round(k * (depth() ? 2 : 1));
+        if (depth()) {
+            var state = switches.get(w);
+            boolean active = state != null && state.getAsBoolean();
+            y += Math.round(k * 2);
+            block(g, x, y, wide, 20, k, active ? UI.mix(accent, 0xFF1C2136, 0.68f) : 0xFF2A3150,
+                    active ? UI.mix(accent, 0xFF05060C, 0.55f) : 0xFF151A2C);
+            y -= Math.round(k * 2);
+        } else {
         if (frost()) {
             frostCard(g, w, k, delta);
             return;
         }
         UI.round(g, x - 1, y - 1, wide + 2, 24, ((int) (k * 150) << 24) | soft);
-        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 6);
+        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 7);
         if (theme == 1) {
             UI.round(g, x, y, wide, 22, 0x26FFFFFF);
             g.fill(x + 3, y, x + wide - 3, y + 1, 0x55FFFFFF);
@@ -610,9 +667,10 @@ public class MenuScreen extends Screen {
             UI.round(g, x, y, wide, 22, 0x90000000 | soft);
             UI.round(g, x + 1, y + 1, wide - 2, 20, 0xFF08080F);
         } else UI.round(g, x, y, wide, 22, 0xFF1A1A27);
+        }
         String text = w.getMessage().getString();
         var on = switches.get(w);
-        if (on != null && on.getAsBoolean()) {
+        if (on != null && on.getAsBoolean() && !depth()) {
             g.fillGradient(x + 2, y + 1, x + wide - 2, y + 21, 0x30000000 | soft, soft);
             g.fill(x, y + 4, x + 2, y + 18, accent);
         }
