@@ -249,12 +249,12 @@ public class MenuScreen extends Screen {
         int span = W / 8;
         for (int x = 0; x < span * 8; x++) { // провод провисает дугами
             double part = (x % span) / (double) span;
-            int y = top + (int) Math.round(Math.sin(part * Math.PI) * 8);
+            int y = top - 1 + (int) Math.round(Math.sin(part * Math.PI) * 4);
             g.fill(left + x, y, left + x + 1, y + 1, 0xFF1F5A34);
         }
         for (int i = 0; i < 32; i++) {
             int x = i * span / 4 + span / 8;
-            int y = top + (int) Math.round(Math.sin((x % span) / (double) span * Math.PI) * 8) + 1;
+            int y = top + (int) Math.round(Math.sin((x % span) / (double) span * Math.PI) * 4);
             int color = bulbs[i % bulbs.length];
             boolean lit = (i + beat) % 3 != 0;
             if (lit) UI.round(g, left + x - 4, y - 2, 9, 11, color & 0x50FFFFFF);
