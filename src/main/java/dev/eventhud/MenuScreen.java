@@ -151,6 +151,9 @@ public class MenuScreen extends Screen {
         slider(COSMETIC, "Размер крыльев", 0.5, 1.8, c.wingSize, v -> c.wingSize = v);
         slider(COSMETIC, "Взмах крыльев", 0, 3, c.wingSpeed, v -> c.wingSpeed = v);
         slider(COSMETIC, "Высота крыльев", -0.4, 0.4, c.wingHeight, v -> c.wingHeight = v);
+        cycle(COSMETIC, "Маска", GearLayer.MASKS, () -> c.mask, i -> c.mask = i);
+        cycle(COSMETIC, "Шапка", GearLayer.HATS, () -> c.hat, i -> c.hat = i);
+        cycle(COSMETIC, "Рюкзак", GearLayer.PACKS, () -> c.backpack, i -> c.backpack = i);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
         String[] colors = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
@@ -451,8 +454,18 @@ public class MenuScreen extends Screen {
         var texture = WingsLayer.texture(Config.INSTANCE.wingStyle);
         g.drawCenteredString(font, Skins.WINGS[Math.floorMod(Config.INSTANCE.wingStyle, Skins.WINGS.length)],
                 x + 54, y + 8, UI.accent());
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 22, y + 36, 0, 0, 64, 64, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 22, y + 24, 0, 0, 64, 64, 64, 64);
+        Config c = Config.INSTANCE;
+        icon(g, GearLayer.MASK_ID[Math.floorMod(c.mask, GearLayer.MASKS.length)], "mask_", x + 6, y + 94);
+        icon(g, GearLayer.HAT_ID[Math.floorMod(c.hat, GearLayer.HATS.length)], "hat_", x + 38, y + 94);
+        icon(g, GearLayer.PACK_ID[Math.floorMod(c.backpack, GearLayer.PACKS.length)], "pack_", x + 70, y + 94);
         g.drawCenteredString(font, "В игре: F5", x + 54, y + 128, 0xFF9A9AAE);
+    }
+
+    private void icon(GuiGraphics g, String id, String kind, int x, int y) {
+        UI.round(g, x, y, 32, 32, 0x60000000);
+        if (id != null)
+            g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.texture(kind + id), x + 4, y + 4, 0, 0, 24, 24, 24, 24);
     }
 
     @Override

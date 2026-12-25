@@ -39,6 +39,7 @@ public class Config {
     public double menuOpacity = 0.75;
     public boolean menuAnim = true;
     public boolean gpsArrow = true, totemWarn, fullWarn = true;
+    public int mask, hat, backpack;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();

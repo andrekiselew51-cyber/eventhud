@@ -12,9 +12,11 @@ public class Skins {
     private static final int[] HORIZON = {0, 0xFF8A4A, 0x14204A, 0xFFD1EC, 0xB02818, 0xCFFFEA, 0x2A0A4A, 0};
 
     static final String[] SWORD = {"обычный", "огненный", "ледяной", "аметист", "неон", "кровавый",
-            "золотой", "изумруд", "галактика", "бездна"};
+            "золотой", "изумруд", "галактика", "бездна",
+            "роза", "океан", "лайм", "закат", "конфета", "обсидиан", "снег", "лава"};
     private static final String[] SKIN_ID = {null, "fire", "ice", "amethyst", "neon", "blood",
-            "gold", "emerald", "galaxy", "void"};
+            "gold", "emerald", "galaxy", "void",
+            "rose", "ocean", "lime", "sunset", "candy", "obsidian", "snow", "lava"};
 
     public static int skyIndex() { return Math.floorMod(Config.INSTANCE.sky, SKY.length); }
 
@@ -56,5 +58,6 @@ public class Skins {
         return copy;
     }
 
-    static final String[] WINGS = {"ангел", "демон", "бабочка", "пламя", "лёд", "радуга"};
+    static final String[] WINGS = {"ангел", "демон", "бабочка", "пламя", "лёд", "радуга",
+            "тень", "золото", "изумруд", "сакура", "галактика", "токсик"};
 }

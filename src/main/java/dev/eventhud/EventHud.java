@@ -31,6 +31,7 @@ public class EventHud implements ClientModInitializer {
         More.register();
         Plus.register();
         WingsLayer.register();
+        GearLayer.register();
         Helpers.register();
         Info.register();
         Tools.register(cat);

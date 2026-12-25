@@ -17,7 +17,8 @@ import net.minecraft.resources.Identifier;
 
 /** Крылья с картинкой на спине своего игрока. Видно только тебе (камера F5). */
 public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final String[] FILES = {"angel", "demon", "butterfly", "flame", "ice", "rainbow"};
+    private static final String[] FILES = {"angel", "demon", "butterfly", "flame", "ice", "rainbow",
+            "shadow", "gold", "emerald", "sakura", "galaxy", "toxic"};
 
     static Identifier texture(int style) {
         return Identifier.fromNamespaceAndPath("eventhud",
@@ -48,7 +49,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         for (int side = -1; side <= 1; side += 2) {
             int s = side;
             pose.pushPose();
-            pose.translate(s * 0.08f, 0.2f - (float) c.wingHeight, 0.15f);
+            pose.translate(s * 0.08f, 0.2f - (float) c.wingHeight, c.backpack == 0 ? 0.15f : 0.43f);
             pose.mulPose(Axis.YP.rotation(-s * flap));
             pose.scale(size, size, size);
             nodes.submitCustomGeometry(pose, type, (matrix, buffer) -> {
