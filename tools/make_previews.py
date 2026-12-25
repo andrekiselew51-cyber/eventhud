@@ -109,21 +109,24 @@ SETS = {
     "pack": ("Рюкзаки", pack, BACK, FULL, pairs("leather tourist school pink black neon gold galaxy", "кожаный походный школьный розовый чёрный неон золотой космос")),
     "cape": ("Плащи", cape, BACK, FULL, pairs("red stars forest royal neon sunset rainbow night", "алый звёздный лесной королевский неон закат радуга ночь")),
     "pet": ("Питомцы", pet, FRONT, PET, pairs("slime ghost bee cat bot", "слизень призрак пчёлка котик робот")),
-    "wings": ("Крылья", wings, BACK, WING, pairs("angel demon butterfly flame ice rainbow shadow gold emerald sakura galaxy toxic",
-              "ангел демон бабочка пламя лёд радуга тень золото изумруд сакура галактика токсик")),
+    "wings": ("Крылья", wings, BACK, WING, pairs("angel demon butterfly flame ice rainbow shadow gold emerald sakura galaxy toxic fairy dragonfly mech crystal bat phoenix moon stars lightning leaves bones neon",
+              "ангел демон бабочка пламя лёд радуга тень золото изумруд сакура галактика токсик фея стрекоза механика кристалл нетопырь феникс луна звёзды молния листья кости неон")),
 }
+
+def small(im, path):
+    im.resize((192, 240), Image.LANCZOS).quantize(48, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
 
 def font(n): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
 
 def main(sheets):
     OUT.mkdir(exist_ok=True)
     base = body()
-    render(base, FRONT, FULL, (288, 360)).save(OUT / "none.png")
+    small(render(base, FRONT, FULL, (288, 360)), OUT / "none.png")
     for kind, (title, make, yaw, view, items) in SETS.items():
         cards = []
         for i, name in items:
             im = render(base + make(i), yaw, view, (288, 360))
-            im.save(OUT / f"{kind}_{i}.png")
+            small(im, OUT / f"{kind}_{i}.png")
             cards.append((name, im))
         cols = 3 if len(cards) <= 9 else 4
         cw, ch, gap = 300, 420, 16
