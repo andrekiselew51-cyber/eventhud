@@ -193,6 +193,17 @@ public class MenuScreen extends Screen {
         toggle(FIGHT, "Сигнал брони", () -> c.armorWarn, () -> c.armorWarn = !c.armorWarn);
         toggle(FIGHT, "Сигнал голода", () -> c.hungerWarn, () -> c.hungerWarn = !c.hungerWarn);
 
+        var video = minecraft.options;
+        slider(CLIENT, "Плавные чанки, сек", 0, 2, video.chunkSectionFadeInTime().get(), v -> {
+            video.chunkSectionFadeInTime().set(v);
+            video.save();
+        });
+        action(CLIENT, "FPS: слабый ПК", () -> Care.preset(minecraft, 0));
+        action(CLIENT, "FPS: баланс", () -> Care.preset(minecraft, 1));
+        action(CLIENT, "FPS: красота", () -> Care.preset(minecraft, 2));
+        toggle(CLIENT, "Напоминать о перерыве", () -> c.breakReminder, () -> c.breakReminder = !c.breakReminder);
+        toggle(CLIENT, "Скоро ночь", () -> c.nightWarn, () -> c.nightWarn = !c.nightWarn);
+        toggle(CLIENT, "Всего в инвентаре", () -> c.stackTotal, () -> c.stackTotal = !c.stackTotal);
         action(CLIENT, "История ивентов", () -> minecraft.setScreen(new EventsScreen(this)));
         action(CLIENT, "Сообщения и заметки", () -> minecraft.setScreen(new TextsScreen(this)));
         toggle(CLIENT, "Звук ивента", () -> c.eventSound, () -> c.eventSound = !c.eventSound);
@@ -238,7 +249,7 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Скрыть полосу босса", () -> c.hideBossBar, () -> c.hideBossBar = !c.hideBossBar);
         toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
 
-        String[] themes = {"тёмное", "стекло", "3D", "неон"};
+        String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора"};
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
         toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
@@ -333,7 +344,7 @@ public class MenuScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Config c = Config.INSTANCE;
         opened += (1 - opened) * (c.menuAnim ? Math.min(1f, delta * 0.35f) : 1);
-        int theme = Math.floorMod(c.menuTheme, 4);
+        int theme = Math.floorMod(c.menuTheme, 5);
         int alpha = (int) (c.menuOpacity * 255) << 24;
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int grow = Math.round((1 - opened) * 14);
@@ -347,6 +358,15 @@ public class MenuScreen extends Screen {
                 (theme == 1 ? 0x70FFFFFF : 0x50000000 | soft));
         UI.round(g, left + grow, top + grow, W - grow * 2, H - grow * 2,
                 alpha | (theme == 1 ? 0x3A4458 : theme == 2 ? 0x1C1C2A : theme == 3 ? 0x05050A : 0x0C0C14));
+        if (theme == 4) { // северное сияние: две цветные волны
+            double t = c.menuAnim ? System.currentTimeMillis() / 4000.0 : 0;
+            for (int x = 4; x < W - 4; x += 4) {
+                int rgb = java.awt.Color.HSBtoRGB((float) (0.5 + 0.22 * Math.sin(t + x / 90.0)), 0.75f, 1f) & 0xFFFFFF;
+                int tall = 70 + (int) (35 * Math.sin(t * 2 + x / 40.0));
+                g.fillGradient(left + x, top + 3, left + x + 4, top + 3 + tall, 0x50000000 | rgb, rgb);
+            }
+        }
+        frame(g, c.menuAnim);
         UI.round(g, left + 4, top + 4, 82, H - 8, theme == 1 ? 0x22FFFFFF : 0x60202030);
         if (theme == 1) { // блики на стекле
             g.fillGradient(left + 2, top + 2, left + W - 2, top + 70, 0x30FFFFFF, 0x00FFFFFF);
@@ -393,6 +413,12 @@ public class MenuScreen extends Screen {
         for (var w : gears) card(g, w, mouseX, mouseY, delta);
         g.pose().popMatrix();
 
+        footer(g, mouseX, mouseY);
+        // сколько переключателей на странице включено
+        if (!switches.isEmpty()) {
+            long on = switches.values().stream().filter(BooleanSupplier::getAsBoolean).count();
+            g.drawString(font, on + "/" + switches.size(), left + 196, top + 13, 0xFF9A9AAE);
+        }
         boolean preview = query.isBlank() && tab == COSMETIC;
         if (preview) preview(g);
         if (query.isBlank() && tab == MARKS) {
@@ -410,6 +436,49 @@ public class MenuScreen extends Screen {
         }
     }
 
+    private static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
+            java.util.Map.entry("GPS", "Карточка с координатами и направлением"),
+            java.util.Map.entry("Стрелка GPS", "V — метка, куда смотришь; H — к ивенту"),
+            java.util.Map.entry("Стрелки локатора", "Стрелки к игрокам из полосы локатора"),
+            java.util.Map.entry("Плавные чанки, сек", "Новые участки мира появляются плавно"),
+            java.util.Map.entry("FPS: слабый ПК", "Уменьшает дальность и частицы в настройках игры"),
+            java.util.Map.entry("Крылья", "Видны только тебе, смотри через F5"),
+            java.util.Map.entry("Подписи меток", "Название и расстояние прямо над точкой"),
+            java.util.Map.entry("Копировать код настроек", "Поделись своим HUD с другом"));
+
+    // цвета плавно бегут по контуру панели
+    private void frame(GuiGraphics g, boolean moving) {
+        double t = moving ? System.currentTimeMillis() / 5000.0 : 0;
+        int around = 2 * (W + H);
+        for (int d = 0; d < around; d += 4) {
+            float hue = (float) (0.52 + 0.18 * Math.sin((d / (double) around + t) * Math.PI * 2));
+            int col = 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.7f, 1f);
+            if (d < W) g.fill(left + d, top - 2, left + Math.min(W, d + 4), top, col);
+            else if (d < W + H) g.fill(left + W, top + d - W, left + W + 2, top + Math.min(H, d - W + 4), col);
+            else if (d < 2 * W + H) {
+                int x = left + W - (d - W - H);
+                g.fill(Math.max(left, x - 4), top + H, x, top + H + 2, col);
+            } else {
+                int y = top + H - (d - 2 * W - H);
+                g.fill(left - 2, Math.max(top, y - 4), left, y, col);
+            }
+        }
+    }
+
+    private void footer(GuiGraphics g, int mouseX, int mouseY) {
+        int y = top + H + 5;
+        if (y + 14 > height) return;
+        String text = "Значок ⚙ открывает настройки блока";
+        for (var w : drawn)
+            if (w.isMouseOver(mouseX, mouseY)) {
+                String label = w.getMessage().getString().split(":")[0];
+                text = HINTS.getOrDefault(w.getMessage().getString(), HINTS.getOrDefault(label, label));
+            }
+        int half = font.width(text) / 2 + 8;
+        UI.round(g, width / 2 - half, y, half * 2, 14, 0xD0101018);
+        g.drawCenteredString(font, text, width / 2, y + 3, 0xFFCCCCDD);
+    }
+
     private float glow(AbstractWidget w, boolean on, float delta) {
         float now = glow.getOrDefault(w, 0f);
         now += ((on ? 1 : 0) - now) * Math.min(1f, delta * 0.5f);
@@ -422,7 +491,7 @@ public class MenuScreen extends Screen {
         int x = w.getX(), y = w.getY(), wide = w.getWidth();
         float k = glow(w, w.isMouseOver(mouseX, mouseY), delta);
         UI.round(g, x - 1, y - 1, wide + 2, 24, ((int) (k * 150) << 24) | soft);
-        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 4);
+        int theme = Math.floorMod(Config.INSTANCE.menuTheme, 5);
         if (theme == 1) {
             UI.round(g, x, y, wide, 22, 0x26FFFFFF);
             g.fill(x + 3, y, x + wide - 3, y + 1, 0x55FFFFFF);
@@ -431,12 +500,19 @@ public class MenuScreen extends Screen {
             UI.round(g, x, y, wide, 22, k > 0.5f ? 0xFF34344C : 0xFF29293C);
             g.fill(x + 2, y, x + wide - 2, y + 1, 0xFF55557A);
             g.fill(x + 2, y + 21, x + wide - 2, y + 22, 0xFF14141F);
+        } else if (theme == 4) {
+            UI.round(g, x, y, wide, 22, 0xB0101522);
+            g.fill(x + 3, y, x + wide - 3, y + 1, 0x70000000 | soft);
         } else if (theme == 3) {
             UI.round(g, x, y, wide, 22, 0x90000000 | soft);
             UI.round(g, x + 1, y + 1, wide - 2, 20, 0xFF08080F);
         } else UI.round(g, x, y, wide, 22, 0xFF1A1A27);
         String text = w.getMessage().getString();
         var on = switches.get(w);
+        if (on != null && on.getAsBoolean()) {
+            g.fillGradient(x + 2, y + 1, x + wide - 2, y + 21, 0x30000000 | soft, soft);
+            g.fill(x, y + 4, x + 2, y + 18, accent);
+        }
         if (w instanceof Slider slider) {
             g.fill(x + 5, y + 17, x + wide - 5, y + 19, 0xFF303044);
             int to = x + 5 + (int) ((wide - 10) * slider.progress());

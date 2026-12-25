@@ -35,7 +35,7 @@ public class Config {
     public int compassWidth = 100;
     public int pickSkin, shovelSkin, axeSkin;
     public double swingPower = 1, wingSpeed = 1, wingHeight;
-    public int menuTheme = 1;
+    public int menuTheme = 4;
     public double menuOpacity = 0.75;
     public boolean menuAnim = true;
     public boolean gpsArrow = true, totemWarn, fullWarn = true;
@@ -43,6 +43,7 @@ public class Config {
     public boolean eventSound = true, eventTitle = true, eventTimer = true, labels = true, showNotes = true, chatTime;
     public String[] messages = {"", "", ""}, notes = {"", "", ""};
     public int cape, pet, hitEffect, hitSound;
+    public boolean breakReminder = true, nightWarn = true, stackTotal = true;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
