@@ -19,7 +19,8 @@ public class UI {
     static void panel(GuiGraphics g, int x, int y, int w, int h) {
         if (Style.current != null && Style.current.noBg) return;
         int a = accent(), second = shift(a);
-        int style = Math.floorMod(Config.INSTANCE.hudStyle, 3);
+        int style = Math.floorMod(Config.INSTANCE.hudStyle, 4);
+        if (style == 3) return; // только текст
         if (style == 2) { // минимал
             g.fill(x, y, x + w, y + h, 0x40000000);
             g.fill(x, y, x + 1, y + h, a);

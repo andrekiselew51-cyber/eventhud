@@ -50,6 +50,7 @@ public class Config {
     public long playSeconds;
     public int deaths;
     public String chatFilter = "";
+    public boolean frostApplied; // один раз включить морозный вид
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
