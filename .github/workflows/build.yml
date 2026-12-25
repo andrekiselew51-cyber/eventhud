@@ -17,3 +17,13 @@ jobs:
           test "$size" -le 400000
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }
+      - name: tmp-signatures
+        if: always()
+        run: |
+          for j in $(find "$HOME/.gradle" .gradle -name 'minecraft-merged*.jar' | head -1); do
+            javap -p -cp "$j" net.minecraft.client.player.LocalPlayer | grep -E ' drop\('
+            javap -p -cp "$j" net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -E 'slotClicked|hoveredSlot'
+            javap -p -cp "$j" net.minecraft.world.item.component.ItemContainerContents | grep -E 'public'
+            javap -p -cp "$j" net.minecraft.world.entity.item.PrimedTnt | grep -E 'getFuse'
+            javap -p -cp "$j" net.minecraft.world.inventory.ClickType | grep static
+          done
