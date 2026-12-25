@@ -18,6 +18,18 @@ public class Skins {
             "gold", "emerald", "galaxy", "void",
             "rose", "ocean", "lime", "sunset", "candy", "obsidian", "snow", "lava"};
 
+    /** Мечи: раскраски плюс объёмные модели. */
+    static final String[] BLADES = join(SWORD, "3D катана", "3D двуручник", "3D кристалл", "3D неон",
+            "3D коса", "3D тесак", "3D рапира", "3D молот");
+    private static final String[] BLADE_ID = join(SKIN_ID, "katana", "greatsword", "crystal", "lightblade",
+            "scythe", "cleaver", "rapier", "hammer");
+
+    private static String[] join(String[] base, String... more) {
+        String[] all = java.util.Arrays.copyOf(base, base.length + more.length);
+        System.arraycopy(more, 0, all, base.length, more.length);
+        return all;
+    }
+
     public static int skyIndex() { return Math.floorMod(Config.INSTANCE.sky, SKY.length); }
 
     public static int skyTop(int original) {
@@ -51,10 +63,11 @@ public class Skins {
         else if (stack.is(ItemTags.SHOVELS)) { tool = "shovel_"; skin = c.shovelSkin; }
         else if (stack.is(ItemTags.AXES)) { tool = "axe_"; skin = c.axeSkin; }
         else return stack;
-        int i = Math.floorMod(skin, SKIN_ID.length);
+        String[] ids = tool.equals("sword_") ? BLADE_ID : SKIN_ID;
+        int i = Math.floorMod(skin, ids.length);
         if (i == 0) return stack;
         ItemStack copy = stack.copy();
-        copy.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("eventhud", tool + SKIN_ID[i]));
+        copy.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("eventhud", tool + ids[i]));
         return copy;
     }
 

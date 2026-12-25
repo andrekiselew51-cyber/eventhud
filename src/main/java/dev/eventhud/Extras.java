@@ -135,9 +135,13 @@ public class Extras {
         glow[id] += ((down ? 1 : 0) - glow[id]) * step;
         float k = glow[id];
         int a = UI.accent();
-        UI.round(g, x, y, w, h, UI.BG);
+        int press = Math.round(k * 2);
+        UI.round(g, x, y + 2, w, h, 0x70000000);
+        y += press;
+        UI.round(g, x - 1, y - 1, w + 2, h + 2, ((int) (k * 90) << 24) | (a & 0xFFFFFF));
+        UI.round(g, x, y, w, h, 0xD010121E);
         UI.round(g, x, y, w, h, ((int) (k * 230) << 24) | (a & 0xFFFFFF));
-        g.fill(x + 3, y + h - 1, x + w - 3, y + h, a);
+        g.fill(x + 4, y + h - 2, x + w - 4, y + h - 1, UI.mix(a, UI.shift(a), id / 7f));
         int text = k > 0.5f ? 0xFF101018 : 0xFFFFFFFF;
         // длинные подписи и SHIFT ужимаем под ширину клавиши
         float s = Math.min(1f, (w - 2f) / mc.font.width(t));

@@ -41,7 +41,7 @@ public class Coords {
         int[] value = {p.getBlockX(), p.getBlockY(), p.getBlockZ()};
         int[] color = {0xFFFF6B6B, 0xFF6BFF8A, 0xFF6BB8FF};
         int row = 0;
-        for (int i = 0; i < 3 && c.gpsXyz; i++) row += font.width(axis[i] + " " + value[i]) + 14;
+        for (int i = 0; i < 3 && c.gpsXyz; i++) row += font.width(axis[i] + " " + value[i]) + 15;
         int wide = row;
         for (String t : info) wide = Math.max(wide, font.width(t));
         for (String t : marks) wide = Math.max(wide, font.width(t));
@@ -49,15 +49,16 @@ public class Coords {
         g.pose().pushMatrix();
         g.pose().translate(c.marksX, c.marksY);
         Style.begin(g, "gps", 3, 3);
-        int head = c.gpsXyz ? 17 : 0;
+        int head = c.gpsXyz ? 19 : 0;
         UI.panel(g, 3, 3, wide + 14, head + 5 + (info.size() + marks.size()) * 11);
         int x = 9;
         for (int i = 0; i < 3 && c.gpsXyz; i++) {
-            g.drawString(font, axis[i], x, 8, color[i]);
-            g.drawString(font, "" + value[i], x + font.width(axis[i] + " "), 8, 0xFFFFFFFF);
-            x += font.width(axis[i] + " " + value[i]) + 14;
+            int chip = font.width(axis[i] + " " + value[i]) + 11;
+            UI.round(g, x - 2, 6, chip, 14, 0x48000000 | (color[i] & 0xFFFFFF));
+            g.drawString(font, axis[i], x + 3, 9, color[i]);
+            g.drawString(font, "" + value[i], x + 3 + font.width(axis[i] + " "), 9, 0xFFFFFFFF);
+            x += chip + 4;
         }
-        if (c.gpsXyz) g.fill(9, 19, wide + 11, 20, 0x30FFFFFF);
         int y = 6 + head;
         for (int i = 0; i < info.size(); i++, y += 11)
             g.drawString(font, info.get(i), 9, y, i == 0 ? UI.accent() : 0xFFC8C8D8);

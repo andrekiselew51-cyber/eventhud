@@ -122,7 +122,7 @@ public class MenuScreen extends Screen {
         toggle(HANDS, "Без смены предмета", () -> c.noEquip, () -> c.noEquip = !c.noEquip);
 
         cycle(SWORD, "Анимация меча", Swords.NAMES, () -> c.swingStyle, i -> c.swingStyle = i);
-        cycle(SWORD, "Скин меча", Skins.SWORD, () -> c.swordSkin, i -> c.swordSkin = i);
+        cycle(SWORD, "Скин меча", Skins.BLADES, () -> c.swordSkin, i -> c.swordSkin = i);
         cycle(SWORD, "Скин кирки", Skins.SWORD, () -> c.pickSkin, i -> c.pickSkin = i);
         cycle(SWORD, "Скин лопаты", Skins.SWORD, () -> c.shovelSkin, i -> c.shovelSkin = i);
         cycle(SWORD, "Скин топора", Skins.SWORD, () -> c.axeSkin, i -> c.axeSkin = i);
@@ -264,6 +264,9 @@ public class MenuScreen extends Screen {
         String[] accents = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
         cycle(MENU, "Цвет", accents, () -> c.color, i -> c.color = i);
 
+        String[] looks = {"новый", "стекло", "минимал"};
+        cycle(MENU, "Стиль HUD", looks, () -> c.hudStyle, i -> c.hudStyle = i);
+
         toggle(MARKS, "Маяк на метке", () -> c.beacon, () -> c.beacon = !c.beacon);
         toggle(MARKS, "Метка смерти", () -> c.deathMark, () -> c.deathMark = !c.deathMark);
     }
@@ -381,7 +384,19 @@ public class MenuScreen extends Screen {
             g.fill(left + 3, top + 1, left + W - 3, top + 2, 0x80FFFFFF);
         }
         g.fillGradient(left + 90, top + 4, left + W - 4, top + 30, 0x55000000 | soft, soft);
-        g.drawString(font, "§lEventHUD", left + 14, top + 13, accent, false);
+        int letter = left + 14;
+        double hueTime = c.menuAnim ? System.currentTimeMillis() / 1500.0 : 0;
+        for (int i = 0; i < 8; i++) {
+            String ch = "§l" + "EventHUD".charAt(i);
+            float mixed = (float) (0.5 + 0.5 * Math.sin(hueTime + i * 0.5));
+            g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
+            letter += font.width(ch);
+        }
+        if (top >= 17 && minecraft.player != null) { // плашка с ником над меню
+            String hello = "Привет, " + minecraft.player.getName().getString();
+            UI.round(g, left, top - 17, font.width(hello) + 14, 13, 0xD010121E);
+            g.drawString(font, hello, left + 7, top - 14, 0xFFFFFFFF);
+        }
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
         if (c.menuAnim) {
@@ -499,6 +514,7 @@ public class MenuScreen extends Screen {
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int x = w.getX(), y = w.getY(), wide = w.getWidth();
         float k = glow(w, w.isMouseOver(mouseX, mouseY), delta);
+        y -= Math.round(k);
         UI.round(g, x - 1, y - 1, wide + 2, 24, ((int) (k * 150) << 24) | soft);
         int theme = Math.floorMod(Config.INSTANCE.menuTheme, 5);
         if (theme == 1) {
