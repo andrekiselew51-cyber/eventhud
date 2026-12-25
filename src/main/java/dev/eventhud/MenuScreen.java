@@ -845,8 +845,15 @@ public class MenuScreen extends Screen {
         g.pose().scale(fit, fit);
         g.drawString(font, name, -font.width(name) / 2, -4, UI.accent());
         g.pose().popMatrix();
-        var texture = GearLayer.picture(id == null ? "none" : kind + "_" + id);
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 6, y + 17, 0, 0, 96, 120, 96, 120);
+        // сначала персонаж, поверх него выбранная вещь
+        String base = switch (kind) {
+            case "mask", "hat" -> "head";
+            case "pack", "cape" -> "back";
+            default -> kind;
+        };
+        g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.picture("base_" + base), x + 6, y + 17, 0, 0, 96, 120, 96, 120);
+        if (id != null)
+            g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.picture(kind + "_" + id), x + 6, y + 17, 0, 0, 96, 120, 96, 120);
         g.drawCenteredString(font, "В игре: F5", x + 54, y + 138, 0xFF9A9AAE);
     }
 

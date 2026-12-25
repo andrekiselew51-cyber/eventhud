@@ -63,9 +63,9 @@ def wings(i):
         out.append((t, [p(0, -.45), p(0, .75), p(s * 1.2, .75), p(s * 1.2, -.45)]))
     return out
 
-def render(faces, yaw, view, size):
+def render(faces, yaw, view, size, ss=2):
     """view = (cx, cy, высота кадра в блоках). Ортографическая камера с z-буфером."""
-    W, H = size[0] * 2, size[1] * 2
+    W, H = size[0] * ss, size[1] * ss
     img, depth = np.zeros((H, W, 4), np.uint8), np.full((H, W), 1e9)
     a, p = math.radians(yaw), math.radians(14)
     rot = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
@@ -97,7 +97,8 @@ def render(faces, yaw, view, size):
             put = inside & (px[..., 3] > 127) & (d < depth[sl])
             col = px.copy(); col[..., :3] = (col[..., :3] * light).astype(np.uint8); col[..., 3] = 255
             img[sl][put] = col[put]; depth[sl][put] = d[put]
-    return Image.fromarray(img).resize(size, Image.LANCZOS)
+    out = Image.fromarray(img)
+    return out if ss == 1 else out.resize(size, Image.LANCZOS)
 
 FRONT, BACK = -28, 208
 HEAD, PET, FULL, WING = (0, -.34, 1.75), (.2, .0, 2.3), (0, .28, 2.45), (0, .25, 3.6)
@@ -113,20 +114,26 @@ SETS = {
               "ангел демон бабочка пламя лёд радуга тень золото изумруд сакура галактика токсик фея стрекоза механика кристалл нетопырь феникс луна звёзды молния листья кости неон")),
 }
 
-def small(im, path):
-    im.resize((192, 240), Image.LANCZOS).quantize(48, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+def small(faces, yaw, view, path, plain=None):
+    """Для мода: без сглаживания (ровные цвета сжимаются лучше), а персонаж хранится один раз."""
+    a = np.array(render(faces, yaw, view, (192, 240), ss=1))
+    if plain is not None:
+        a[(a == np.array(render(plain, yaw, view, (192, 240), ss=1))).all(-1)] = 0
+    Image.fromarray(a).save(path, optimize=True)
+
+BASES = {"mask": "head", "hat": "head", "pack": "back", "cape": "back", "pet": "pet", "wings": "wings"}
 
 def font(n): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
 
 def main(sheets):
     OUT.mkdir(exist_ok=True)
     base = body()
-    small(render(base, FRONT, FULL, (288, 360)), OUT / "none.png")
     for kind, (title, make, yaw, view, items) in SETS.items():
         cards = []
+        small(base, yaw, view, OUT / f"base_{BASES[kind]}.png")
         for i, name in items:
             im = render(base + make(i), yaw, view, (288, 360))
-            small(im, OUT / f"{kind}_{i}.png")
+            small(base + make(i), yaw, view, OUT / f"{kind}_{i}.png", base)
             cards.append((name, im))
         cols = 3 if len(cards) <= 9 else 4
         cw, ch, gap = 300, 420, 16

@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "eventhud:item/pickaxe_neon"}}
+{"parent":"minecraft:item/handheld","textures":{"layer0":"eventhud:item/pickaxe_neon"}}
