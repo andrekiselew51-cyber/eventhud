@@ -17,6 +17,8 @@ public class Turbo {
         // добавлено в 1.24
         boolean extra, leaves, vignette, transparency;
         int weather, blur;
+        boolean extra2, flash;
+        double glint;
     }
 
     static void toggle(Minecraft mc) {
@@ -47,7 +49,12 @@ public class Turbo {
             s.transparency = o.improvedTransparency().get();
             s.weather = o.weatherRadius().get();
             s.blur = o.menuBackgroundBlurriness().get();
+            s.extra2 = true;
+            s.glint = o.glintStrength().get();
+            s.flash = o.hideLightningFlash().get();
             c.turboSaved = s;
+            o.glintStrength().set(0.0); // без переливов на зачарованных вещах
+            o.hideLightningFlash().set(true);
 
             o.cutoutLeaves().set(false); // листва без прозрачности
             o.vignette().set(false);
@@ -81,6 +88,10 @@ public class Turbo {
                 o.improvedTransparency().set(s.transparency);
                 o.weatherRadius().set(s.weather);
                 o.menuBackgroundBlurriness().set(s.blur);
+            }
+            if (s.extra2) {
+                o.glintStrength().set(s.glint);
+                o.hideLightningFlash().set(s.flash);
             }
             o.biomeBlendRadius().set(s.blend);
             o.mipmapLevels().set(s.mipmaps);

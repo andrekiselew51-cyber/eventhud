@@ -47,6 +47,8 @@ public class Config {
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;
     public int hudStyle;
+    public int glasses, scarf, tail, lockedSlots;
+    public boolean shulkerView = true, pickups = true, tntTimer = true, sessionInfo;
     public long playSeconds;
     public int deaths;
     public String chatFilter = "";

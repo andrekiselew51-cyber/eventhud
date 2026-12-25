@@ -56,6 +56,18 @@ def cape(i): return [quad(tex(f"cosmetic/cape_{i}.png"), (-.27, 0, .135), (.27, 
 def pet(i):
     return (cube(tex(f"cosmetic/pet_{i}_side.png"), .7, -.3, 0, .13)
             + [quad(tex(f"cosmetic/pet_{i}.png"), (.57, -.43, -.132), (.83, -.17, -.132))])
+def glasses(i): return [quad(tex(f"cosmetic/glasses_{i}.png"), (-.29, -.33, -.31), (.29, -.15, -.31))]
+def scarf(i):
+    t = tex(f"cosmetic/scarf_{i}.png")
+    return box(t, -.27, -.03, -.155, .27, .09, .155) + box(t, .05, .09, -.165, .17, .42, -.135)
+def tail(i):
+    t, tip = tex(f"cosmetic/tail_{i}.png"), tex(f"cosmetic/tail_{i}_tip.png")
+    if i == "bunny": return cube(t, 0, .68, .21, .09)
+    out, parts = [], [(.70, .17, .065), (.75, .28, .08), (.74, .40, .09), (.68, .51, .08), (.58, .58, .055)]
+    for n, (y, z, r) in enumerate(parts):
+        out += cube(tip if n == 4 else t, 0, y, z, r * (.6 if i == "cat" else 1))
+        if i == "dragon" and 0 < n < 4: out += cube(tip, 0, y - r - .025, z, .025)
+    return out
 def wings(i):
     t, out, flap = tex(f"wings/{i}.png"), [], .45
     for s in (-1, 1):
@@ -110,6 +122,9 @@ SETS = {
     "pack": ("Рюкзаки", pack, BACK, FULL, pairs("leather tourist school pink black neon gold galaxy", "кожаный походный школьный розовый чёрный неон золотой космос")),
     "cape": ("Плащи", cape, BACK, FULL, pairs("red stars forest royal neon sunset rainbow night", "алый звёздный лесной королевский неон закат радуга ночь")),
     "pet": ("Питомцы", pet, FRONT, PET, pairs("slime ghost bee cat bot", "слизень призрак пчёлка котик робот")),
+    "glasses": ("Очки", glasses, FRONT, HEAD, pairs("black sun pink gold neon shade", "чёрные тёмные розовые золотые неон закат")),
+    "scarf": ("Шарфы", scarf, FRONT, HEAD, pairs("red blue green rainbow candy black", "алый синий зелёный радуга леденец чёрный")),
+    "tail": ("Хвосты", tail, 140, FULL, pairs("fox cat wolf dragon bunny", "лиса кот волк дракон кролик")),
     "wings": ("Крылья", wings, BACK, WING, pairs("angel demon butterfly flame ice rainbow shadow gold emerald sakura galaxy toxic fairy dragonfly mech crystal bat phoenix moon stars lightning leaves bones neon",
               "ангел демон бабочка пламя лёд радуга тень золото изумруд сакура галактика токсик фея стрекоза механика кристалл нетопырь феникс луна звёзды молния листья кости неон")),
 }
@@ -121,7 +136,8 @@ def small(faces, yaw, view, path, plain=None):
         a[(a == np.array(render(plain, yaw, view, (192, 240), ss=1))).all(-1)] = 0
     Image.fromarray(a).save(path, optimize=True)
 
-BASES = {"mask": "head", "hat": "head", "pack": "back", "cape": "back", "pet": "pet", "wings": "wings"}
+BASES = {"mask": "head", "hat": "head", "pack": "back", "cape": "back", "pet": "pet", "wings": "wings",
+         "glasses": "head", "scarf": "head", "tail": "side"}
 
 def font(n): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
 

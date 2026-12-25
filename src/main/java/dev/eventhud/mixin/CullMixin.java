@@ -20,6 +20,9 @@ public class CullMixin {
     private void eventhud$cull(Entity entity, Frustum frustum, double x, double y, double z,
                                CallbackInfoReturnable<Boolean> cir) {
         if (Config.INSTANCE.turboSaved == null) return;
+        // далёкий скот и питомцы без имени: сильно помогает возле ферм
+        if (entity instanceof net.minecraft.world.entity.animal.Animal && !entity.hasCustomName() && !entity.isVehicle()
+                && entity.distanceToSqr(x, y, z) > 48 * 48) cir.setReturnValue(false);
         if (!(entity instanceof ItemEntity || entity instanceof ExperienceOrb
                 || entity instanceof ArmorStand || entity instanceof ItemFrame)) return;
         if (entity.distanceToSqr(x, y, z) > 24 * 24) cir.setReturnValue(false);

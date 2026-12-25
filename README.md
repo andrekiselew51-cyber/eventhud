@@ -14,7 +14,7 @@
 
 1. Установите [Fabric Loader](https://fabricmc.net/use/installer/) 0.18.1 или новее для Minecraft 1.21.11.
 2. Скачайте [Fabric API](https://modrinth.com/mod/fabric-api) для 1.21.11.
-3. Положите Fabric API и `eventhud-1.25.0.jar` в папку `mods`.
+3. Положите Fabric API и `eventhud-1.26.0.jar` в папку `mods`.
 4. Запустите игру через профиль Fabric.
 
 ## Клавиши
@@ -27,6 +27,8 @@
 | N | Таймер: сброс |
 | V | GPS: метка куда смотрю (Shift+V убрать) |
 | H | GPS: к ивенту из чата |
+| K | Замок на слот |
+| J | Скопировать координаты |
 
 ## Сборка
 

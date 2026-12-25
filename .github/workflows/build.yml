@@ -10,6 +10,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
       - run: gradle build
+      - name: Ужать архив мода
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq advancecomp >/dev/null
+          cd build/libs
+          jar=$(ls *.jar | grep -v sources | head -1)
+          echo "До сжатия: $(stat -c%s $jar)"
+          mkdir x && cd x && unzip -q ../$jar && rm ../$jar
+          zip -q -9 -X -D ../$jar META-INF/MANIFEST.MF
+          zip -q -9 -X -D -r ../$jar . -x META-INF/MANIFEST.MF
+          cd .. && rm -rf x && advzip -z -4 -q $jar
+          echo "После сжатия: $(stat -c%s $jar)"
       - name: Мод не должен растолстеть
         run: |
           size=$(stat -c%s $(ls build/libs/*.jar | grep -v sources | head -1))

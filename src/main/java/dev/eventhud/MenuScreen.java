@@ -321,6 +321,14 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Рюкзак", GearLayer.PACKS, () -> c.backpack, i -> c.backpack = i);
         cycle(COSMETIC, "Плащ", GearLayer.CAPES, () -> c.cape, i -> c.cape = i);
         cycle(COSMETIC, "Питомец", GearLayer.PETS, () -> c.pet, i -> c.pet = i);
+        cycle(COSMETIC, "Очки", GearLayer.GLASSES, () -> c.glasses, i -> c.glasses = i);
+        cycle(COSMETIC, "Шарф", GearLayer.SCARVES, () -> c.scarf, i -> c.scarf = i);
+        cycle(COSMETIC, "Хвост", GearLayer.TAILS, () -> c.tail, i -> c.tail = i);
+        toggle(CLIENT, "Просмотр шалкера", () -> c.shulkerView, () -> c.shulkerView = !c.shulkerView);
+        toggle(CLIENT, "Таймер динамита", () -> c.tntTimer, () -> c.tntTimer = !c.tntTimer);
+        toggle(INFO, "Подбор предметов", () -> c.pickups, () -> c.pickups = !c.pickups);
+        toggle(INFO, "Путь и время сессии", () -> c.sessionInfo, () -> c.sessionInfo = !c.sessionInfo);
+        action(CLIENT, "Замок слота: K, координаты: J", () -> {});
         cycle(COSMETIC, "Эффект удара", Extra.EFFECTS, () -> c.hitEffect, i -> c.hitEffect = i);
         cycle(COSMETIC, "Звук удара", Extra.SOUNDS, () -> c.hitSound, i -> c.hitSound = i);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
@@ -820,6 +828,9 @@ public class MenuScreen extends Screen {
             else if (label.startsWith("Рюкзак")) shownKind = 3;
             else if (label.startsWith("Плащ")) shownKind = 4;
             else if (label.startsWith("Питомец")) shownKind = 5;
+            else if (label.startsWith("Очки")) shownKind = 6;
+            else if (label.startsWith("Шарф")) shownKind = 7;
+            else if (label.startsWith("Хвост")) shownKind = 8;
         }
         Config c = Config.INSTANCE;
         String kind = "wings", id, name;
@@ -834,6 +845,12 @@ public class MenuScreen extends Screen {
                 id = GearLayer.CAPE_ID[i]; name = "Плащ: " + GearLayer.CAPES[i]; }
             case 5 -> { kind = "pet"; int i = Math.floorMod(c.pet, GearLayer.PETS.length);
                 id = GearLayer.PET_ID[i]; name = "Питомец: " + GearLayer.PETS[i]; }
+            case 6 -> { kind = "glasses"; int i = Math.floorMod(c.glasses, GearLayer.GLASSES.length);
+                id = GearLayer.GLASSES_ID[i]; name = "Очки: " + GearLayer.GLASSES[i]; }
+            case 7 -> { kind = "scarf"; int i = Math.floorMod(c.scarf, GearLayer.SCARVES.length);
+                id = GearLayer.SCARF_ID[i]; name = "Шарф: " + GearLayer.SCARVES[i]; }
+            case 8 -> { kind = "tail"; int i = Math.floorMod(c.tail, GearLayer.TAILS.length);
+                id = GearLayer.TAIL_ID[i]; name = "Хвост: " + GearLayer.TAILS[i]; }
             default -> { int i = Math.floorMod(c.wingStyle, Skins.WINGS.length);
                 id = WingsLayer.FILES[i]; name = "Крылья: " + Skins.WINGS[i]; }
         }
@@ -847,8 +864,9 @@ public class MenuScreen extends Screen {
         g.pose().popMatrix();
         // сначала персонаж, поверх него выбранная вещь
         String base = switch (kind) {
-            case "mask", "hat" -> "head";
+            case "mask", "hat", "glasses", "scarf" -> "head";
             case "pack", "cape" -> "back";
+            case "tail" -> "side";
             default -> kind;
         };
         g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.picture("base_" + base), x + 6, y + 17, 0, 0, 96, 120, 96, 120);

@@ -28,6 +28,13 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final String[] PETS = {"нет", "слизень", "призрак", "пчёлка", "котик", "робот"};
     static final String[] PET_ID = {null, "slime", "ghost", "bee", "cat", "bot"};
 
+    static final String[] GLASSES = {"нет", "чёрные", "тёмные", "розовые", "золотые", "неон", "закат"};
+    static final String[] GLASSES_ID = {null, "black", "sun", "pink", "gold", "neon", "shade"};
+    static final String[] SCARVES = {"нет", "алый", "синий", "зелёный", "радуга", "леденец", "чёрный"};
+    static final String[] SCARF_ID = {null, "red", "blue", "green", "rainbow", "candy", "black"};
+    static final String[] TAILS = {"нет", "лиса", "кот", "волк", "дракон", "кролик"};
+    static final String[] TAIL_ID = {null, "fox", "cat", "wolf", "dragon", "bunny"};
+
     static Identifier texture(String name) {
         return Identifier.fromNamespaceAndPath("eventhud", "textures/cosmetic/" + name + ".png");
     }
@@ -66,6 +73,26 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             if (hat != 0) hat(pose, nodes, hat, light);
             pose.popPose();
         }
+        int glasses = Math.floorMod(c.glasses, GLASSES.length);
+        int scarf = Math.floorMod(c.scarf, SCARVES.length);
+        int tail = Math.floorMod(c.tail, TAILS.length);
+        if (glasses != 0) {
+            pose.pushPose();
+            getParentModel().head.translateAndRotate(pose);
+            quad(pose, nodes, "glasses_" + GLASSES_ID[glasses], light, -0.29f, -0.33f, -0.31f, 0.29f, -0.15f, -0.31f);
+            pose.popPose();
+        }
+        if (scarf != 0 || tail != 0) {
+            pose.pushPose();
+            getParentModel().body.translateAndRotate(pose);
+            if (scarf != 0) {
+                String n = "scarf_" + SCARF_ID[scarf];
+                box(pose, nodes, n, light, -0.27f, -0.03f, -0.155f, 0.27f, 0.09f, 0.155f);
+                box(pose, nodes, n, light, 0.05f, 0.09f, -0.165f, 0.17f, 0.42f, -0.135f);
+            }
+            if (tail != 0) tail(pose, nodes, tail, light, (float) Math.sin(state.ageInTicks * 0.12) * 0.05f);
+            pose.popPose();
+        }
         int cape = Math.floorMod(c.cape, CAPES.length);
         int pet = Math.floorMod(c.pet, PETS.length);
         // элитры и плащ вместе не носят
@@ -97,6 +124,24 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             box(pose, nodes, name, light, -0.15f, 0.36f, 0.34f, 0.15f, 0.58f, 0.41f); // карман
             box(pose, nodes, name, light, -0.19f, -0.02f, 0.16f, 0.19f, 0.08f, 0.3f); // свёрток сверху
             pose.popPose();
+        }
+    }
+
+    // хвост из кубиков: чем дальше от спины, тем сильнее качается
+    private void tail(PoseStack pose, SubmitNodeCollector nodes, int tail, int light, float sway) {
+        String n = "tail_" + TAIL_ID[tail];
+        if (tail == 5) {
+            cube(pose, nodes, n, light, sway * 0.3f, 0.68f, 0.21f, 0.09f);
+            return;
+        }
+        float thick = tail == 2 ? 0.6f : 1f;
+        float[][] parts = {{0.70f, 0.17f, 0.065f}, {0.75f, 0.28f, 0.08f}, {0.74f, 0.40f, 0.09f},
+                {0.68f, 0.51f, 0.08f}, {0.58f, 0.58f, 0.055f}};
+        for (int i = 0; i < parts.length; i++) {
+            float[] p = parts[i];
+            cube(pose, nodes, i == parts.length - 1 ? n + "_tip" : n, light, sway * i, p[0], p[1], p[2] * thick);
+            if (tail == 4 && i > 0 && i < 4) // шипы дракона
+                cube(pose, nodes, n + "_tip", light, sway * i, p[0] - p[2] - 0.025f, p[1], 0.025f);
         }
     }
 
