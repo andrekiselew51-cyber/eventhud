@@ -1,2 +1,2 @@
 {"required":true,"package":"dev.eventhud.mixin","compatibilityLevel":"JAVA_21",
-"client":["HandMixin","SwingMixin","LightMixin","ZoomMixin","OutlineMixin","SkyMixin","FogMixin","HurtMixin","FireMixin","RainMixin","CullMixin"],"injectors":{"defaultRequire":1}}
+"client":["HandMixin","SwingMixin","LightMixin","ZoomMixin","OutlineMixin","SkyMixin","FogMixin","HurtMixin","FireMixin","RainMixin","CullMixin","GrassMixin","ParticleMixin"],"injectors":{"defaultRequire":1}}

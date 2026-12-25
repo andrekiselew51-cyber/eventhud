@@ -10,6 +10,7 @@ public class Turbo {
     public static class Saved {
         int view, simulation, blend, mipmaps, fps, menuTheme;
         double entities, fade;
+        boolean noGrass;
         boolean shadows, ao, vsync, menuAnim, halo, trail, swordTrail, beacon, noRain;
         ParticleStatus particles;
         CloudStatus clouds;
@@ -20,13 +21,10 @@ public class Turbo {
         var o = mc.options;
         if (c.turboSaved == null) {
             Saved s = new Saved();
-            s.view = o.renderDistance().get();
-            s.simulation = o.simulationDistance().get();
             s.blend = o.biomeBlendRadius().get();
             s.mipmaps = o.mipmapLevels().get();
             s.fps = o.framerateLimit().get();
             s.entities = o.entityDistanceScaling().get();
-            s.fade = o.chunkSectionFadeInTime().get();
             s.shadows = o.entityShadows().get();
             s.ao = o.ambientOcclusion().get();
             s.vsync = o.enableVsync().get();
@@ -39,15 +37,13 @@ public class Turbo {
             s.swordTrail = c.swordTrail;
             s.beacon = c.beacon;
             s.noRain = c.noRain;
+            s.noGrass = c.noGrass;
             c.turboSaved = s;
 
-            o.renderDistance().set(5);
-            o.simulationDistance().set(5);
             o.biomeBlendRadius().set(0);
             o.mipmapLevels().set(0);
             o.framerateLimit().set(260); // без ограничения
             o.entityDistanceScaling().set(0.5);
-            o.chunkSectionFadeInTime().set(0.0);
             o.entityShadows().set(false);
             o.ambientOcclusion().set(false);
             o.enableVsync().set(false);
@@ -56,15 +52,18 @@ public class Turbo {
             c.menuTheme = 0;
             c.menuAnim = c.halo = c.trail = c.swordTrail = c.beacon = false;
             c.noRain = true;
+            c.noGrass = true;
         } else {
             Saved s = c.turboSaved;
-            o.renderDistance().set(s.view);
-            o.simulationDistance().set(s.simulation);
+            if (s.view > 0) { // включали в версии 1.13, где дальность менялась
+                o.renderDistance().set(s.view);
+                o.simulationDistance().set(s.simulation);
+                o.chunkSectionFadeInTime().set(s.fade);
+            }
             o.biomeBlendRadius().set(s.blend);
             o.mipmapLevels().set(s.mipmaps);
             o.framerateLimit().set(s.fps);
             o.entityDistanceScaling().set(s.entities);
-            o.chunkSectionFadeInTime().set(s.fade);
             o.entityShadows().set(s.shadows);
             o.ambientOcclusion().set(s.ao);
             o.enableVsync().set(s.vsync);
@@ -77,9 +76,11 @@ public class Turbo {
             c.swordTrail = s.swordTrail;
             c.beacon = s.beacon;
             c.noRain = s.noRain;
+            c.noGrass = s.noGrass;
             c.turboSaved = null;
         }
         o.save();
+        mc.levelRenderer.allChanged(); // перерисовать блоки без травы
         Config.save();
         // уровни текстур применяются после перезагрузки ресурсов
         mc.updateMaxMipLevel(o.mipmapLevels().get());

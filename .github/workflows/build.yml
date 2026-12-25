@@ -10,5 +10,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
       - run: gradle build
+      - run: |
+          jar=$(find ~/.gradle .gradle -name 'minecraft*.jar' | grep -i mojang | grep -v sources | head -1)
+          echo "JAR=$jar"
+          for c in net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.particle.ParticleEngine 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase'; do
+            echo "== $c"; javap -classpath "$jar" "$c" | grep -E " (shouldRender|createParticle|getRenderShape)\(" || true
+          done
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }

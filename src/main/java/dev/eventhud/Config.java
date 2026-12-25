@@ -45,6 +45,7 @@ public class Config {
     public int cape, pet, hitEffect, hitSound;
     public boolean breakReminder = true, nightWarn = true, stackTotal = true;
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
+    public boolean noGrass;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();
