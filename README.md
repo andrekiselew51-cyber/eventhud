@@ -1,4 +1,4 @@
-# EventHUD
+# TopVisual
 
 Клиентский мод для Minecraft 1.21.11 (Fabric): настраиваемый HUD, метки, косметика и визуальные настройки. Меню открывается правым Shift.
 
@@ -14,7 +14,7 @@
 
 1. Установите [Fabric Loader](https://fabricmc.net/use/installer/) 0.18.1 или новее для Minecraft 1.21.11.
 2. Скачайте [Fabric API](https://modrinth.com/mod/fabric-api) для 1.21.11.
-3. Положите Fabric API и `eventhud-1.17.0.jar` в папку `mods`.
+3. Положите Fabric API и `eventhud-1.18.0.jar` в папку `mods`.
 4. Запустите игру через профиль Fabric.
 
 ## Клавиши

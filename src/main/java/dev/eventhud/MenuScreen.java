@@ -47,7 +47,7 @@ public class MenuScreen extends Screen {
             java.util.Map.entry("Дата", "info"), java.util.Map.entry("Опыт", "info"),
             java.util.Map.entry("Игроков онлайн", "info"), java.util.Map.entry("Высота", "info"));
 
-    public MenuScreen() { super(Component.literal("EventHUD")); }
+    public MenuScreen() { super(Component.literal("TopVisual")); }
 
     @Override
     protected void init() {
@@ -452,8 +452,8 @@ public class MenuScreen extends Screen {
         }
         int letter = left + 14;
         double hueTime = c.menuAnim ? System.currentTimeMillis() / 1500.0 : 0;
-        for (int i = 0; i < 8; i++) {
-            String ch = "§l" + "EventHUD".charAt(i);
+        for (int i = 0; i < "TopVisual".length(); i++) {
+            String ch = "§l" + "TopVisual".charAt(i);
             float mixed = (float) (0.5 + 0.5 * Math.sin(hueTime + i * 0.5));
             g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
             letter += font.width(ch);

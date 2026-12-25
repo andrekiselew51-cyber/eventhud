@@ -95,7 +95,7 @@ public class Extra {
             Config.save();
             mc.player.displayClientMessage(Component.literal("Настройки применены"), false);
         } catch (Exception e) {
-            mc.player.displayClientMessage(Component.literal("В буфере нет кода настроек EventHUD"), false);
+            mc.player.displayClientMessage(Component.literal("В буфере нет кода настроек TopVisual"), false);
         }
     }
 }
