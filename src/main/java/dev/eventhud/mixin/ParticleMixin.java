@@ -24,6 +24,12 @@ public class ParticleMixin {
                 || type == ParticleTypes.DRIPPING_LAVA || type == ParticleTypes.FALLING_LAVA
                 || type == ParticleTypes.MYCELIUM || type == ParticleTypes.CHERRY_LEAVES
                 || type == ParticleTypes.PALE_OAK_LEAVES || type == ParticleTypes.TINTED_LEAVES
+                || type == ParticleTypes.PORTAL || type == ParticleTypes.REVERSE_PORTAL
+                || type == ParticleTypes.ENCHANT || type == ParticleTypes.SNOWFLAKE
+                || type == ParticleTypes.CRIMSON_SPORE || type == ParticleTypes.WARPED_SPORE
+                || type == ParticleTypes.SPORE_BLOSSOM_AIR || type == ParticleTypes.FALLING_SPORE_BLOSSOM
+                || type == ParticleTypes.EXPLOSION || type == ParticleTypes.EXPLOSION_EMITTER
+                || type == ParticleTypes.FIREWORK
                 || type == ParticleTypes.FIREFLY || type == ParticleTypes.CAMPFIRE_COSY_SMOKE)
             cir.setReturnValue(null);
     }

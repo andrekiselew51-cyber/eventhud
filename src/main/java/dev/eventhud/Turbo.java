@@ -14,6 +14,9 @@ public class Turbo {
         boolean shadows, ao, vsync, menuAnim, halo, trail, swordTrail, beacon, noRain;
         ParticleStatus particles;
         CloudStatus clouds;
+        // добавлено в 1.24
+        boolean extra, leaves, vignette, transparency;
+        int weather, blur;
     }
 
     static void toggle(Minecraft mc) {
@@ -38,7 +41,19 @@ public class Turbo {
             s.beacon = c.beacon;
             s.noRain = c.noRain;
             s.noGrass = c.noGrass;
+            s.extra = true;
+            s.leaves = o.cutoutLeaves().get();
+            s.vignette = o.vignette().get();
+            s.transparency = o.improvedTransparency().get();
+            s.weather = o.weatherRadius().get();
+            s.blur = o.menuBackgroundBlurriness().get();
             c.turboSaved = s;
+
+            o.cutoutLeaves().set(false); // листва без прозрачности
+            o.vignette().set(false);
+            o.improvedTransparency().set(false);
+            o.weatherRadius().set(3);
+            o.menuBackgroundBlurriness().set(0);
 
             o.biomeBlendRadius().set(0);
             o.mipmapLevels().set(0);
@@ -59,6 +74,13 @@ public class Turbo {
                 o.renderDistance().set(s.view);
                 o.simulationDistance().set(s.simulation);
                 o.chunkSectionFadeInTime().set(s.fade);
+            }
+            if (s.extra) {
+                o.cutoutLeaves().set(s.leaves);
+                o.vignette().set(s.vignette);
+                o.improvedTransparency().set(s.transparency);
+                o.weatherRadius().set(s.weather);
+                o.menuBackgroundBlurriness().set(s.blur);
             }
             o.biomeBlendRadius().set(s.blend);
             o.mipmapLevels().set(s.mipmaps);
