@@ -10,11 +10,5 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
       - run: gradle build
-      - run: |
-          jar=""
-          for f in $(find "$HOME/.gradle" .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
-            if unzip -l "$f" | grep -q 'net/minecraft/client/MouseHandler.class'; then jar="$jar:$f"; fi
-          done
-          javap -p -classpath "$jar" net.minecraft.client.MouseHandler net.minecraft.client.multiplayer.ClientPacketListener | grep -E " (onScroll|handleEntityEvent)\(" || true
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: build/libs/*.jar }
