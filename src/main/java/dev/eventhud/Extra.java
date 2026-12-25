@@ -1,0 +1,101 @@
+package dev.eventhud;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionResult;
+import org.lwjgl.glfw.GLFW;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+/** Быстрые сообщения, эффекты удара и коды настроек. */
+public class Extra {
+    static final String[] EFFECTS = {"нет", "сердечки", "искры", "пламя", "снег", "ноты", "звёзды"};
+    static final String[] SOUNDS = {"обычный", "монетка", "колокольчик", "наковальня", "пинг"};
+    private static long sent;
+
+    static void register(KeyMapping.Category cat) {
+        KeyMapping[] keys = new KeyMapping[3];
+        for (int i = 0; i < keys.length; i++)
+            // по умолчанию не назначены, чтобы не отправить что-то случайно
+            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping("Быстрое сообщение " + (i + 1),
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.player == null) return;
+            for (int i = 0; i < keys.length; i++)
+                while (keys[i].consumeClick()) send(mc, Config.INSTANCE.messages[i].trim());
+        });
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, result) -> {
+            if (!level.isClientSide()) return InteractionResult.PASS;
+            Config c = Config.INSTANCE;
+            SimpleParticleType effect = switch (c.hitEffect) {
+                case 1 -> ParticleTypes.HEART;
+                case 2 -> ParticleTypes.CRIT;
+                case 3 -> ParticleTypes.FLAME;
+                case 4 -> ParticleTypes.SNOWFLAKE;
+                case 5 -> ParticleTypes.NOTE;
+                case 6 -> ParticleTypes.END_ROD;
+                default -> null;
+            };
+            if (effect != null)
+                for (int i = 0; i < 8; i++)
+                    level.addParticle(effect, entity.getX() + Math.random() - 0.5, entity.getY() + 0.5 + Math.random(),
+                            entity.getZ() + Math.random() - 0.5, 0, 0.05, 0);
+            SoundEvent sound = switch (c.hitSound) {
+                case 1 -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+                case 2 -> SoundEvents.AMETHYST_BLOCK_CHIME;
+                case 3 -> SoundEvents.ANVIL_LAND;
+                case 4 -> SoundEvents.NOTE_BLOCK_PLING.value();
+                default -> null;
+            };
+            if (sound != null) player.playSound(sound, 0.6f, 1.2f);
+            return InteractionResult.PASS;
+        });
+    }
+
+    private static void send(Minecraft mc, String text) {
+        // пауза, чтобы сервер не принял это за спам
+        if (text.isEmpty() || System.currentTimeMillis() - sent < 2000) return;
+        sent = System.currentTimeMillis();
+        if (text.startsWith("/")) mc.player.connection.sendCommand(text.substring(1));
+        else mc.player.connection.sendChat(text);
+    }
+
+    // в код не входят метки, профили, сообщения и заметки: чужой код не должен ничего отправлять в чат
+    private static final String[] PRIVATE = {"marks", "profiles", "messages", "notes"};
+
+    static void copyCode(Minecraft mc) {
+        JsonObject json = new Gson().toJsonTree(Config.INSTANCE).getAsJsonObject();
+        for (String key : PRIVATE) json.remove(key);
+        mc.keyboardHandler.setClipboard("EH1:" + Base64.getEncoder()
+                .encodeToString(json.toString().getBytes(StandardCharsets.UTF_8)));
+        mc.player.displayClientMessage(Component.literal("Код настроек скопирован"), false);
+    }
+
+    static void pasteCode(Minecraft mc) {
+        try {
+            String code = mc.keyboardHandler.getClipboard().trim();
+            if (!code.startsWith("EH1:")) throw new IllegalArgumentException();
+            String text = new String(Base64.getDecoder().decode(code.substring(4)), StandardCharsets.UTF_8);
+            JsonObject json = JsonParser.parseString(text).getAsJsonObject();
+            JsonObject mine = new Gson().toJsonTree(Config.INSTANCE).getAsJsonObject();
+            for (String key : PRIVATE) json.add(key, mine.get(key));
+            Config.INSTANCE = new Gson().fromJson(json, Config.class);
+            Config.save();
+            mc.player.displayClientMessage(Component.literal("Настройки применены"), false);
+        } catch (Exception e) {
+            mc.player.displayClientMessage(Component.literal("В буфере нет кода настроек EventHUD"), false);
+        }
+    }
+}

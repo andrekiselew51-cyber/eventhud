@@ -50,16 +50,17 @@ public class Gps {
     }
 
     /** Ищет координаты в сообщении сервера об ивенте. */
-    static void read(String text) {
+    static int[] read(String text) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null) return null;
         String clean = text.replaceAll("§.", "");
         var full = XYZ.matcher(clean);
         var flat = XZ.matcher(clean);
         if (full.find()) event = new int[]{num(full.group(1)), num(full.group(2)), num(full.group(3))};
         else if (flat.find()) event = new int[]{num(flat.group(1)), mc.player.getBlockY(), num(flat.group(2))};
-        else return;
+        else return null;
         say(mc, "Ивент: " + event[0] + " " + event[1] + " " + event[2] + " — нажми H");
+        return event;
     }
 
     private static int num(String s) { return Integer.parseInt(s); }
@@ -74,8 +75,12 @@ public class Gps {
     }
 
     private static void set(Minecraft mc, int x, int y, int z) {
+        set(mc, x, y, z, EventHud.dim(mc));
+    }
+
+    static void set(Minecraft mc, int x, int y, int z, String dim) {
         clear();
-        Config.INSTANCE.marks.add(new Config.Mark("GPS", x, y, z, EventHud.dim(mc)));
+        Config.INSTANCE.marks.add(new Config.Mark("GPS", x, y, z, dim));
         Config.save();
         say(mc, "GPS: " + x + " " + y + " " + z + "  (Shift+V — убрать)");
     }

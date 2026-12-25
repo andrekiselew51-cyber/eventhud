@@ -154,6 +154,10 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Маска", GearLayer.MASKS, () -> c.mask, i -> c.mask = i);
         cycle(COSMETIC, "Шапка", GearLayer.HATS, () -> c.hat, i -> c.hat = i);
         cycle(COSMETIC, "Рюкзак", GearLayer.PACKS, () -> c.backpack, i -> c.backpack = i);
+        cycle(COSMETIC, "Плащ", GearLayer.CAPES, () -> c.cape, i -> c.cape = i);
+        cycle(COSMETIC, "Питомец", GearLayer.PETS, () -> c.pet, i -> c.pet = i);
+        cycle(COSMETIC, "Эффект удара", Extra.EFFECTS, () -> c.hitEffect, i -> c.hitEffect = i);
+        cycle(COSMETIC, "Звук удара", Extra.SOUNDS, () -> c.hitSound, i -> c.hitSound = i);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
         String[] colors = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
@@ -189,6 +193,16 @@ public class MenuScreen extends Screen {
         toggle(FIGHT, "Сигнал брони", () -> c.armorWarn, () -> c.armorWarn = !c.armorWarn);
         toggle(FIGHT, "Сигнал голода", () -> c.hungerWarn, () -> c.hungerWarn = !c.hungerWarn);
 
+        action(CLIENT, "История ивентов", () -> minecraft.setScreen(new EventsScreen(this)));
+        action(CLIENT, "Сообщения и заметки", () -> minecraft.setScreen(new TextsScreen(this)));
+        toggle(CLIENT, "Звук ивента", () -> c.eventSound, () -> c.eventSound = !c.eventSound);
+        toggle(CLIENT, "Надпись об ивенте", () -> c.eventTitle, () -> c.eventTitle = !c.eventTitle);
+        toggle(CLIENT, "Таймер до ивента", () -> c.eventTimer, () -> c.eventTimer = !c.eventTimer);
+        toggle(CLIENT, "Подписи меток", () -> c.labels, () -> c.labels = !c.labels);
+        toggle(CLIENT, "Заметки на экране", () -> c.showNotes, () -> c.showNotes = !c.showNotes);
+        toggle(CLIENT, "Время в чате", () -> c.chatTime, () -> c.chatTime = !c.chatTime);
+        action(CLIENT, "Копировать код настроек", () -> Extra.copyCode(minecraft));
+        action(CLIENT, "Вставить код настроек", () -> { Extra.pasteCode(minecraft); rebuildWidgets(); });
         toggle(CLIENT, "Автоспринт", () -> c.autoSprint, () -> c.autoSprint = !c.autoSprint);
         toggle(CLIENT, "Присесть: вкл/выкл", () -> c.toggleSneak, () -> c.toggleSneak = !c.toggleSneak);
         toggle(CLIENT, "Память (RAM)", () -> c.ram, () -> c.ram = !c.ram);

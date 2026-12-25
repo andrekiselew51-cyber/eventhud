@@ -40,6 +40,9 @@ public class Config {
     public boolean menuAnim = true;
     public boolean gpsArrow = true, totemWarn, fullWarn = true;
     public int mask, hat, backpack;
+    public boolean eventSound = true, eventTitle = true, eventTimer = true, labels = true, showNotes = true, chatTime;
+    public String[] messages = {"", "", ""}, notes = {"", "", ""};
+    public int cape, pet, hitEffect, hitSound;
     public float infoX, infoY, marksX, marksY, keysX, keysY;
     public static final int[] COLORS = {0xFFFFFFFF, 0xFF55FFFF, 0xFFFF5555, 0xFF55FF55, 0xFFFF55FF, 0xFFFFAA00};
     public List<Mark> marks = new ArrayList<>();

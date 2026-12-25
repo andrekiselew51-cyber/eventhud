@@ -23,6 +23,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final String[] PACKS = {"нет", "кожаный", "походный", "школьный", "розовый", "чёрный", "неон", "золотой", "космос"};
     static final String[] PACK_ID = {null, "leather", "tourist", "school", "pink", "black", "neon", "gold", "galaxy"};
 
+    static final String[] CAPES = {"нет", "алый", "звёздный", "лесной", "королевский", "неон", "закат", "радуга", "ночь"};
+    static final String[] CAPE_ID = {null, "red", "stars", "forest", "royal", "neon", "sunset", "rainbow", "night"};
+    static final String[] PETS = {"нет", "слизень", "призрак", "пчёлка", "котик", "робот"};
+    static final String[] PET_ID = {null, "slime", "ghost", "bee", "cat", "bot"};
+
     static Identifier texture(String name) {
         return Identifier.fromNamespaceAndPath("eventhud", "textures/cosmetic/" + name + ".png");
     }
@@ -54,6 +59,29 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 quad(pose, nodes, "mask_" + MASK_ID[mask], light,
                         -0.29f, -0.53f, -0.3f, 0.29f, 0.05f, -0.3f);
             if (hat != 0) hat(pose, nodes, hat, light);
+            pose.popPose();
+        }
+        int cape = Math.floorMod(c.cape, CAPES.length);
+        int pet = Math.floorMod(c.pet, PETS.length);
+        // элитры и плащ вместе не носят
+        if (cape != 0 && !me.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .is(net.minecraft.world.item.Items.ELYTRA)) {
+            pose.pushPose();
+            getParentModel().body.translateAndRotate(pose);
+            float swing = 0.12f + Math.min(0.35f, state.walkAnimationSpeed * 0.35f)
+                    + (float) Math.sin(state.ageInTicks * 0.08) * 0.02f;
+            quad(pose, nodes, "cape_" + CAPE_ID[cape], light,
+                    -0.27f, 0.0f, 0.135f, 0.27f, 0.95f, 0.135f + swing);
+            pose.popPose();
+        }
+        if (pet != 0) {
+            float bob = (float) Math.sin(state.ageInTicks * 0.1) * 0.06f;
+            String skin = "pet_" + PET_ID[pet];
+            pose.pushPose();
+            getParentModel().body.translateAndRotate(pose);
+            cube(pose, nodes, skin + "_side", light, 0.7f, -0.3f + bob, 0, 0.13f);
+            // мордочка спереди
+            quad(pose, nodes, skin, light, 0.57f, -0.43f + bob, -0.132f, 0.83f, -0.17f + bob, -0.132f);
             pose.popPose();
         }
         if (pack != 0) {
