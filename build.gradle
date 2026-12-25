@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.14.10' }
-version = '1.18.0'
+version = '1.19.0'
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
     mappings loom.officialMojangMappings()

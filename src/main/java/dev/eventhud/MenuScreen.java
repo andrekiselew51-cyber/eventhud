@@ -36,7 +36,7 @@ public class MenuScreen extends Screen {
     private final java.util.Map<AbstractWidget, Float> glow = new java.util.HashMap<>();
     private final List<AbstractWidget> gears = new ArrayList<>();
     private static final java.util.Map<String, String> SETTINGS = java.util.Map.ofEntries(
-            java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Стрелка GPS", "gpsarrow"), java.util.Map.entry("Компас", "compass"),
+            java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Счётчик зелий", "potions"), java.util.Map.entry("Стрелка GPS", "gpsarrow"), java.util.Map.entry("Компас", "compass"),
             java.util.Map.entry("FPS и скорость", "fps"), java.util.Map.entry("CPS", "fps"),
             java.util.Map.entry("Клавиши", "keys"), java.util.Map.entry("Прочность брони", "armor"),
             java.util.Map.entry("Счётчики предметов", "counters"), java.util.Map.entry("Часы", "clock"),
@@ -159,9 +159,12 @@ public class MenuScreen extends Screen {
 
         cycle(SWORD, "Анимация меча", Swords.NAMES, () -> c.swingStyle, i -> c.swingStyle = i);
         cycle(SWORD, "Скин меча", Skins.BLADES, () -> c.swordSkin, i -> c.swordSkin = i);
-        cycle(SWORD, "Скин кирки", Skins.SWORD, () -> c.pickSkin, i -> c.pickSkin = i);
-        cycle(SWORD, "Скин лопаты", Skins.SWORD, () -> c.shovelSkin, i -> c.shovelSkin = i);
-        cycle(SWORD, "Скин топора", Skins.SWORD, () -> c.axeSkin, i -> c.axeSkin = i);
+        cycle(SWORD, "Скин кирки", Skins.TOOLS, () -> c.pickSkin, i -> c.pickSkin = i);
+        cycle(SWORD, "Скин лопаты", Skins.TOOLS, () -> c.shovelSkin, i -> c.shovelSkin = i);
+        cycle(SWORD, "Скин топора", Skins.TOOLS, () -> c.axeSkin, i -> c.axeSkin = i);
+        cycle(SWORD, "Скин лука", Skins.SMALL, () -> c.bowSkin, i -> c.bowSkin = i);
+        cycle(SWORD, "Скин щита", Skins.SMALL, () -> c.shieldSkin, i -> c.shieldSkin = i);
+        cycle(SWORD, "Скин тотема", Skins.SMALL, () -> c.totemSkin, i -> c.totemSkin = i);
         slider(SWORD, "Сила анимации", 0.3, 2, c.swingPower, v -> c.swingPower = v);
         slider(SWORD, "Скорость взмаха", 0.25, 3, c.swingSpeed, v -> c.swingSpeed = v);
         slider(SWORD, "Размер меча", 0.5, 2, c.swordSize, v -> c.swordSize = v);
@@ -173,6 +176,13 @@ public class MenuScreen extends Screen {
         slider(VISUAL, "Яркость", 0, 10, c.brightness, v -> c.brightness = v);
         slider(VISUAL, "Сила зума", 1.5, 8, c.zoomPower, v -> c.zoomPower = v);
         toggle(VISUAL, "Плавный зум", () -> c.smoothZoom, () -> c.smoothZoom = !c.smoothZoom);
+        action(VISUAL, "Нарисовать прицел", () -> {
+            c.crosshair = true;
+            c.crosshairStyle = 8;
+            minecraft.setScreen(new CrosshairScreen(this));
+        });
+        toggle(VISUAL, "Зум колёсиком", () -> c.wheelZoom, () -> c.wheelZoom = !c.wheelZoom);
+        toggle(VISUAL, "Анимация тотема", () -> c.totemShow, () -> c.totemShow = !c.totemShow);
         toggle(VISUAL, "Свой прицел", () -> c.crosshair, () -> c.crosshair = !c.crosshair);
         cycle(VISUAL, "Прицел", Extras.STYLES, () -> c.crosshairStyle, i -> c.crosshairStyle = i);
         cycle(VISUAL, "Небо", Skins.SKY, () -> c.sky, i -> c.sky = i);
@@ -200,6 +210,8 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Цвет меню", colors, () -> c.color, i -> c.color = i);
 
         toggle(HUD, "GPS", () -> c.gps, () -> c.gps = !c.gps);
+        toggle(HUD, "Счётчик зелий", () -> c.potions, () -> c.potions = !c.potions);
+        toggle(HUD, "Инфо о еде", () -> c.foodInfo, () -> c.foodInfo = !c.foodInfo);
         toggle(HUD, "Стрелка GPS", () -> c.gpsArrow, () -> c.gpsArrow = !c.gpsArrow);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
@@ -311,7 +323,7 @@ public class MenuScreen extends Screen {
         theme("Тема: Золото", 5, 2, 0, 7);
         theme("Тема: Тишина", 0, 0, 2, -1);
         action(THEMES, "Журнал смертей и ивентов", () -> minecraft.setScreen(new EventsScreen(this)));
-        action(THEMES, "Фильтр чата", () -> minecraft.setScreen(new TextsScreen(this)));
+        action(THEMES, "Фильтр чата и друзья", () -> minecraft.setScreen(new TextsScreen(this)));
         action(THEMES, "Наиграно: " + c.playSeconds / 3600 + " ч " + c.playSeconds / 60 % 60 + " мин", () -> {});
         action(THEMES, "Смертей: " + c.deaths, () -> {});
 

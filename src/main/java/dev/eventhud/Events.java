@@ -27,6 +27,14 @@ public class Events {
 
     static void register() {
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !blocked(message.getString()));
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (overlay) return message;
+            String low = message.getString().toLowerCase(java.util.Locale.ROOT);
+            for (String name : Config.INSTANCE.friends.toLowerCase(java.util.Locale.ROOT).split("[, ]+"))
+                if (!name.isBlank() && low.contains(name))
+                    return Component.literal("§a★ ").append(message.copy().withStyle(net.minecraft.ChatFormatting.GREEN));
+            return message;
+        });
         // только сообщения сервера; обычный чат игроков не меняется
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
                 overlay || !Config.INSTANCE.chatTime ? message

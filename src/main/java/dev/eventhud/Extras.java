@@ -82,10 +82,11 @@ public class Extras {
         }
     }
 
-    static final String[] STYLES = {"крестик", "мини", "точка", "крест+точка", "квадрат", "X", "круг", "T"};
+    static final String[] STYLES = {"крестик", "мини", "точка", "крест+точка", "квадрат", "X", "круг", "T", "свой"};
 
     private static void crosshair(GuiGraphics g, int x, int y, int style, int col) {
         switch (style) {
+            case 8 -> CrosshairScreen.draw(g, x, y, col);
             case 0 -> cross(g, x, y, 2, 6, col);
             case 1 -> cross(g, x, y, 1, 3, col);
             case 2 -> g.fill(x - 1, y - 1, x + 1, y + 1, col);

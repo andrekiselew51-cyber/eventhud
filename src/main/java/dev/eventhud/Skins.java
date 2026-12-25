@@ -24,6 +24,11 @@ public class Skins {
     private static final String[] BLADE_ID = join(SKIN_ID, "katana", "greatsword", "crystal", "lightblade",
             "scythe", "cleaver", "rapier", "hammer");
 
+    static final String[] TOOLS = join(SWORD, "3D золотой", "3D ледяной", "3D бездна");
+    private static final String[] TOOL_ID = join(SKIN_ID, "gold3d", "ice3d", "void3d");
+    static final String[] SMALL = {"обычный", "золотой", "ледяной", "бездна", "огненный", "роза", "лесной"};
+    private static final String[] SMALL_ID = {null, "gold", "ice", "void", "fire", "rose", "forest"};
+
     private static String[] join(String[] base, String... more) {
         String[] all = java.util.Arrays.copyOf(base, base.length + more.length);
         System.arraycopy(more, 0, all, base.length, more.length);
@@ -62,8 +67,12 @@ public class Skins {
         else if (stack.is(ItemTags.PICKAXES)) { tool = "pickaxe_"; skin = c.pickSkin; }
         else if (stack.is(ItemTags.SHOVELS)) { tool = "shovel_"; skin = c.shovelSkin; }
         else if (stack.is(ItemTags.AXES)) { tool = "axe_"; skin = c.axeSkin; }
+        else if (stack.is(net.minecraft.world.item.Items.BOW)) { tool = "bow_"; skin = c.bowSkin; }
+        else if (stack.is(net.minecraft.world.item.Items.SHIELD)) { tool = "shield_"; skin = c.shieldSkin; }
+        else if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) { tool = "totem_"; skin = c.totemSkin; }
         else return stack;
-        String[] ids = tool.equals("sword_") ? BLADE_ID : SKIN_ID;
+        String[] ids = tool.equals("sword_") ? BLADE_ID
+                : tool.equals("bow_") || tool.equals("shield_") || tool.equals("totem_") ? SMALL_ID : TOOL_ID;
         int i = Math.floorMod(skin, ids.length);
         if (i == 0) return stack;
         ItemStack copy = stack.copy();
