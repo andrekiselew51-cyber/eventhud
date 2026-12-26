@@ -54,3 +54,6 @@ jobs:
           else
             gh release create "v$ver" TopVisual.jar --target "$GITHUB_SHA" --title "TopVisual $ver" --notes-file notes.md --latest
           fi
+      # список обновлений виден прямо на странице сборки в Actions
+      - name: Список обновлений
+        run: cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
