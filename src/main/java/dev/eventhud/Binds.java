@@ -1,0 +1,57 @@
+package dev.eventhud;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.lwjgl.glfw.GLFW;
+import java.util.Locale;
+import java.util.function.Predicate;
+
+/**
+ * Бинды: кнопка берёт в руку нужную вещь из панели быстрого доступа.
+ * Это то же самое, что нажать цифру слота: мод ничего не использует и не лезет в инвентарь.
+ */
+class Binds {
+    private record Bind(String name, Predicate<ItemStack> fits, KeyMapping key) {}
+
+    static void register(KeyMapping.Category cat) {
+        Bind[] binds = {
+                bind(cat, "тотем", s -> s.is(Items.TOTEM_OF_UNDYING)),
+                bind(cat, "сфера", s -> named(s, "сфер")),
+                bind(cat, "трапка", s -> named(s, "трапк")),
+                bind(cat, "чарка", s -> s.is(Items.ENCHANTED_GOLDEN_APPLE)),
+                bind(cat, "золотое яблоко", s -> s.is(Items.GOLDEN_APPLE)),
+        };
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            var p = mc.player;
+            if (p == null) return;
+            for (Bind b : binds) while (b.key().consumeClick()) {
+                var inventory = p.getInventory();
+                int now = inventory.getSelectedSlot();
+                int found = -1;
+                // начинаем со следующего слота: повторное нажатие переберёт одинаковые вещи
+                for (int i = 1; i <= 9 && found < 0; i++) {
+                    ItemStack stack = inventory.getItem((now + i) % 9);
+                    if (!stack.isEmpty() && b.fits().test(stack)) found = (now + i) % 9;
+                }
+                if (found >= 0) inventory.setSelectedSlot(found);
+                else p.displayClientMessage(Component.literal("На панели нет: " + b.name()), true);
+            }
+        });
+    }
+
+    private static Bind bind(KeyMapping.Category cat, String name, Predicate<ItemStack> fits) {
+        var key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Взять: " + name,
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+        return new Bind(name, fits, key);
+    }
+
+    /** Особые вещи серверов узнаём по названию. */
+    private static boolean named(ItemStack stack, String part) {
+        return stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(part);
+    }
+}
