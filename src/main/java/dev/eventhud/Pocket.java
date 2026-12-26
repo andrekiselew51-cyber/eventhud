@@ -38,11 +38,27 @@ public class Pocket {
         if (p != null) p.displayClientMessage(Component.literal("Слот под замком (K, чтобы снять)"), true);
     }
 
+    /** Та же настройка «Ведущая рука», что и в самой игре, только в одну кнопку. */
+    static void otherHand() {
+        var mc = Minecraft.getInstance();
+        var arm = mc.options.mainHand().get().getOpposite();
+        mc.options.mainHand().set(arm);
+        mc.options.broadcastOptions();
+        mc.options.save();
+        if (mc.player != null) mc.player.displayClientMessage(Component.literal(
+                arm == net.minecraft.world.entity.HumanoidArm.LEFT ? "Теперь левая рука" : "Теперь правая рука"), true);
+    }
+
     static void register(KeyMapping.Category cat) {
         KeyMapping lock = KeyBindingHelper.registerKeyBinding(new KeyMapping("Замок на слот",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
         KeyMapping copy = KeyBindingHelper.registerKeyBinding(new KeyMapping("Скопировать координаты",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, cat));
+        KeyMapping hand = KeyBindingHelper.registerKeyBinding(new KeyMapping("Сменить ведущую руку",
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, cat));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (hand.consumeClick()) if (mc.player != null) otherHand();
+        });
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> shulker(stack, lines));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             var p = mc.player;

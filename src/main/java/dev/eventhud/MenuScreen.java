@@ -327,6 +327,7 @@ public class MenuScreen extends Screen {
         slider(HANDS, "Левая Y", -1, 1, c.leftY, v -> c.leftY = v);
         slider(HANDS, "Правая Z", -1, 1, c.rightZ, v -> c.rightZ = v);
         slider(HANDS, "Левая Z", -1, 1, c.leftZ, v -> c.leftZ = v);
+        action(HANDS, "Сменить руку (клавиша R)", Pocket::otherHand);
         toggle(HANDS, "Статичные руки", () -> c.staticHands, () -> c.staticHands = !c.staticHands);
         toggle(HANDS, "Без смены предмета", () -> c.noEquip, () -> c.noEquip = !c.noEquip);
 

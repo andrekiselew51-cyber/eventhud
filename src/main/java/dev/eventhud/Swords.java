@@ -5,68 +5,84 @@ import com.mojang.math.Axis;
 
 /** Анимации меча от первого лица. */
 public class Swords {
-    static final String[] NAMES = {"обычная", "вертушка", "рубящий", "укол", "волна", "сальто",
-            "молот", "веер", "сбоку", "дрель", "бумеранг", "кувырок", "колокол", "молния"};
+    static final String[] NAMES = {"обычная", "1.7 блок-удар", "плавный взмах", "срез", "толчок",
+            "вниз", "вертушка", "маятник", "обратный", "размах"};
 
-    /** progress идёт от 0 до 1 за один взмах. */
+    /**
+     * progress идёт от 0 до 1 за один взмах. Все движения начинаются и кончаются в покое:
+     * hit — быстрый удар и мягкий возврат, turn — поворот вбок в начале удара.
+     */
     public static void apply(PoseStack pose, boolean right, float progress, float age) {
         Config c = Config.INSTANCE;
         float side = right ? 1 : -1;
-        float wave = (float) (Math.sin(progress * Math.PI) * c.swingPower);
+        float power = (float) c.swingPower;
+        float hit = (float) Math.sin(Math.sqrt(progress) * Math.PI) * power;
+        float turn = (float) Math.sin(progress * progress * Math.PI) * power;
+        float wave = (float) Math.sin(progress * Math.PI) * power;
+        float round = progress * progress * (3 - 2 * progress); // разгон и торможение
         pose.translate(side * 0.56f, -0.52f, -0.72f);
         if (c.swordFloat) {
             pose.translate(0, (float) Math.sin(age * 0.1f) * 0.025f, 0);
             pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(age * 0.07f) * 3));
         }
-        if (progress > 0) switch (c.swingStyle) {
-            case 1 -> pose.mulPose(Axis.YP.rotationDegrees(side * progress * 360));
-            case 2 -> {
-                pose.mulPose(Axis.XP.rotationDegrees(-wave * 95));
-                pose.mulPose(Axis.ZP.rotationDegrees(side * wave * 20));
+        if (progress > 0) switch (Math.floorMod(c.swingStyle, NAMES.length)) {
+            case 1 -> { // как в 1.7: меч встаёт в блок и рубит
+                float hold = Math.min(1, (float) Math.sin(progress * Math.PI) * 2.5f);
+                pose.translate(side * -0.14f * hold, 0.08f * hold, 0.14f * hold);
+                slash(pose, side, hit * 0.7f, turn);
+                pose.mulPose(Axis.XP.rotationDegrees(-102 * hold));
+                pose.mulPose(Axis.YP.rotationDegrees(side * 13 * hold));
+                pose.mulPose(Axis.ZP.rotationDegrees(side * 78 * hold));
             }
-            case 3 -> {
-                pose.translate(-side * wave * 0.25f, wave * 0.08f, -wave * 0.6f);
-                pose.mulPose(Axis.XP.rotationDegrees(-wave * 60));
+            case 2 -> {
+                pose.translate(-side * hit * 0.12f, hit * 0.06f, -hit * 0.1f);
+                slash(pose, side, hit, turn);
+            }
+            case 3 -> { // наискосок через экран
+                pose.translate(-side * hit * 0.35f, hit * 0.12f, -hit * 0.2f);
+                pose.mulPose(Axis.YP.rotationDegrees(side * hit * 35));
+                pose.mulPose(Axis.ZP.rotationDegrees(side * hit * 65));
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 55));
             }
             case 4 -> {
-                pose.translate(-side * wave * 0.4f, (float) Math.sin(progress * Math.PI * 2) * 0.12f, 0);
-                pose.mulPose(Axis.ZP.rotationDegrees(side * wave * 70));
+                pose.translate(-side * hit * 0.18f, hit * 0.1f, -hit * 0.5f);
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 35));
+                pose.mulPose(Axis.ZP.rotationDegrees(side * hit * 15));
             }
-            case 5 -> pose.mulPose(Axis.XP.rotationDegrees(-progress * 360));
+            case 5 -> {
+                pose.translate(0, turn * 0.1f - hit * 0.12f, -hit * 0.2f);
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 95));
+            }
             case 6 -> {
-                pose.translate(0, wave * 0.35f * (progress < 0.5f ? 1 : -0.6f), -wave * 0.2f);
-                pose.mulPose(Axis.XP.rotationDegrees(-wave * 120));
+                pose.translate(0, wave * 0.08f, -wave * 0.15f);
+                pose.mulPose(Axis.YP.rotationDegrees(side * round * 360));
             }
             case 7 -> {
-                pose.mulPose(Axis.ZP.rotationDegrees(side * (float) Math.sin(progress * Math.PI * 2) * 80));
-                pose.mulPose(Axis.YP.rotationDegrees(side * wave * 40));
+                pose.translate(-side * wave * 0.2f, -wave * 0.05f, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(side * (float) Math.sin(progress * Math.PI * 2) * 45 * power));
+                pose.mulPose(Axis.XP.rotationDegrees(-wave * 40));
             }
             case 8 -> {
-                pose.translate(-side * wave * 0.5f, 0, -wave * 0.15f);
-                pose.mulPose(Axis.YP.rotationDegrees(side * wave * 100));
+                pose.translate(side * hit * 0.08f, hit * 0.15f, -hit * 0.15f);
+                pose.mulPose(Axis.YP.rotationDegrees(-side * hit * 45));
+                pose.mulPose(Axis.ZP.rotationDegrees(-side * hit * 50));
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 30));
             }
-            case 9 -> {
-                pose.translate(0, wave * 0.1f, -wave * 0.45f);
-                pose.mulPose(Axis.XP.rotationDegrees(-wave * 75));
-                pose.mulPose(Axis.YP.rotationDegrees(progress * 720));
-            }
-            case 10 -> {
-                pose.translate(-side * wave * 0.35f, wave * 0.15f, -wave * 0.9f);
-                pose.mulPose(Axis.ZP.rotationDegrees(side * progress * 720));
-            }
-            case 11 -> {
-                pose.mulPose(Axis.XP.rotationDegrees(progress * 360));
-                pose.mulPose(Axis.ZP.rotationDegrees(side * progress * 360));
-            }
-            case 12 -> pose.mulPose(Axis.ZP.rotationDegrees(
-                    (float) Math.sin(progress * Math.PI * 4) * (1 - progress) * 70));
-            case 13 -> {
-                float zig = (float) Math.sin(progress * Math.PI * 6);
-                pose.translate(side * zig * wave * 0.12f, wave * 0.1f, -wave * 0.3f);
-                pose.mulPose(Axis.XP.rotationDegrees(-wave * 50));
+            case 9 -> { // широкий горизонтальный удар
+                pose.translate(-side * hit * 0.45f, hit * 0.1f, -hit * 0.25f);
+                pose.mulPose(Axis.YP.rotationDegrees(side * hit * 80));
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 75));
             }
             default -> {}
         }
         pose.translate(-side * 0.56f, 0.52f, 0.72f);
+    }
+
+    /** Основа обычного взмаха: кисть поворачивается, клинок идёт вниз и возвращается. */
+    private static void slash(PoseStack pose, float side, float hit, float turn) {
+        pose.mulPose(Axis.YP.rotationDegrees(side * (45 - turn * 20)));
+        pose.mulPose(Axis.ZP.rotationDegrees(side * hit * -20));
+        pose.mulPose(Axis.XP.rotationDegrees(hit * -80));
+        pose.mulPose(Axis.YP.rotationDegrees(side * -45));
     }
 }
