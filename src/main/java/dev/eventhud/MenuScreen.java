@@ -333,6 +333,8 @@ public class MenuScreen extends Screen {
 
         cycle(SWORD, "Анимация меча", Swords.NAMES, () -> c.swingStyle, i -> c.swingStyle = i);
         cycle(SWORD, "Скин меча", Skins.BLADES, () -> c.swordSkin, i -> c.swordSkin = i);
+        toggle(SWORD, "Меч без раскраски", () -> c.noSwordSkin, () -> c.noSwordSkin = !c.noSwordSkin);
+        toggle(SWORD, "Меч без свечения", () -> c.noGlint, () -> c.noGlint = !c.noGlint);
         cycle(SWORD, "Скин кирки", Skins.TOOLS, () -> c.pickSkin, i -> c.pickSkin = i);
         cycle(SWORD, "Скин лопаты", Skins.SHOVELS, () -> c.shovelSkin, i -> c.shovelSkin = i);
         cycle(SWORD, "Скин топора", Skins.TOOLS, () -> c.axeSkin, i -> c.axeSkin = i);

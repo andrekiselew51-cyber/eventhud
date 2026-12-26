@@ -67,7 +67,14 @@ public class Skins {
         Config c = Config.INSTANCE;
         String tool;
         int skin;
-        if (stack.is(ItemTags.SWORDS)) { tool = "sword_"; skin = c.swordSkin; }
+        if (stack.is(ItemTags.SWORDS)) {
+            tool = "sword_";
+            skin = c.noSwordSkin ? 0 : c.swordSkin;
+            if (c.noGlint && stack.hasFoil()) { // убираем переливание зачарования
+                stack = stack.copy();
+                stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+            }
+        }
         else if (stack.is(ItemTags.PICKAXES)) { tool = "pickaxe_"; skin = c.pickSkin; }
         else if (stack.is(ItemTags.SHOVELS)) { tool = "shovel_"; skin = c.shovelSkin; }
         else if (stack.is(ItemTags.AXES)) { tool = "axe_"; skin = c.axeSkin; }
