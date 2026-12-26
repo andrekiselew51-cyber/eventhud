@@ -71,6 +71,11 @@ public class MenuScreen extends Screen {
             Config.INSTANCE.menuTheme = 7;
             Config.save();
         }
+        if (!Config.INSTANCE.glassApplied) {
+            Config.INSTANCE.glassApplied = true;
+            Config.INSTANCE.menuTheme = 12;
+            Config.save();
+        }
         drawn.clear();
         tabs.clear();
         switches.clear();
@@ -85,7 +90,7 @@ public class MenuScreen extends Screen {
         search = new EditBox(font, left + 236, top + 9, 170, 14, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск..."));
         search.setValue(query);
-        if (frost()) search.setBordered(false);
+        if (frost() || glass()) search.setBordered(false);
         search.setResponder(text -> {
             if (text.equals(query)) return;
             query = text;
@@ -178,7 +183,7 @@ public class MenuScreen extends Screen {
                 r.nextInt(GearLayer.SCARVES.length), r.nextInt(GearLayer.TAILS.length), 1, r.nextInt(Skins.WINGS.length)});
     }
 
-    private static int look() { return Math.floorMod(Config.INSTANCE.menuTheme, 12); }
+    private static int look() { return Math.floorMod(Config.INSTANCE.menuTheme, 13); }
 
     private static boolean depth() { return look() == 6; }
 
@@ -221,6 +226,7 @@ public class MenuScreen extends Screen {
     }
 
     private static boolean winter() { return look() == 7; }
+    private static boolean glass() { return look() == 12; }
 
     // морозные темы рисуют текст без прямоугольников
     private static boolean frost() { return look() == 5 || winter() || look() == 8 || look() == 9; }
@@ -511,7 +517,7 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Скрыть значки эффектов", () -> c.hideEffectIcons, () -> c.hideEffectIcons = !c.hideEffectIcons);
 
         String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
-                "космос", "сакура", "ночной неон", "чистый"};
+                "космос", "сакура", "ночной неон", "чистый", "жидкое стекло"};
         toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
@@ -644,7 +650,8 @@ public class MenuScreen extends Screen {
         int grow = Math.round((1 - opened) * 14);
         g.pose().pushMatrix();
         g.pose().translate(0, (1 - opened) * 40); // меню выплывает снизу
-        if (look() >= 8) MenuArt.panel(g, look(), left, top, W, H, c.menuAnim);
+        if (glass()) Glass.menu(g, left, top, W, H, accent, (float) c.menuOpacity, c.menuAnim);
+        else if (look() >= 8) MenuArt.panel(g, look(), left, top, W, H, c.menuAnim);
         else if (depth()) depthPanel(g, mouseX, mouseY, delta);
         else if (winter()) winterPanel(g, mouseX, mouseY, delta);
         else if (frost()) frostPanel(g, c.menuAnim);
@@ -675,17 +682,20 @@ public class MenuScreen extends Screen {
         }
         g.fillGradient(left + 90, top + 4, left + W - 4, top + 30, 0x55000000 | soft, soft);
         }
-        int letter = left + 14;
-        double hueTime = c.menuAnim ? System.currentTimeMillis() / 1500.0 : 0;
-        for (int i = 0; i < "TopVisual".length(); i++) {
-            String ch = "§l" + "TopVisual".charAt(i);
-            float mixed = (float) (0.5 + 0.5 * Math.sin(hueTime + i * 0.5));
-            g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
-            letter += font.width(ch);
+        if (glass()) Glass.logo(g, font, left + 9, top + 9, accent);
+        else {
+            int letter = left + 14;
+            double hueTime = c.menuAnim ? System.currentTimeMillis() / 1500.0 : 0;
+            for (int i = 0; i < "TopVisual".length(); i++) {
+                String ch = "§l" + "TopVisual".charAt(i);
+                float mixed = (float) (0.5 + 0.5 * Math.sin(hueTime + i * 0.5));
+                g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
+                letter += font.width(ch);
+            }
         }
         g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
 
-        if (c.menuAnim && !frost() && !depth() && look() != 11) {
+        if (c.menuAnim && !frost() && !depth() && !glass() && look() != 11) {
             double time = System.currentTimeMillis() / 1000.0;
             // искры медленно поднимаются за карточками
             for (int i = 0; i < 24; i++) {
@@ -699,7 +709,7 @@ public class MenuScreen extends Screen {
             int shine = left + 90 + (int) (time * 90 % (W - 140));
             g.fillGradient(shine, top + 29, shine + 46, top + 31, 0xFF000000 | soft, soft);
         }
-        if (!frost() && !depth()) g.fill(left + 94, top + 30, left + W - 10, top + 31, 0x50000000 | soft);
+        if (!frost() && !depth() && !glass()) g.fill(left + 94, top + 30, left + W - 10, top + 31, 0x50000000 | soft);
 
         super.render(g, mouseX, mouseY, delta);
         if (winter()) garland(g, c.menuAnim);
@@ -714,10 +724,14 @@ public class MenuScreen extends Screen {
             if (depth())
                 block(g, w.getX(), w.getY(), w.getWidth(), 14, k, active ? UI.mix(UI.accent(), 0xFF161A2A, 0.45f) : 0xFF2C3352,
                         0xFF10131F);
+            else if (glass()) {
+                if (active) Glass.pane(g, w.getX(), w.getY(), w.getWidth(), 16, 7, 0x60000000 | (UI.accent() & 0xFFFFFF));
+                else if (k > 0.05f) Glass.round(g, w.getX(), w.getY(), w.getWidth(), 16, 7, (int) (k * 40) << 24 | 0xFFFFFF);
+            }
             else if (!frost()) UI.round(g, w.getX(), w.getY(), w.getWidth(), 17, ((int) (k * (active ? 90 : 45)) << 24) | soft);
-            if (active && !frost() && !depth()) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
+            if (active && !frost() && !depth() && !glass()) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
             label(g, ICONS[i] + " " + (winter() ? "§l" : "") + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + (depth() ? 3 - Math.round(k * 2) : 5),
-                    active ? 0xFFFFFFFF : frost() ? 0xFFD4E8F6 : 0xFF9A9AAE, false, frost());
+                    active ? 0xFFFFFFFF : frost() || glass() ? 0xFFD4E8F6 : 0xFF9A9AAE, false, frost() || glass());
             if (active && frost()) g.fill(w.getX() + 7, w.getY() + 15, w.getX() + 62, w.getY() + 16, 0xFFBDEBFF);
         }
         // карточки выезжают при смене вкладки
@@ -847,6 +861,10 @@ public class MenuScreen extends Screen {
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
         int x = w.getX(), y = w.getY(), wide = w.getWidth();
         float k = glow(w, w.isMouseOver(mouseX, mouseY), delta);
+        if (glass()) {
+            glassCard(g, w, k, delta);
+            return;
+        }
         y -= Math.round(k * (depth() ? 2 : 1));
         if (depth()) {
             var state = switches.get(w);
@@ -909,6 +927,40 @@ public class MenuScreen extends Screen {
             g.pose().popMatrix();
             UI.round(g, x + wide - 28, y + 6, 22, 10, goal == 1 ? accent : 0xFF45455C);
             UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, goal == 1 ? 0xFF101018 : 0xFFFFFFFF);
+        } else {
+            label(g, text, x + pad + (wide - pad) / 2, y + 7, 0xFFFFFFFF, true, true);
+        }
+    }
+
+    // стеклянная плитка: светлеет под мышью, включённая подкрашена акцентом
+    private void glassCard(GuiGraphics g, AbstractWidget w, float k, float delta) {
+        int x = w.getX(), y = w.getY() - Math.round(k), wide = w.getWidth();
+        int soft = UI.accent() & 0xFFFFFF;
+        var on = switches.get(w);
+        boolean active = on != null && on.getAsBoolean();
+        int alpha = 0x1C + (int) (k * 0x20);
+        Glass.pane(g, x, y, wide, 22, 8, active ? (alpha + 0x1E) << 24 | soft : alpha << 24 | 0xFFFFFF);
+        String text = w.getMessage().getString();
+        int pad = iconOf.containsKey(w) ? 17 : 0;
+        if (w instanceof Slider slider) {
+            label(g, text, x + pad + (wide - pad) / 2, y + 4, 0xFFFFFFFF, true, true);
+            int to = x + 8 + (int) ((wide - 16) * slider.progress());
+            Glass.round(g, x + 8, y + 16, wide - 16, 3, 1, 0x50FFFFFF);
+            Glass.round(g, x + 8, y + 16, Math.max(3, to - x - 8), 3, 1, 0xFF000000 | soft);
+            Glass.round(g, to - 3, y + 14, 7, 7, 3, 0xFFFFFFFF);
+        } else if (on != null) {
+            float goal = active ? 1 : 0;
+            float now = anim.getOrDefault(w, goal);
+            now += (goal - now) * Math.min(1f, delta * 0.6f);
+            anim.put(w, now);
+            float fit = Math.min(textSize(), (wide - 38f - pad) / font.width(text));
+            g.pose().pushMatrix();
+            g.pose().translate(x + 6 + pad, y + 11);
+            g.pose().scale(fit, fit);
+            g.drawString(font, text, 0, -4, 0xFFFFFFFF);
+            g.pose().popMatrix();
+            Glass.round(g, x + wide - 28, y + 5, 23, 12, 6, active ? 0xE0000000 | soft : 0x50FFFFFF);
+            Glass.round(g, x + wide - 27 + Math.round(now * 11), y + 6, 10, 10, 5, 0xFFFFFFFF);
         } else {
             label(g, text, x + pad + (wide - pad) / 2, y + 7, 0xFFFFFFFF, true, true);
         }
