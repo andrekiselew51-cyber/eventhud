@@ -20,11 +20,11 @@ class Binds {
 
     static void register(KeyMapping.Category cat) {
         Bind[] binds = {
-                bind(cat, "тотем", s -> s.is(Items.TOTEM_OF_UNDYING)),
-                bind(cat, "сфера", s -> named(s, "сфер")),
-                bind(cat, "трапка", s -> named(s, "трапк")),
-                bind(cat, "чарка", s -> s.is(Items.ENCHANTED_GOLDEN_APPLE)),
-                bind(cat, "золотое яблоко", s -> s.is(Items.GOLDEN_APPLE)),
+                bind(cat, "тотем", GLFW.GLFW_KEY_Z, s -> s.is(Items.TOTEM_OF_UNDYING)),
+                bind(cat, "сфера", GLFW.GLFW_KEY_Y, s -> named(s, "сфер")),
+                bind(cat, "трапка", GLFW.GLFW_KEY_U, s -> named(s, "трапк")),
+                bind(cat, "чарка", GLFW.GLFW_KEY_I, s -> s.is(Items.ENCHANTED_GOLDEN_APPLE)),
+                bind(cat, "золотое яблоко", GLFW.GLFW_KEY_O, s -> s.is(Items.GOLDEN_APPLE)),
         };
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             var p = mc.player;
@@ -44,9 +44,9 @@ class Binds {
         });
     }
 
-    private static Bind bind(KeyMapping.Category cat, String name, Predicate<ItemStack> fits) {
+    private static Bind bind(KeyMapping.Category cat, String name, int code, Predicate<ItemStack> fits) {
         var key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Взять: " + name,
-                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, cat));
+                InputConstants.Type.KEYSYM, code, cat));
         return new Bind(name, fits, key);
     }
 
