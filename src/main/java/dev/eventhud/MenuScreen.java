@@ -389,6 +389,7 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Очки", GearLayer.GLASSES, () -> c.glasses, i -> c.glasses = i);
         cycle(COSMETIC, "Шарф", GearLayer.SCARVES, () -> c.scarf, i -> c.scarf = i);
         cycle(COSMETIC, "Хвост", GearLayer.TAILS, () -> c.tail, i -> c.tail = i);
+        toggle(CLIENT, "Быстрый сундук", () -> c.shiftSweep, () -> c.shiftSweep = !c.shiftSweep);
         toggle(CLIENT, "Просмотр шалкера", () -> c.shulkerView, () -> c.shulkerView = !c.shulkerView);
         toggle(CLIENT, "Таймер динамита", () -> c.tntTimer, () -> c.tntTimer = !c.tntTimer);
         toggle(INFO, "Подбор предметов", () -> c.pickups, () -> c.pickups = !c.pickups);
@@ -785,6 +786,7 @@ public class MenuScreen extends Screen {
             java.util.Map.entry("Турбо FPS", "Трава, частицы, листва и мелочь. Дальность не меняется"),
             java.util.Map.entry("Крылья", "Видны только тебе, смотри через F5"),
             java.util.Map.entry("Подписи меток", "Название и расстояние прямо над точкой"),
+            java.util.Map.entry("Быстрый сундук", "Shift + веди мышью по вещам — они переложатся"),
             java.util.Map.entry("Копировать код настроек", "Поделись своим HUD с другом"));
 
     // цвета плавно бегут по контуру панели
