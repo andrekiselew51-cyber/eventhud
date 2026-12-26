@@ -35,17 +35,17 @@ class Looks {
         say("Код образа скопирован. Отправь его другу");
     }
 
-    static void paste() {
-        var parts = Minecraft.getInstance().keyboardHandler.getClipboard().trim().split(";");
-        if (parts.length == 3 && parts[0].equals("TV1") && parts[1].matches("[A-Za-z0-9_]{1,16}")
-                && parts[2].matches("\\d{1,3}(,\\d{1,3}){9}")) {
-            var numbers = parts[2].split(",");
-            int[] look = new int[10];
-            for (int i = 0; i < 10; i++) look[i] = Integer.parseInt(numbers[i]);
-            Config.INSTANCE.friendLooks.put(parts[1].toLowerCase(Locale.ROOT), look);
-            Config.save();
-            say("Друг добавлен: " + parts[1]);
-        } else say("В буфере нет кода образа. Сначала скопируй код друга");
+    /** Добавляет друга по коду. Возвращает ник или null, если это не код. */
+    static String add(String code) {
+        var parts = code.trim().split(";");
+        if (parts.length != 3 || !parts[0].equals("TV1") || !parts[1].matches("[A-Za-z0-9_]{1,16}")
+                || !parts[2].matches("\\d{1,3}(,\\d{1,3}){9}")) return null;
+        var numbers = parts[2].split(",");
+        int[] look = new int[10];
+        for (int i = 0; i < 10; i++) look[i] = Integer.parseInt(numbers[i]);
+        Config.INSTANCE.friendLooks.put(parts[1].toLowerCase(Locale.ROOT), look);
+        Config.save();
+        return parts[1];
     }
 
     private static void say(String text) {
