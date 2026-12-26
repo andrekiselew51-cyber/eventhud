@@ -2,7 +2,7 @@
 
 **[⬇ Скачать TopVisual.jar](https://github.com/andrekiselew51-cyber/eventhud/releases/latest/download/TopVisual.jar)** · [Обновления](CHANGELOG.md) · [Исходный код](src)
 
-Файл собирается GitHub из кода этого репозитория ([журнал сборок](https://github.com/andrekiselew51-cyber/eventhud/actions)). Отправки данных в интернет и запуска других программ в коде мода нет. Проверить файл можно на [virustotal.com](https://www.virustotal.com). Мод написан с помощью ИИ (Claude).
+Файл собирается GitHub из кода этого репозитория ([журнал сборок](https://github.com/andrekiselew51-cyber/eventhud/actions)). Отправки данных в интернет и запуска других программ в коде мода нет. Проверить файл можно на [virustotal.com](https://www.virustotal.com). Мод написан с помощью ИИ (Claude). [Все права защищены](LICENSE): копировать и перезаливать без разрешения автора нельзя.
 
 Клиентский мод для Minecraft 1.21.11 (Fabric): настраиваемый HUD, метки, косметика и визуальные настройки. Меню открывается правым Shift.
 
