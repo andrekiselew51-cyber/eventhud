@@ -803,7 +803,7 @@ public class MenuScreen extends Screen {
     private static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
             java.util.Map.entry("GPS", "Карточка с координатами и направлением"),
             java.util.Map.entry("Стрелка GPS", "V — метка, куда смотришь; H — к ивенту"),
-            java.util.Map.entry("Стрелки локатора", "Стрелки к игрокам из полосы локатора"),
+            java.util.Map.entry("Стрелки локатора", "К игрокам из полосы локатора, к друзьям — всегда"),
             java.util.Map.entry("Плавные чанки, сек", "Новые участки мира появляются плавно"),
             java.util.Map.entry("FPS: слабый ПК", "Уменьшает дальность и частицы в настройках игры"),
             java.util.Map.entry("Турбо FPS", "Трава, частицы, листва и мелочь. Дальность не меняется"),

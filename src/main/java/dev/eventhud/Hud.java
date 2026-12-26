@@ -25,18 +25,55 @@ public class Hud {
         var me = mc.getCameraEntity();
         if (me == null || mc.level == null) return;
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
+        var shown = new java.util.HashSet<java.util.UUID>();
         mc.player.connection.getWaypointManager().forEachWaypoint(me, point -> {
             var id = point.id().left();
             if (id.isEmpty() || id.get().equals(me.getUUID())) return;
+            shown.add(id.get());
             double angle = point.yawAngleToCamera(mc.level, mc.gameRenderer.getMainCamera(),
                     e -> delta.getGameTimeDeltaPartialTick(true));
             g.pose().pushMatrix();
             g.pose().translate(cx, cy);
             g.pose().rotate((float) Math.toRadians(angle));
-            for (int i = 0; i < 6; i++) g.fill(-i - 1, -31 + i, i + 1, -30 + i, 0xA0000000);
-            for (int i = 0; i < 5; i++) g.fill(-i, -30 + i, i, -29 + i, UI.accent());
+            arrow(g, UI.accent());
             g.pose().popMatrix();
         });
+        friendArrows(g, mc, delta, cx, cy, shown);
+    }
+
+    private static void arrow(GuiGraphics g, int color) {
+        for (int i = 0; i < 6; i++) g.fill(-i - 1, -31 + i, i + 1, -30 + i, 0xA0000000);
+        for (int i = 0; i < 5; i++) g.fill(-i, -30 + i, i, -29 + i, color);
+    }
+
+    /**
+     * Друзья, которых ты сам добавил: зелёная стрелка и ник, даже если полоса локатора выключена.
+     * Только те, кого клиент и так видит рядом; на остальных игроков такие стрелки не ставятся.
+     */
+    private static void friendArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta, int cx, int cy,
+                                     java.util.Set<java.util.UUID> shown) {
+        var friends = new java.util.HashSet<>(Config.INSTANCE.friendLooks.keySet());
+        for (String name : Config.INSTANCE.friends.toLowerCase(java.util.Locale.ROOT).split("[, ]+"))
+            if (!name.isBlank()) friends.add(name);
+        if (friends.isEmpty()) return;
+        float part = delta.getGameTimeDeltaPartialTick(true);
+        var eye = mc.gameRenderer.getMainCamera().position();
+        float yaw = mc.getCameraEntity().getViewYRot(part);
+        for (var other : mc.level.players()) {
+            String name = other.getName().getString();
+            if (other == mc.player || other.isInvisible() || shown.contains(other.getUUID())
+                    || !friends.contains(name.toLowerCase(java.util.Locale.ROOT))) continue;
+            var at = other.getPosition(part);
+            double angle = Math.toRadians(net.minecraft.util.Mth.wrapDegrees(
+                    (float) Math.toDegrees(Math.atan2(-(at.x - eye.x), at.z - eye.z)) - yaw));
+            g.pose().pushMatrix();
+            g.pose().translate(cx, cy);
+            g.pose().rotate((float) angle);
+            arrow(g, 0xFF55FF7A);
+            g.pose().popMatrix();
+            g.drawCenteredString(mc.font, name + " " + (int) at.distanceTo(eye) + " м",
+                    cx + (int) (Math.sin(angle) * 48), cy - 4 - (int) (Math.cos(angle) * 44), 0xFF55FF7A);
+        }
     }
 
     private static void compass(GuiGraphics g, Minecraft mc) {
