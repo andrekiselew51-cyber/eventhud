@@ -375,7 +375,7 @@ public class MenuScreen extends Screen {
         action(COSMETIC, "Запомнить образ 2", () -> { c.outfit2 = wearing(); Config.save(); });
         action(COSMETIC, "Надеть образ 2", () -> wear(c.outfit2));
         action(COSMETIC, "Друзья: копировать мой код", Looks::copy);
-        action(COSMETIC, "Добавить друга", () -> minecraft.setScreen(new FriendScreen(this)));
+        action(COSMETIC, "Добавить друга", () -> minecraft.setScreen(new FriendScreen(this, false)));
         for (String friend : c.friendLooks.keySet())
             action(COSMETIC, "Убрать друга " + friend, () -> { c.friendLooks.remove(friend); Config.save(); rebuildWidgets(); });
         toggle(COSMETIC, "Крылья", () -> c.wings, () -> c.wings = !c.wings);
@@ -469,7 +469,9 @@ public class MenuScreen extends Screen {
         toggle(CLIENT, "Заметки на экране", () -> c.showNotes, () -> c.showNotes = !c.showNotes);
         toggle(CLIENT, "Время в чате", () -> c.chatTime, () -> c.chatTime = !c.chatTime);
         action(CLIENT, "Копировать код настроек", () -> Extra.copyCode(minecraft));
-        action(CLIENT, "Вставить код настроек", () -> { Extra.pasteCode(minecraft); rebuildWidgets(); });
+        action(CLIENT, "Взять конфиг друга", () -> minecraft.setScreen(new FriendScreen(this, true)));
+        if (c.profiles.containsKey(Extra.BEFORE))
+            action(CLIENT, "Вернуть мои настройки", () -> { Config.loadProfile(Extra.BEFORE); rebuildWidgets(); });
         toggle(CLIENT, "Автоспринт", () -> c.autoSprint, () -> c.autoSprint = !c.autoSprint);
         toggle(CLIENT, "Присесть: вкл/выкл", () -> c.toggleSneak, () -> c.toggleSneak = !c.toggleSneak);
         toggle(CLIENT, "Память (RAM)", () -> c.ram, () -> c.ram = !c.ram);

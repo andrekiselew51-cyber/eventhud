@@ -100,6 +100,7 @@ public class Config {
         if (json == null) return;
         Config c = new Gson().fromJson(json, Config.class);
         c.marks = INSTANCE.marks;
+        c.friendLooks = INSTANCE.friendLooks;
         c.playSeconds = INSTANCE.playSeconds;
         c.deaths = INSTANCE.deaths;
         c.turboSaved = INSTANCE.turboSaved;

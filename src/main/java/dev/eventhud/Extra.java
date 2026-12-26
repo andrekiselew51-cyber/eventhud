@@ -16,8 +16,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /** Быстрые сообщения, эффекты удара и коды настроек. */
 public class Extra {
@@ -72,30 +76,47 @@ public class Extra {
         else mc.player.connection.sendChat(text);
     }
 
-    // в код не входят метки, профили, сообщения и заметки: чужой код не должен ничего отправлять в чат
-    private static final String[] PRIVATE = {"marks", "profiles", "messages", "notes", "turboSaved", "playSeconds", "deaths", "chatFilter", "friends"};
+    // в код не входят метки, профили, друзья, сообщения и заметки: чужой код не должен ничего отправлять в чат
+    private static final String[] PRIVATE = {"marks", "profiles", "messages", "notes", "turboSaved", "playSeconds",
+            "deaths", "chatFilter", "friends", "friendLooks", "favorites", "lockedSlots", "outfit1", "outfit2"};
+    static final String BEFORE = "до копирования"; // профиль с настройками до чужого конфига
 
     static void copyCode(Minecraft mc) {
         JsonObject json = new Gson().toJsonTree(Config.INSTANCE).getAsJsonObject();
         for (String key : PRIVATE) json.remove(key);
-        mc.keyboardHandler.setClipboard("EH1:" + Base64.getEncoder()
-                .encodeToString(json.toString().getBytes(StandardCharsets.UTF_8)));
-        mc.player.displayClientMessage(Component.literal("Код настроек скопирован"), false);
+        try {
+            var bytes = new ByteArrayOutputStream();
+            try (var zip = new GZIPOutputStream(bytes)) { zip.write(json.toString().getBytes(StandardCharsets.UTF_8)); }
+            mc.keyboardHandler.setClipboard("EH2:" + Base64.getEncoder().encodeToString(bytes.toByteArray()));
+            mc.player.displayClientMessage(Component.literal("Код настроек скопирован"), false);
+        } catch (Exception e) {
+            mc.player.displayClientMessage(Component.literal("Не получилось сделать код"), false);
+        }
     }
 
-    static void pasteCode(Minecraft mc) {
+    /** Применяет чужие настройки; свои прежние сохраняет. false, если это не код настроек. */
+    static boolean apply(String code) {
         try {
-            String code = mc.keyboardHandler.getClipboard().trim();
-            if (!code.startsWith("EH1:")) throw new IllegalArgumentException();
-            String text = new String(Base64.getDecoder().decode(code.substring(4)), StandardCharsets.UTF_8);
-            JsonObject json = JsonParser.parseString(text).getAsJsonObject();
+            code = code.trim();
+            if (!code.startsWith("EH1:") && !code.startsWith("EH2:")) return false;
+            byte[] data = Base64.getDecoder().decode(code.substring(4).replaceAll("\\s", ""));
+            if (code.startsWith("EH2:"))
+                try (var zip = new GZIPInputStream(new ByteArrayInputStream(data))) { data = zip.readNBytes(200_000); }
+            JsonObject json = JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).getAsJsonObject();
+            json.entrySet().removeIf(e -> e.getValue().isJsonNull());
             JsonObject mine = new Gson().toJsonTree(Config.INSTANCE).getAsJsonObject();
-            for (String key : PRIVATE) json.add(key, mine.get(key));
-            Config.INSTANCE = new Gson().fromJson(json, Config.class);
+            for (String key : PRIVATE) {
+                json.remove(key);
+                if (mine.has(key)) json.add(key, mine.get(key));
+            }
+            Config next = new Gson().fromJson(json, Config.class);
+            Config.saveProfile(BEFORE);
+            next.profiles = Config.INSTANCE.profiles;
+            Config.INSTANCE = next;
             Config.save();
-            mc.player.displayClientMessage(Component.literal("Настройки применены"), false);
+            return true;
         } catch (Exception e) {
-            mc.player.displayClientMessage(Component.literal("В буфере нет кода настроек TopVisual"), false);
+            return false;
         }
     }
 }
