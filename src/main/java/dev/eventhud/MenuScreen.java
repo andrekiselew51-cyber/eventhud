@@ -403,6 +403,9 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Счётчик зелий", () -> c.potions, () -> c.potions = !c.potions);
         toggle(HUD, "Инфо о еде", () -> c.foodInfo, () -> c.foodInfo = !c.foodInfo);
         toggle(HUD, "Стрелка GPS", () -> c.gpsArrow, () -> c.gpsArrow = !c.gpsArrow);
+        action(HUD, "GPS: куда смотрю", () -> { c.gpsArrow = true; Gps.aim(); onClose(); });
+        action(HUD, "GPS: из буфера", () -> { c.gpsArrow = true; Gps.fromClipboard(); onClose(); });
+        action(HUD, "GPS: выключить", Gps::off);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
