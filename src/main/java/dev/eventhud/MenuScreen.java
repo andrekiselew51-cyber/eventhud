@@ -371,6 +371,10 @@ public class MenuScreen extends Screen {
         action(COSMETIC, "Надеть образ 1", () -> wear(c.outfit1));
         action(COSMETIC, "Запомнить образ 2", () -> { c.outfit2 = wearing(); Config.save(); });
         action(COSMETIC, "Надеть образ 2", () -> wear(c.outfit2));
+        action(COSMETIC, "Друзья: копировать мой код", Looks::copy);
+        action(COSMETIC, "Друзья: вставить код друга", () -> { Looks.paste(); rebuildWidgets(); });
+        for (String friend : c.friendLooks.keySet())
+            action(COSMETIC, "Убрать друга " + friend, () -> { c.friendLooks.remove(friend); Config.save(); rebuildWidgets(); });
         toggle(COSMETIC, "Крылья", () -> c.wings, () -> c.wings = !c.wings);
         cycle(COSMETIC, "Вид крыльев", Skins.WINGS, () -> c.wingStyle, i -> c.wingStyle = i);
         slider(COSMETIC, "Размер крыльев", 0.5, 1.8, c.wingSize, v -> c.wingSize = v);
@@ -415,6 +419,7 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Статистика", () -> c.session, () -> c.session = !c.session);
         action(HUD, "Двигать HUD", () -> minecraft.setScreen(new Drag()));
 
+        toggle(HUD, "Полоска TopVisual", () -> c.watermark, () -> c.watermark = !c.watermark);
         toggle(FIGHT, "Урон цифрами", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
         toggle(FIGHT, "Отсчёт щита", () -> c.shieldTimer, () -> c.shieldTimer = !c.shieldTimer);
         toggle(FIGHT, "Панель у прицела", () -> c.crosshairPanel, () -> c.crosshairPanel = !c.crosshairPanel);

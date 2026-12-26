@@ -14,7 +14,8 @@ public class Extras {
         var lines = new java.util.ArrayList<String>();
         if (c.fps) {
             var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
-            lines.add("FPS " + mc.getFps() + "  Пинг " + (info == null ? 0 : info.getLatency()));
+            if (!c.watermark) // иначе они уже есть в полоске сверху
+                lines.add("FPS " + mc.getFps() + "  Пинг " + (info == null ? 0 : info.getLatency()));
             var p = mc.player;
             lines.add(String.format("%.1f бл/с", Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 20));
         }

@@ -47,7 +47,7 @@ public class Coords {
         for (String t : marks) wide = Math.max(wide, font.width(t));
 
         g.pose().pushMatrix();
-        g.pose().translate(c.marksX, c.marksY);
+        g.pose().translate(c.marksX, c.marksY + (c.watermark ? 18 : 0)); // под полоской TopVisual
         Style.begin(g, "gps", 3, 3);
         int head = c.gpsXyz ? 19 : 0;
         UI.panel(g, 3, 3, wide + 14, head + 5 + (info.size() + marks.size()) * 11);

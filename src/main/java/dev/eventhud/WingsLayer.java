@@ -41,16 +41,18 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                        float yRot, float xRot) {
         Config c = Config.INSTANCE;
         var me = Minecraft.getInstance().player;
-        if (!c.wings || state.isInvisible || me == null || state.id != me.getId()) return;
-        float flap = (float) (0.45 + 0.25 * Math.sin(state.ageInTicks * 0.15 * c.wingSpeed));
-        float size = (float) c.wingSize;
-        var type = RenderTypes.entityCutoutNoCull(texture(c.wingStyle));
+        int[] look = Looks.of(state);
+        if (state.isInvisible || look == null || look[8] != 1) return;
+        boolean mine = state.id == me.getId(); // у друзей размер и взмах обычные
+        float flap = (float) (0.45 + 0.25 * Math.sin(state.ageInTicks * 0.15 * (mine ? c.wingSpeed : 1)));
+        float size = mine ? (float) c.wingSize : 1;
+        var type = RenderTypes.entityCutoutNoCull(texture(look[9]));
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
         for (int side = -1; side <= 1; side += 2) {
             int s = side;
             pose.pushPose();
-            pose.translate(s * 0.08f, 0.2f - (float) c.wingHeight, c.backpack == 0 ? 0.15f : 0.43f);
+            pose.translate(s * 0.08f, 0.2f - (mine ? (float) c.wingHeight : 0), look[2] % GearLayer.PACKS.length == 0 ? 0.15f : 0.43f);
             pose.mulPose(Axis.YP.rotation(-s * flap));
             pose.scale(size, size, size);
             nodes.submitCustomGeometry(pose, type, (matrix, buffer) -> {

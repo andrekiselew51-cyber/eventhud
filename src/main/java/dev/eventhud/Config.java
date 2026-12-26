@@ -47,6 +47,8 @@ public class Config {
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;
     public int hudStyle;
+    public boolean watermark = true;
+    public java.util.Map<String, int[]> friendLooks = new java.util.LinkedHashMap<>();
     public boolean damageNumbers = true, shieldTimer = true, crosshairPanel = true, fightSummary = true;
     public boolean menuIcons = true;
     public java.util.Set<String> favorites = new java.util.LinkedHashSet<>();

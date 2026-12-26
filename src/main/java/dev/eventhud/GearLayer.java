@@ -3,7 +3,6 @@ package dev.eventhud;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -56,12 +55,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state,
                        float yRot, float xRot) {
-        Config c = Config.INSTANCE;
-        var me = Minecraft.getInstance().player;
-        if (state.isInvisible || me == null || state.id != me.getId()) return;
-        int mask = Math.floorMod(c.mask, MASKS.length);
-        int hat = Math.floorMod(c.hat, HATS.length);
-        int pack = Math.floorMod(c.backpack, PACKS.length);
+        int[] look = Looks.of(state); // свой образ или образ друга
+        if (state.isInvisible || look == null) return;
+        int mask = Math.floorMod(look[0], MASKS.length);
+        int hat = Math.floorMod(look[1], HATS.length);
+        int pack = Math.floorMod(look[2], PACKS.length);
 
         if (mask != 0 || hat != 0) {
             pose.pushPose();
@@ -72,9 +70,9 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             if (hat != 0) hat(pose, nodes, hat, light);
             pose.popPose();
         }
-        int glasses = Math.floorMod(c.glasses, GLASSES.length);
-        int scarf = Math.floorMod(c.scarf, SCARVES.length);
-        int tail = Math.floorMod(c.tail, TAILS.length);
+        int glasses = Math.floorMod(look[5], GLASSES.length);
+        int scarf = Math.floorMod(look[6], SCARVES.length);
+        int tail = Math.floorMod(look[7], TAILS.length);
         if (glasses != 0) {
             pose.pushPose();
             getParentModel().head.translateAndRotate(pose);
