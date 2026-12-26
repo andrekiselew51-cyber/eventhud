@@ -505,6 +505,7 @@ public class MenuScreen extends Screen {
         toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
+        slider(MENU, "Размер текста меню", 0.6, 1.2, c.menuText, v -> c.menuText = v);
         toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
         String[] accents = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
         cycle(MENU, "Цвет", accents, () -> c.color, i -> c.color = i);
@@ -705,8 +706,8 @@ public class MenuScreen extends Screen {
                         0xFF10131F);
             else if (!frost()) UI.round(g, w.getX(), w.getY(), w.getWidth(), 17, ((int) (k * (active ? 90 : 45)) << 24) | soft);
             if (active && !frost() && !depth()) g.fill(w.getX(), w.getY() + 3, w.getX() + 2, w.getY() + 14, accent);
-            g.drawString(font, ICONS[i] + " " + (winter() ? "§l" : "") + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + (depth() ? 3 - Math.round(k * 2) : 5),
-                    active ? 0xFFFFFFFF : frost() ? 0xFFD4E8F6 : 0xFF9A9AAE, frost());
+            label(g, ICONS[i] + " " + (winter() ? "§l" : "") + TABS[i], w.getX() + 7 + Math.round(k * 3), w.getY() + (depth() ? 3 - Math.round(k * 2) : 5),
+                    active ? 0xFFFFFFFF : frost() ? 0xFFD4E8F6 : 0xFF9A9AAE, false, frost());
             if (active && frost()) g.fill(w.getX() + 7, w.getY() + 15, w.getX() + 62, w.getY() + 16, 0xFFBDEBFF);
         }
         // карточки выезжают при смене вкладки
@@ -798,6 +799,17 @@ public class MenuScreen extends Screen {
         }
     }
 
+    private static float textSize() { return (float) Config.INSTANCE.menuText; }
+
+    /** Надпись меню в выбранном размере; y — как у обычной строки, центр строки не смещается. */
+    private void label(GuiGraphics g, String text, int x, int y, int color, boolean centered, boolean shadow) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y + 4);
+        g.pose().scale(textSize(), textSize());
+        g.drawString(font, text, centered ? -font.width(text) / 2 : 0, -4, color, shadow);
+        g.pose().popMatrix();
+    }
+
     private void footer(GuiGraphics g, int mouseX, int mouseY) {
         int y = top + H + 5;
         if (y + 14 > height) return;
@@ -807,9 +819,9 @@ public class MenuScreen extends Screen {
                 String label = w.getMessage().getString().split(":")[0];
                 text = HINTS.getOrDefault(w.getMessage().getString(), HINTS.getOrDefault(label, label));
             }
-        int half = font.width(text) / 2 + 8;
+        int half = Math.round(font.width(text) * textSize()) / 2 + 8;
         if (!frost()) UI.round(g, width / 2 - half, y, half * 2, 14, 0xD0101018);
-        g.drawCenteredString(font, text, width / 2, y + 3, 0xFFCCCCDD);
+        label(g, text, width / 2, y + 3, 0xFFCCCCDD, true, true);
     }
 
     private float glow(AbstractWidget w, boolean on, float delta) {
@@ -871,13 +883,13 @@ public class MenuScreen extends Screen {
             int to = x + 5 + (int) ((wide - 10) * slider.progress());
             g.fill(x + 5, y + 17, to, y + 19, accent);
             UI.round(g, to - 2, y + 15, 5, 6, 0xFFFFFFFF);
-            g.drawCenteredString(font, text, x + pad + (wide - pad) / 2, y + 4, 0xFFFFFFFF);
+            label(g, text, x + pad + (wide - pad) / 2, y + 4, 0xFFFFFFFF, true, true);
         } else if (on != null) {
             float goal = on.getAsBoolean() ? 1 : 0;
             float now = anim.getOrDefault(w, goal);
             now += (goal - now) * Math.min(1f, delta * 0.6f);
             anim.put(w, now);
-            float fit = Math.min(1f, (wide - 38f - pad) / font.width(text));
+            float fit = Math.min(textSize(), (wide - 38f - pad) / font.width(text));
             g.pose().pushMatrix();
             g.pose().translate(x + 6 + pad, y + 11);
             g.pose().scale(fit, fit);
@@ -886,7 +898,7 @@ public class MenuScreen extends Screen {
             UI.round(g, x + wide - 28, y + 6, 22, 10, goal == 1 ? accent : 0xFF45455C);
             UI.round(g, x + wide - 27 + Math.round(now * 12), y + 7, 8, 8, goal == 1 ? 0xFF101018 : 0xFFFFFFFF);
         } else {
-            g.drawCenteredString(font, text, x + pad + (wide - pad) / 2, y + 7, 0xFFFFFFFF);
+            label(g, text, x + pad + (wide - pad) / 2, y + 7, 0xFFFFFFFF, true, true);
         }
     }
 
@@ -898,7 +910,7 @@ public class MenuScreen extends Screen {
         int color = k > 0.5f ? 0xFFFFFFFF : 0xFFEAF6FF;
         int pad = iconOf.containsKey(w) ? 17 : 0;
         float room = (on != null ? wide - 34f : wide - 6f) - pad;
-        float fit = Math.min(1.2f, room / font.width(text));
+        float fit = Math.min(textSize(), room / font.width(text));
         boolean slider = w instanceof Slider;
         g.pose().pushMatrix();
         g.pose().translate(on != null ? x + 4 + pad : x + pad + (wide - pad) / 2f, y + (slider ? 8 : 11));

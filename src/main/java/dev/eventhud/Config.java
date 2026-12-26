@@ -48,6 +48,7 @@ public class Config {
     public boolean noGrass;
     public int hudStyle;
     public boolean watermark = true;
+    public double menuText = 0.8;
     public java.util.Map<String, int[]> friendLooks = new java.util.LinkedHashMap<>();
     public boolean damageNumbers = true, shieldTimer = true, crosshairPanel = true, fightSummary = true;
     public boolean menuIcons = true;
