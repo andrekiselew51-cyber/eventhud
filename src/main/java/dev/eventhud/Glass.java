@@ -56,10 +56,23 @@ class Glass {
         }
     }
 
+    /**
+     * Стеклянные буквы: полупрозрачные голубоватые, с тенью под ними и белым бликом на верхней половине.
+     * x, y — как у обычной строки.
+     */
+    static void text(GuiGraphics g, Font font, String text, int x, int y) {
+        int wide = font.width(text);
+        g.drawString(font, text, x + 1, y + 1, 0x70081020, false);
+        g.drawString(font, text, x, y, 0xD8B4E2FF, false);
+        g.enableScissor(x - 1, y - 1, x + wide + 1, y + 4);
+        g.drawString(font, text, x, y, 0xFFFFFFFF, false);
+        g.disableScissor();
+    }
+
     /** Значок «T» и название; слева вверху в меню и на экране. */
     static void logo(GuiGraphics g, Font font, int x, int y, int accent) {
         pane(g, x, y, 13, 13, 4, 0xD0000000 | (accent & 0xFFFFFF));
         g.drawString(font, "§lT", x + 4, y + 3, 0xFF101420, false);
-        g.drawString(font, "§lTopVisual", x + 16, y + 3, 0xFFFFFFFF);
+        text(g, font, "§lTopVisual", x + 16, y + 3);
     }
 }

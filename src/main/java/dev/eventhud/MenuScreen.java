@@ -76,6 +76,11 @@ public class MenuScreen extends Screen {
             Config.INSTANCE.menuTheme = 12;
             Config.save();
         }
+        if (!Config.INSTANCE.bigTextApplied) { // один раз сделать текст крупнее
+            Config.INSTANCE.bigTextApplied = true;
+            Config.INSTANCE.menuText = 0.9;
+            Config.save();
+        }
         drawn.clear();
         tabs.clear();
         switches.clear();
@@ -693,7 +698,9 @@ public class MenuScreen extends Screen {
                 letter += font.width(ch);
             }
         }
-        g.drawString(font, "§l" + (query.isBlank() ? TABS[tab] : "Найдено"), left + 96, top + 13, 0xFFFFFFFF, false);
+        String heading = "§l" + (query.isBlank() ? TABS[tab] : "Найдено");
+        if (glass()) Glass.text(g, font, heading, left + 96, top + 13);
+        else g.drawString(font, heading, left + 96, top + 13, 0xFFFFFFFF, false);
 
         if (c.menuAnim && !frost() && !depth() && !glass() && look() != 11) {
             double time = System.currentTimeMillis() / 1000.0;
@@ -831,8 +838,12 @@ public class MenuScreen extends Screen {
     private void label(GuiGraphics g, String text, int x, int y, int color, boolean centered, boolean shadow) {
         g.pose().pushMatrix();
         g.pose().translate(x, y + 4);
-        g.pose().scale(textSize(), textSize());
-        g.drawString(font, text, centered ? -font.width(text) / 2 : 0, -4, color, shadow);
+        if (glass()) text = "§l" + text;
+        float size = centered ? Math.min(textSize(), 146f / font.width(text)) : textSize(); // не шире плитки
+        g.pose().scale(size, size);
+        int from = centered ? -font.width(text) / 2 : 0;
+        if (glass()) Glass.text(g, font, text, from, -4);
+        else g.drawString(font, text, from, -4, color, shadow);
         g.pose().popMatrix();
     }
 
@@ -953,11 +964,12 @@ public class MenuScreen extends Screen {
             float now = anim.getOrDefault(w, goal);
             now += (goal - now) * Math.min(1f, delta * 0.6f);
             anim.put(w, now);
-            float fit = Math.min(textSize(), (wide - 38f - pad) / font.width(text));
+            String bold = "§l" + text;
+            float fit = Math.min(textSize(), (wide - 36f - pad) / font.width(bold));
             g.pose().pushMatrix();
-            g.pose().translate(x + 6 + pad, y + 11);
+            g.pose().translate(x + 5 + pad, y + 11);
             g.pose().scale(fit, fit);
-            g.drawString(font, text, 0, -4, 0xFFFFFFFF);
+            Glass.text(g, font, bold, 0, -4);
             g.pose().popMatrix();
             Glass.round(g, x + wide - 28, y + 5, 23, 12, 6, active ? 0xE0000000 | soft : 0x50FFFFFF);
             Glass.round(g, x + wide - 27 + Math.round(now * 11), y + 6, 10, 10, 5, 0xFFFFFFFF);
