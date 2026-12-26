@@ -51,6 +51,7 @@ public class Config {
     public double menuText = 0.8;
     public boolean noSwordSkin, noGlint;
     public boolean shiftSweep = true;
+    public boolean droneKill = true;
     public java.util.Map<String, int[]> friendLooks = new java.util.LinkedHashMap<>();
     public boolean damageNumbers = true, shieldTimer = true, crosshairPanel = true, fightSummary = true;
     public boolean menuIcons = true;

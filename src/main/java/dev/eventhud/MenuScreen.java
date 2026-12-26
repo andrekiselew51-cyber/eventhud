@@ -358,6 +358,8 @@ public class MenuScreen extends Screen {
             minecraft.setScreen(new CrosshairScreen(this));
         });
         toggle(VISUAL, "Зум колёсиком", () -> c.wheelZoom, () -> c.wheelZoom = !c.wheelZoom);
+        toggle(VISUAL, "Дрон при победе", () -> c.droneKill, () -> c.droneKill = !c.droneKill);
+        action(VISUAL, "Дрон: проверить", () -> { onClose(); Drone.test(); });
         toggle(VISUAL, "Анимация тотема", () -> c.totemShow, () -> c.totemShow = !c.totemShow);
         toggle(VISUAL, "Свой прицел", () -> c.crosshair, () -> c.crosshair = !c.crosshair);
         cycle(VISUAL, "Прицел", Extras.STYLES, () -> c.crosshairStyle, i -> c.crosshairStyle = i);
@@ -786,6 +788,7 @@ public class MenuScreen extends Screen {
             java.util.Map.entry("Турбо FPS", "Трава, частицы, листва и мелочь. Дальность не меняется"),
             java.util.Map.entry("Крылья", "Видны только тебе, смотри через F5"),
             java.util.Map.entry("Подписи меток", "Название и расстояние прямо над точкой"),
+            java.util.Map.entry("Дрон при победе", "На побеждённого пикирует дрон. Видишь только ты"),
             java.util.Map.entry("Быстрый сундук", "Shift + веди мышью по вещам — они переложатся"),
             java.util.Map.entry("Копировать код настроек", "Поделись своим HUD с другом"));
 
