@@ -440,6 +440,7 @@ public class MenuScreen extends Screen {
         action(HUD, "Двигать HUD", () -> minecraft.setScreen(new Drag()));
 
         toggle(HUD, "Полоска TopVisual", () -> c.watermark, () -> c.watermark = !c.watermark);
+        toggle(FIGHT, "Бинды в левую руку", () -> c.bindsOffhand, () -> c.bindsOffhand = !c.bindsOffhand);
         toggle(FIGHT, "Урон цифрами", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
         toggle(FIGHT, "Отсчёт щита", () -> c.shieldTimer, () -> c.shieldTimer = !c.shieldTimer);
         toggle(FIGHT, "Панель у прицела", () -> c.crosshairPanel, () -> c.crosshairPanel = !c.crosshairPanel);
