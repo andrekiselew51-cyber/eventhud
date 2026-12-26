@@ -49,6 +49,36 @@ public class Pocket {
                 arm == net.minecraft.world.entity.HumanoidArm.LEFT ? "Теперь левая рука" : "Теперь правая рука"), true);
     }
 
+    private static boolean named(net.minecraft.world.item.ItemStack stack, String part) {
+        return !stack.isEmpty() && stack.getHoverName().getString().toLowerCase(java.util.Locale.ROOT).contains(part);
+    }
+
+    /**
+     * Кнопка берёт в руку вещь из панели быстрого доступа — то же, что нажать её цифру.
+     * В инвентаре ничего не переставляет и сам вещь не использует.
+     */
+    private static void quick(KeyMapping.Category cat, String title, int code, String missing,
+                              java.util.function.Predicate<net.minecraft.world.item.ItemStack> wanted) {
+        KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping(title, InputConstants.Type.KEYSYM, code, cat));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (key.consumeClick()) {
+                var p = mc.player;
+                if (p == null) continue;
+                var inv = p.getInventory();
+                boolean found = false;
+                // начиная со следующего слота: повторное нажатие берёт следующую такую вещь
+                for (int i = 1; i <= 9 && !found; i++) {
+                    int slot = (inv.getSelectedSlot() + i) % 9;
+                    if (wanted.test(inv.getItem(slot))) {
+                        inv.setSelectedSlot(slot);
+                        found = true;
+                    }
+                }
+                if (!found) p.displayClientMessage(Component.literal(missing + " нет в панели быстрого доступа"), true);
+            }
+        });
+    }
+
     static void register(KeyMapping.Category cat) {
         KeyMapping lock = KeyBindingHelper.registerKeyBinding(new KeyMapping("Замок на слот",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
@@ -59,6 +89,13 @@ public class Pocket {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (hand.consumeClick()) if (mc.player != null) otherHand();
         });
+        quick(cat, "Достать: тотем", GLFW.GLFW_KEY_Z, "Тотема", st -> st.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+        quick(cat, "Достать: сферу", GLFW.GLFW_KEY_Y, "Сферы", st -> named(st, "сфер"));
+        quick(cat, "Достать: трапку", GLFW.GLFW_KEY_U, "Трапки", st -> named(st, "трапк"));
+        quick(cat, "Достать: зачарованное яблоко", GLFW.GLFW_KEY_I, "Зачарованного яблока",
+                st -> st.is(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE));
+        quick(cat, "Достать: золотое яблоко", GLFW.GLFW_KEY_O, "Золотого яблока",
+                st -> st.is(net.minecraft.world.item.Items.GOLDEN_APPLE));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> shulker(stack, lines));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             var p = mc.player;
