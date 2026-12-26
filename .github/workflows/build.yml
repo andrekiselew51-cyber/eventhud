@@ -10,6 +10,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
       - run: gradle build
+      - name: sig
+        run: |
+          for j in $(find "$HOME/.gradle" .gradle -name '*.jar' 2>/dev/null | grep -i minecraft); do
+            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Options.class'; then
+              javap -p -cp "$j" net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -E "hoveredSlot|menu;|slotClicked|mouseClicked|mouseDragged" | sed 's/^/SIG: /'
+              break
+            fi
+          done
       - name: Ужать архив мода
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq advancecomp >/dev/null
