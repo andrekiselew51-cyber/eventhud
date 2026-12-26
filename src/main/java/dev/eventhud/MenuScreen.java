@@ -415,6 +415,10 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Статистика", () -> c.session, () -> c.session = !c.session);
         action(HUD, "Двигать HUD", () -> minecraft.setScreen(new Drag()));
 
+        toggle(FIGHT, "Урон цифрами", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
+        toggle(FIGHT, "Отсчёт щита", () -> c.shieldTimer, () -> c.shieldTimer = !c.shieldTimer);
+        toggle(FIGHT, "Панель у прицела", () -> c.crosshairPanel, () -> c.crosshairPanel = !c.crosshairPanel);
+        toggle(FIGHT, "Итоги боя", () -> c.fightSummary, () -> c.fightSummary = !c.fightSummary);
         toggle(FIGHT, "Заряд удара", () -> c.attackBar, () -> c.attackBar = !c.attackBar);
         toggle(FIGHT, "Перезарядка предмета", () -> c.itemCooldown, () -> c.itemCooldown = !c.itemCooldown);
         toggle(FIGHT, "Нет тотема", () -> c.totemWarn, () -> c.totemWarn = !c.totemWarn);

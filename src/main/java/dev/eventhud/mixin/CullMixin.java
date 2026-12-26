@@ -4,6 +4,7 @@ import dev.eventhud.Config;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -23,6 +24,11 @@ public class CullMixin {
         // далёкий скот и ручные животные без имени: сильно помогает возле ферм
         if (entity instanceof net.minecraft.world.entity.animal.Animal && !entity.hasCustomName() && !entity.isVehicle()
                 && entity.distanceToSqr(x, y, z) > 48 * 48) cir.setReturnValue(false);
+        // мелкая живность и картины: вблизи видно, вдалеке не рисуем
+        var type = entity.getType();
+        if ((type == EntityType.BAT || type == EntityType.COD || type == EntityType.SALMON || type == EntityType.TROPICAL_FISH
+                || type == EntityType.SQUID || type == EntityType.GLOW_SQUID || type == EntityType.PAINTING)
+                && !entity.hasCustomName() && entity.distanceToSqr(x, y, z) > 32 * 32) cir.setReturnValue(false);
         if (!(entity instanceof ItemEntity || entity instanceof ExperienceOrb
                 || entity instanceof ArmorStand || entity instanceof ItemFrame)) return;
         if (entity.distanceToSqr(x, y, z) > 24 * 24) cir.setReturnValue(false);

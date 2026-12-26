@@ -73,7 +73,8 @@ public class Pocket {
             if (step < 10) walked += step; // телепорты не считаем
             lastX = p.getX();
             lastZ = p.getZ();
-            pickups(mc, c);
+            if (!c.pickups) { before = null; gained.clear(); until.clear(); }
+            else if (p.tickCount % 5 == 0) pickups(mc, c); // четыре раза в секунду достаточно
             if (c.tntTimer && p.tickCount % 2 == 0)
                 for (var e : mc.level.entitiesForRendering())
                     if (e instanceof PrimedTnt tnt) {

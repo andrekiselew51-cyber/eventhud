@@ -41,6 +41,7 @@ public class EventHud implements ClientModInitializer {
         Handy.register();
         Extra.register(cat);
         Pocket.register(cat);
+        Fight.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "marks"), (g, delta) -> draw(g, delta));
     }
 
