@@ -159,13 +159,13 @@ public class MenuScreen extends Screen {
 
     private static int[] wearing() {
         Config c = Config.INSTANCE;
-        return new int[]{c.mask, c.hat, c.backpack, c.cape, c.pet, c.glasses, c.scarf, c.tail, c.wings ? 1 : 0, c.wingStyle};
+        return new int[]{c.mask, c.hat, c.backpack, 0, 0, c.glasses, c.scarf, c.tail, c.wings ? 1 : 0, c.wingStyle};
     }
 
     private void wear(int[] o) {
         if (o == null || o.length < 10) return;
         Config c = Config.INSTANCE;
-        c.mask = o[0]; c.hat = o[1]; c.backpack = o[2]; c.cape = o[3]; c.pet = o[4];
+        c.mask = o[0]; c.hat = o[1]; c.backpack = o[2];
         c.glasses = o[5]; c.scarf = o[6]; c.tail = o[7]; c.wings = o[8] == 1; c.wingStyle = o[9];
         Config.save();
         rebuildWidgets();
@@ -174,7 +174,7 @@ public class MenuScreen extends Screen {
     private void randomOutfit() {
         var r = new java.util.Random();
         wear(new int[]{r.nextInt(GearLayer.MASKS.length), r.nextInt(GearLayer.HATS.length), r.nextInt(GearLayer.PACKS.length),
-                r.nextInt(GearLayer.CAPES.length), r.nextInt(GearLayer.PETS.length), r.nextInt(GearLayer.GLASSES.length),
+                0, 0, r.nextInt(GearLayer.GLASSES.length),
                 r.nextInt(GearLayer.SCARVES.length), r.nextInt(GearLayer.TAILS.length), 1, r.nextInt(Skins.WINGS.length)});
     }
 
@@ -333,7 +333,7 @@ public class MenuScreen extends Screen {
         cycle(SWORD, "Анимация меча", Swords.NAMES, () -> c.swingStyle, i -> c.swingStyle = i);
         cycle(SWORD, "Скин меча", Skins.BLADES, () -> c.swordSkin, i -> c.swordSkin = i);
         cycle(SWORD, "Скин кирки", Skins.TOOLS, () -> c.pickSkin, i -> c.pickSkin = i);
-        cycle(SWORD, "Скин лопаты", Skins.TOOLS, () -> c.shovelSkin, i -> c.shovelSkin = i);
+        cycle(SWORD, "Скин лопаты", Skins.SHOVELS, () -> c.shovelSkin, i -> c.shovelSkin = i);
         cycle(SWORD, "Скин топора", Skins.TOOLS, () -> c.axeSkin, i -> c.axeSkin = i);
         cycle(SWORD, "Скин лука", Skins.SMALL, () -> c.bowSkin, i -> c.bowSkin = i);
         cycle(SWORD, "Скин щита", Skins.SMALL, () -> c.shieldSkin, i -> c.shieldSkin = i);
@@ -379,8 +379,6 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Маска", GearLayer.MASKS, () -> c.mask, i -> c.mask = i);
         cycle(COSMETIC, "Шапка", GearLayer.HATS, () -> c.hat, i -> c.hat = i);
         cycle(COSMETIC, "Рюкзак", GearLayer.PACKS, () -> c.backpack, i -> c.backpack = i);
-        cycle(COSMETIC, "Плащ", GearLayer.CAPES, () -> c.cape, i -> c.cape = i);
-        cycle(COSMETIC, "Питомец", GearLayer.PETS, () -> c.pet, i -> c.pet = i);
         cycle(COSMETIC, "Очки", GearLayer.GLASSES, () -> c.glasses, i -> c.glasses = i);
         cycle(COSMETIC, "Шарф", GearLayer.SCARVES, () -> c.scarf, i -> c.scarf = i);
         cycle(COSMETIC, "Хвост", GearLayer.TAILS, () -> c.tail, i -> c.tail = i);
@@ -927,8 +925,6 @@ public class MenuScreen extends Screen {
             else if (label.startsWith("Маска")) shownKind = 1;
             else if (label.startsWith("Шапка")) shownKind = 2;
             else if (label.startsWith("Рюкзак")) shownKind = 3;
-            else if (label.startsWith("Плащ")) shownKind = 4;
-            else if (label.startsWith("Питомец")) shownKind = 5;
             else if (label.startsWith("Очки")) shownKind = 6;
             else if (label.startsWith("Шарф")) shownKind = 7;
             else if (label.startsWith("Хвост")) shownKind = 8;
@@ -938,7 +934,7 @@ public class MenuScreen extends Screen {
         for (var w : drawn) {
             String k = keyOf.getOrDefault(w, "");
             if (w.isMouseOver(mouseX, mouseY) && java.util.List.of("Крылья", "Вид крыльев", "Маска", "Шапка", "Рюкзак",
-                    "Плащ", "Питомец", "Очки", "Шарф", "Хвост").contains(k)) pointing = true;
+                    "Очки", "Шарф", "Хвост").contains(k)) pointing = true;
         }
         if (!pointing && minecraft.player != null) {
             int px = left + 300, py = top + 40;
@@ -957,10 +953,6 @@ public class MenuScreen extends Screen {
                 id = GearLayer.HAT_ID[i]; name = "Шапка: " + GearLayer.HATS[i]; }
             case 3 -> { kind = "pack"; int i = Math.floorMod(c.backpack, GearLayer.PACKS.length);
                 id = GearLayer.PACK_ID[i]; name = "Рюкзак: " + GearLayer.PACKS[i]; }
-            case 4 -> { kind = "cape"; int i = Math.floorMod(c.cape, GearLayer.CAPES.length);
-                id = GearLayer.CAPE_ID[i]; name = "Плащ: " + GearLayer.CAPES[i]; }
-            case 5 -> { kind = "pet"; int i = Math.floorMod(c.pet, GearLayer.PETS.length);
-                id = GearLayer.PET_ID[i]; name = "Питомец: " + GearLayer.PETS[i]; }
             case 6 -> { kind = "glasses"; int i = Math.floorMod(c.glasses, GearLayer.GLASSES.length);
                 id = GearLayer.GLASSES_ID[i]; name = "Очки: " + GearLayer.GLASSES[i]; }
             case 7 -> { kind = "scarf"; int i = Math.floorMod(c.scarf, GearLayer.SCARVES.length);
@@ -981,7 +973,7 @@ public class MenuScreen extends Screen {
         // сначала персонаж, поверх него выбранная вещь
         String base = switch (kind) {
             case "mask", "hat", "glasses", "scarf" -> "head";
-            case "pack", "cape" -> "back";
+            case "pack" -> "back";
             case "tail" -> "side";
             default -> kind;
         };

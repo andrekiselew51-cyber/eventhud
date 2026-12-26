@@ -16,17 +16,16 @@ import net.minecraft.resources.Identifier;
 
 /** Маски, шапки и рюкзаки на своём персонаже. Видно только тебе (F5). */
 public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    static final String[] MASKS = {"нет", "лиса", "панда", "робот", "ниндзя", "кот", "визор", "череп", "демон"};
-    static final String[] MASK_ID = {null, "fox", "panda", "robot", "ninja", "cat", "visor", "skull", "oni"};
-    static final String[] HATS = {"нет", "корона", "цилиндр", "кепка", "колдун", "рога", "ушки", "новогодняя"};
-    static final String[] HAT_ID = {null, "crown", "tophat", "cap", "wizard", "horns", "ears", "santa"};
+    static final String[] MASKS = {"нет", "лиса", "панда", "робот", "ниндзя", "кот", "визор", "череп", "демон",
+            "тигр", "волк", "лягушка", "пингвин", "клоун", "пришелец", "тыква", "медведь", "сова", "противогаз", "мумия"};
+    static final String[] MASK_ID = {null, "fox", "panda", "robot", "ninja", "cat", "visor", "skull", "oni",
+            "tiger", "wolfm", "frog", "penguin", "clown", "alien", "pumpkin", "bear", "owl", "gas", "mummy"};
+    static final String[] HATS = {"нет", "корона", "цилиндр", "кепка", "колдун", "рога", "ушки", "новогодняя",
+            "пиратская", "ковбойская", "повар", "венок", "наушники", "пропеллер", "рыцарь", "гриб", "зайчик", "ледяная", "панамка", "бини"};
+    static final String[] HAT_ID = {null, "crown", "tophat", "cap", "wizard", "horns", "ears", "santa",
+            "pirate", "cowboy", "chef", "flowers", "phones", "propeller", "knight", "mushroom", "bunny", "icecrown", "panama", "beanie"};
     static final String[] PACKS = {"нет", "кожаный", "походный", "школьный", "розовый", "чёрный", "неон", "золотой", "космос"};
     static final String[] PACK_ID = {null, "leather", "tourist", "school", "pink", "black", "neon", "gold", "galaxy"};
-
-    static final String[] CAPES = {"нет", "алый", "звёздный", "лесной", "королевский", "неон", "закат", "радуга", "ночь"};
-    static final String[] CAPE_ID = {null, "red", "stars", "forest", "royal", "neon", "sunset", "rainbow", "night"};
-    static final String[] PETS = {"нет", "слизень", "призрак", "пчёлка", "котик", "робот"};
-    static final String[] PET_ID = {null, "slime", "ghost", "bee", "cat", "bot"};
 
     static final String[] GLASSES = {"нет", "чёрные", "тёмные", "розовые", "золотые", "неон", "закат"};
     static final String[] GLASSES_ID = {null, "black", "sun", "pink", "gold", "neon", "shade"};
@@ -93,29 +92,6 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             if (tail != 0) tail(pose, nodes, tail, light, (float) Math.sin(state.ageInTicks * 0.12) * 0.05f);
             pose.popPose();
         }
-        int cape = Math.floorMod(c.cape, CAPES.length);
-        int pet = Math.floorMod(c.pet, PETS.length);
-        // элитры и плащ вместе не носят
-        if (cape != 0 && !me.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                .is(net.minecraft.world.item.Items.ELYTRA)) {
-            pose.pushPose();
-            getParentModel().body.translateAndRotate(pose);
-            float swing = 0.12f + Math.min(0.35f, state.walkAnimationSpeed * 0.35f)
-                    + (float) Math.sin(state.ageInTicks * 0.08) * 0.02f;
-            quad(pose, nodes, "cape_" + CAPE_ID[cape], light,
-                    -0.27f, 0.0f, 0.135f, 0.27f, 0.95f, 0.135f + swing);
-            pose.popPose();
-        }
-        if (pet != 0) {
-            float bob = (float) Math.sin(state.ageInTicks * 0.1) * 0.06f;
-            String skin = "pet_" + PET_ID[pet];
-            pose.pushPose();
-            getParentModel().body.translateAndRotate(pose);
-            cube(pose, nodes, skin + "_side", light, 0.7f, -0.3f + bob, 0, 0.13f);
-            // мордочка спереди
-            quad(pose, nodes, skin, light, 0.57f, -0.43f + bob, -0.132f, 0.83f, -0.17f + bob, -0.132f);
-            pose.popPose();
-        }
         if (pack != 0) {
             String name = "pack_" + PACK_ID[pack];
             pose.pushPose();
@@ -147,6 +123,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     // голова: x и z от -0.25 до 0.25, верх на y = -0.5 (вверх это минус)
     private void hat(PoseStack pose, SubmitNodeCollector nodes, int hat, int light) {
+        if (hat > 7) { // новые шапки собраны из цветных коробок
+            for (float[] q : HatData.BOXES[hat - 8])
+                box(pose, nodes, "c_" + HatData.COLORS[(int) q[6]], light, q[0], q[1], q[2], q[3], q[4], q[5]);
+            return;
+        }
         String n = "hat_" + HAT_ID[hat];
         switch (hat) {
             case 1 -> { // корона: только стенки, зубцы вырезаны в картинке

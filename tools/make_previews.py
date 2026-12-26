@@ -3,6 +3,7 @@ import math, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from make_new_cosmetics import C, HATS, MASKS
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/eventhud/textures"
 OUT = ROOT / "preview"
@@ -34,6 +35,9 @@ def body():
 
 def mask(i): return [quad(tex(f"cosmetic/mask_{i}.png"), (-.29, -.53, -.3), (.29, .05, -.3))]
 def hat(i):
+    for hid, _, boxes in HATS:
+        if hid == i:
+            return [f for q in boxes for f in box(solid(tuple(int(C[q[6]][n:n + 2], 16) for n in (1, 3, 5))), *q[:6])]
     t = tex(f"cosmetic/hat_{i}.png")
     if i == "crown":
         a, top, low = .27, -.74, -.48
@@ -52,10 +56,6 @@ def hat(i):
 def pack(i):
     t = tex(f"cosmetic/pack_{i}.png")
     return box(t, -.22, .08, .14, .22, .62, .34) + box(t, -.15, .36, .34, .15, .58, .41) + box(t, -.19, -.02, .16, .19, .08, .3)
-def cape(i): return [quad(tex(f"cosmetic/cape_{i}.png"), (-.27, 0, .135), (.27, .95, .135 + .14))]
-def pet(i):
-    return (cube(tex(f"cosmetic/pet_{i}_side.png"), .7, -.3, 0, .13)
-            + [quad(tex(f"cosmetic/pet_{i}.png"), (.57, -.43, -.132), (.83, -.17, -.132))])
 def glasses(i): return [quad(tex(f"cosmetic/glasses_{i}.png"), (-.29, -.33, -.31), (.29, -.15, -.31))]
 def scarf(i):
     t = tex(f"cosmetic/scarf_{i}.png")
@@ -117,11 +117,9 @@ HEAD, PET, FULL, WING = (0, -.34, 1.75), (.2, .0, 2.3), (0, .28, 2.45), (0, .25,
 # вид: (заголовок, функция, поворот, кадр, [(id, название)])
 def pairs(ids, names): return list(zip(ids.split(), names.split()))
 SETS = {
-    "mask": ("Маски", mask, FRONT, HEAD, pairs("fox panda robot ninja cat visor skull oni", "лиса панда робот ниндзя кот визор череп демон")),
-    "hat": ("Шапки", hat, FRONT, HEAD, pairs("crown tophat cap wizard horns ears santa", "корона цилиндр кепка колдун рога ушки новогодняя")),
+    "mask": ("Маски", mask, FRONT, HEAD, pairs("fox panda robot ninja cat visor skull oni", "лиса панда робот ниндзя кот визор череп демон") + [(m[0], m[1]) for m in MASKS]),
+    "hat": ("Шапки", hat, FRONT, HEAD, pairs("crown tophat cap wizard horns ears santa", "корона цилиндр кепка колдун рога ушки новогодняя") + [(h[0], h[1]) for h in HATS]),
     "pack": ("Рюкзаки", pack, BACK, FULL, pairs("leather tourist school pink black neon gold galaxy", "кожаный походный школьный розовый чёрный неон золотой космос")),
-    "cape": ("Плащи", cape, BACK, FULL, pairs("red stars forest royal neon sunset rainbow night", "алый звёздный лесной королевский неон закат радуга ночь")),
-    "pet": ("Питомцы", pet, FRONT, PET, pairs("slime ghost bee cat bot", "слизень призрак пчёлка котик робот")),
     "glasses": ("Очки", glasses, FRONT, HEAD, pairs("black sun pink gold neon shade", "чёрные тёмные розовые золотые неон закат")),
     "scarf": ("Шарфы", scarf, FRONT, HEAD, pairs("red blue green rainbow candy black", "алый синий зелёный радуга леденец чёрный")),
     "tail": ("Хвосты", tail, 105, (.2, .28, 2.45), pairs("fox cat wolf dragon bunny", "лиса кот волк дракон кролик")),
@@ -136,7 +134,7 @@ def small(faces, yaw, view, path, plain=None):
         a[(a == np.array(render(plain, yaw, view, (192, 240), ss=1))).all(-1)] = 0
     Image.fromarray(a).save(path, optimize=True)
 
-BASES = {"mask": "head", "hat": "head", "pack": "back", "cape": "back", "pet": "pet", "wings": "wings",
+BASES = {"mask": "head", "hat": "head", "pack": "back", "wings": "wings",
          "glasses": "head", "scarf": "head", "tail": "side"}
 
 def font(n): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
@@ -169,4 +167,5 @@ def main(sheets):
                font=font(20), fill=(169, 193, 222), anchor="mm")
         s.save(Path(sheets) / f"TopVisual {title}.png")
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

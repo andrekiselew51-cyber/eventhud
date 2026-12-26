@@ -20,12 +20,16 @@ public class Skins {
 
     /** Мечи: раскраски плюс объёмные модели. */
     static final String[] BLADES = join(SWORD, "3D катана", "3D двуручник", "3D кристалл", "3D неон",
-            "3D коса", "3D тесак", "3D рапира", "3D молот");
+            "3D коса", "3D тесак", "3D рапира", "3D молот",
+            "3D дракон", "3D пламя", "3D мороз", "3D молния", "3D сердца", "3D звёзды", "3D руны", "3D череп", "3D карамель", "3D цветы");
     private static final String[] BLADE_ID = join(SKIN_ID, "katana", "greatsword", "crystal", "lightblade",
-            "scythe", "cleaver", "rapier", "hammer");
+            "scythe", "cleaver", "rapier", "hammer",
+            "art_dragon", "art_flame", "art_frost", "art_bolt", "art_love", "art_stars", "art_runes", "art_skull", "art_candy", "art_bloom");
 
     static final String[] TOOLS = join(SWORD, "3D золотой", "3D ледяной", "3D бездна");
     private static final String[] TOOL_ID = join(SKIN_ID, "gold3d", "ice3d", "void3d");
+    static final String[] SHOVELS = join(TOOLS, "3D пламя", "3D мороз", "3D сердца", "3D звёзды", "3D череп", "3D руны", "3D молния", "3D цветы");
+    private static final String[] SHOVEL_ID = join(TOOL_ID, "art_flame", "art_frost", "art_love", "art_stars", "art_skull", "art_runes", "art_bolt", "art_bloom");
     static final String[] SMALL = {"обычный", "золотой", "ледяной", "бездна", "огненный", "роза", "лесной"};
     private static final String[] SMALL_ID = {null, "gold", "ice", "void", "fire", "rose", "forest"};
 
@@ -72,6 +76,7 @@ public class Skins {
         else if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) { tool = "totem_"; skin = c.totemSkin; }
         else return stack;
         String[] ids = tool.equals("sword_") ? BLADE_ID
+                : tool.equals("shovel_") ? SHOVEL_ID
                 : tool.equals("bow_") || tool.equals("shield_") || tool.equals("totem_") ? SMALL_ID : TOOL_ID;
         int i = Math.floorMod(skin, ids.length);
         if (i == 0) return stack;

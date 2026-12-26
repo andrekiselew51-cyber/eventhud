@@ -78,7 +78,7 @@ class MenuArt {
             {"еде", Items.BREAD}, {"Сытость", Items.COOKED_BEEF}, {"голод", Items.APPLE}, {"брон", Items.DIAMOND_CHESTPLATE},
             {"шалкер", Items.SHULKER_BOX}, {"динамит", Items.TNT}, {"Час", Items.CLOCK}, {"врем", Items.CLOCK}, {"Время", Items.CLOCK},
             {"Таймер", Items.CLOCK}, {"ивент", Items.BELL}, {"Маска", Items.CARVED_PUMPKIN}, {"Шапка", Items.LEATHER_HELMET},
-            {"Рюкзак", Items.BUNDLE}, {"Плащ", Items.RED_BANNER}, {"Питомец", Items.SLIME_BALL}, {"Очки", Items.GLASS_PANE},
+            {"Рюкзак", Items.BUNDLE}, {"Очки", Items.GLASS_PANE},
             {"Шарф", Items.RED_WOOL}, {"Хвост", Items.FEATHER}, {"образ", Items.ARMOR_STAND}, {"Снять", Items.BARRIER},
             {"Нимб", Items.GOLD_INGOT}, {"След", Items.LEATHER_BOOTS}, {"Небо", Items.ENDER_EYE}, {"Обводк", Items.GLASS},
             {"Прицел", Items.TARGET}, {"прицел", Items.TARGET}, {"рук", Items.STICK}, {"Правая", Items.STICK}, {"Левая", Items.STICK},
