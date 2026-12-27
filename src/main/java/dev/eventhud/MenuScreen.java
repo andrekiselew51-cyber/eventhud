@@ -412,8 +412,6 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Звук удара", Extra.SOUNDS, () -> c.hitSound, i -> c.hitSound = i);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
-        String[] colors = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
-        cycle(COSMETIC, "Цвет меню", colors, () -> c.color, i -> c.color = i);
 
         toggle(HUD, "GPS", () -> c.gps, () -> c.gps = !c.gps);
         toggle(HUD, "Счётчик зелий", () -> c.potions, () -> c.potions = !c.potions);
@@ -494,13 +492,6 @@ public class MenuScreen extends Screen {
         toggle(CLIENT, "Адрес сервера", () -> c.server, () -> c.server = !c.server);
         toggle(CLIENT, "Таймер (B / N)", () -> c.timer, () -> c.timer = !c.timer);
         slider(CLIENT, "Таймер, мин", 0, 60, c.timerMinutes, v -> c.timerMinutes = (int) Math.round(v));
-        action(CLIENT, "Буст FPS", () -> {
-            var o = minecraft.options;
-            o.entityShadows().set(false);
-            o.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
-            o.biomeBlendRadius().set(0);
-            o.save();
-        });
         for (String id : new String[]{"PvP", "Ивент", "Стройка"}) {
             action(CLIENT, "Сохранить " + id, () -> Config.saveProfile(id));
             action(CLIENT, "Включить " + id, () -> { Config.loadProfile(id); rebuildWidgets(); });
@@ -542,8 +533,6 @@ public class MenuScreen extends Screen {
         theme("Тема: Сакура", 4, 1, 1, 9);
         theme("Тема: Золото", 5, 2, 0, 7);
         theme("Тема: Тишина", 0, 0, 2, -1);
-        action(THEMES, "Журнал смертей и ивентов", () -> minecraft.setScreen(new EventsScreen(this)));
-        action(THEMES, "Фильтр чата и друзья", () -> minecraft.setScreen(new TextsScreen(this)));
         action(THEMES, "Наиграно: " + c.playSeconds / 3600 + " ч " + c.playSeconds / 60 % 60 + " мин", () -> {});
         action(THEMES, "Смертей: " + c.deaths, () -> {});
 
