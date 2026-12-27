@@ -390,6 +390,7 @@ public class MenuScreen extends Screen {
         action(COSMETIC, "Запомнить образ 2", () -> { c.outfit2 = wearing(); Config.save(); });
         action(COSMETIC, "Надеть образ 2", () -> wear(c.outfit2));
         action(COSMETIC, "Друзья: копировать мой код", Looks::copy);
+        action(COSMETIC, "Отправить образ друзьям", () -> { onClose(); Looks.share(); });
         action(COSMETIC, "Добавить друга", () -> minecraft.setScreen(new FriendScreen(this, false)));
         for (String friend : c.friendLooks.keySet())
             action(COSMETIC, "Убрать друга " + friend, () -> { c.friendLooks.remove(friend); Config.save(); rebuildWidgets(); });
