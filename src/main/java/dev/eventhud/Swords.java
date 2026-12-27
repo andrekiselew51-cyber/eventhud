@@ -6,7 +6,7 @@ import com.mojang.math.Axis;
 /** Анимации меча от первого лица. */
 public class Swords {
     static final String[] NAMES = {"обычная", "1.7 блок-удар", "плавный взмах", "срез", "толчок",
-            "вниз", "вертушка", "маятник", "обратный", "размах", "влево и прямо"};
+            "вниз", "вертушка", "маятник", "обратный", "размах"};
 
     /**
      * progress идёт от 0 до 1 за один взмах. Все движения начинаются и кончаются в покое:
@@ -25,16 +25,7 @@ public class Swords {
             pose.translate(0, (float) Math.sin(age * 0.1f) * 0.025f, 0);
             pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(age * 0.07f) * 3));
         }
-        int style = Math.floorMod(c.swingStyle, NAMES.length);
-        if (style == 10) { // меч всё время повёрнут влево, удар идёт прямо вперёд
-            float open = 1 - Math.min(1, hit); // 1 — покой, 0 — пик удара
-            // поза в покое подобрана по видео: клинок лежит наискосок, остриё влево к прицелу
-            pose.translate(side * (0.09f - hit * 0.24f), 0.06f + hit * 0.06f, -0.13f - hit * 0.3f);
-            pose.mulPose(Axis.XP.rotationDegrees(-102 + hit * 25));
-            pose.mulPose(Axis.YP.rotationDegrees(side * 17 * open));
-            pose.mulPose(Axis.ZP.rotationDegrees(side * 34 * open));
-        }
-        if (progress > 0) switch (style) {
+        if (progress > 0) switch (Math.floorMod(c.swingStyle, NAMES.length)) {
             case 1 -> { // как в 1.7: меч встаёт в блок и рубит
                 float hold = Math.min(1, (float) Math.sin(progress * Math.PI) * 2.5f);
                 pose.translate(side * -0.14f * hold, 0.08f * hold, 0.14f * hold);
