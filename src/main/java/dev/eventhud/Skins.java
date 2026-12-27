@@ -62,7 +62,7 @@ public class Skins {
         return java.awt.Color.HSBtoRGB(hue, saturation, light) & 0xFFFFFF;
     }
 
-    /** Подменяет картинку меча, кирки, лопаты или топора в твоей руке. */
+    /** Подменяет картинку меча, кирки, лопаты, топора или булавы в твоей руке. */
     public static ItemStack sword(ItemStack stack) {
         Config c = Config.INSTANCE;
         String tool;
@@ -78,6 +78,7 @@ public class Skins {
         else if (stack.is(ItemTags.PICKAXES)) { tool = "pickaxe_"; skin = c.pickSkin; }
         else if (stack.is(ItemTags.SHOVELS)) { tool = "shovel_"; skin = c.shovelSkin; }
         else if (stack.is(ItemTags.AXES)) { tool = "axe_"; skin = c.axeSkin; }
+        else if (stack.is(net.minecraft.world.item.Items.MACE)) { tool = "mace_"; skin = c.maceSkin; }
         else if (stack.is(net.minecraft.world.item.Items.BOW)) { tool = "bow_"; skin = c.bowSkin; }
         else if (stack.is(net.minecraft.world.item.Items.SHIELD)) { tool = "shield_"; skin = c.shieldSkin; }
         else if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) { tool = "totem_"; skin = c.totemSkin; }

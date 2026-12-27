@@ -349,6 +349,7 @@ public class MenuScreen extends Screen {
         cycle(SWORD, "Скин кирки", Skins.TOOLS, () -> c.pickSkin, i -> c.pickSkin = i);
         cycle(SWORD, "Скин лопаты", Skins.SHOVELS, () -> c.shovelSkin, i -> c.shovelSkin = i);
         cycle(SWORD, "Скин топора", Skins.TOOLS, () -> c.axeSkin, i -> c.axeSkin = i);
+        cycle(SWORD, "Скин булавы", Skins.TOOLS, () -> c.maceSkin, i -> c.maceSkin = i);
         cycle(SWORD, "Скин лука", Skins.SMALL, () -> c.bowSkin, i -> c.bowSkin = i);
         cycle(SWORD, "Скин щита", Skins.SMALL, () -> c.shieldSkin, i -> c.shieldSkin = i);
         cycle(SWORD, "Скин тотема", Skins.SMALL, () -> c.totemSkin, i -> c.totemSkin = i);
