@@ -70,7 +70,7 @@ class MenuArt {
 
     private static final Object[][] WORDS = {
             {"крыл", Items.ELYTRA}, {"меча", Items.DIAMOND_SWORD}, {"меч", Items.DIAMOND_SWORD}, {"кирк", Items.DIAMOND_PICKAXE},
-            {"лопат", Items.DIAMOND_SHOVEL}, {"топор", Items.DIAMOND_AXE}, {"лук", Items.BOW}, {"щит", Items.SHIELD},
+            {"лопат", Items.DIAMOND_SHOVEL}, {"топор", Items.DIAMOND_AXE}, {"булав", Items.MACE}, {"лук", Items.BOW}, {"щит", Items.SHIELD},
             {"тотем", Items.TOTEM_OF_UNDYING}, {"GPS", Items.COMPASS}, {"Компас", Items.COMPASS}, {"коорд", Items.FILLED_MAP},
             {"метк", Items.FILLED_MAP}, {"Маяк", Items.BEACON}, {"зум", Items.SPYGLASS}, {"Яркость", Items.TORCH},
             {"свет", Items.LANTERN}, {"огонь", Items.BLAZE_POWDER}, {"Огонь", Items.BLAZE_POWDER}, {"дожд", Items.WATER_BUCKET},

@@ -30,6 +30,10 @@ public class Skins {
     private static final String[] TOOL_ID = join(SKIN_ID, "gold3d", "ice3d", "void3d");
     static final String[] SHOVELS = join(TOOLS, "3D пламя", "3D мороз", "3D сердца", "3D звёзды", "3D череп", "3D руны", "3D молния", "3D цветы");
     private static final String[] SHOVEL_ID = join(TOOL_ID, "art_flame", "art_frost", "art_love", "art_stars", "art_skull", "art_runes", "art_bolt", "art_bloom");
+    /** Булавы: только объёмные модели. */
+    static final String[] MACES = {"обычная", "3D золотая", "3D ледяная", "3D бездна", "3D пламя", "3D молот грома", "3D кристалл", "3D череп", "3D дракон",
+            "3D сердце", "3D звезда", "3D леденец", "3D подарок", "3D ёлка", "3D снеговик", "3D шипастая", "3D тыква"};
+    private static final String[] MACE_ID = {null, "gold3d", "ice3d", "void3d", "flame", "thunder", "crystal", "skull", "dragon", "heart", "star", "candy", "gift", "tree", "snowman", "spikes", "pumpkin"};
     static final String[] SMALL = {"обычный", "золотой", "ледяной", "бездна", "огненный", "роза", "лесной"};
     private static final String[] SMALL_ID = {null, "gold", "ice", "void", "fire", "rose", "forest"};
 
@@ -85,7 +89,7 @@ public class Skins {
         else return stack;
         String[] ids = tool.equals("sword_") ? BLADE_ID
                 : tool.equals("shovel_") ? SHOVEL_ID
-                : tool.equals("bow_") || tool.equals("shield_") || tool.equals("totem_") ? SMALL_ID : TOOL_ID;
+                : tool.equals("bow_") || tool.equals("shield_") || tool.equals("totem_") ? SMALL_ID : tool.equals("mace_") ? MACE_ID : TOOL_ID;
         int i = Math.floorMod(skin, ids.length);
         if (i == 0) return stack;
         ItemStack copy = stack.copy();
