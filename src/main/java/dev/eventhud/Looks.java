@@ -21,6 +21,7 @@ class Looks {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return null;
         if (state.id == mc.player.getId()) return mine();
+        if (Config.INSTANCE.friendLooks.isEmpty()) return null; // без друзей чужих игроков не проверяем
         if (!(mc.level.getEntity(state.id) instanceof Player other)) return null;
         int[] look = Config.INSTANCE.friendLooks.get(other.getName().getString().toLowerCase(Locale.ROOT));
         return look != null && look.length == 10 ? look : null;

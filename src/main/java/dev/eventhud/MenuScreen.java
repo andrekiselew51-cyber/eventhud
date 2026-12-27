@@ -375,6 +375,7 @@ public class MenuScreen extends Screen {
         toggle(VISUAL, "Анимация тотема", () -> c.totemShow, () -> c.totemShow = !c.totemShow);
         toggle(VISUAL, "Свой прицел", () -> c.crosshair, () -> c.crosshair = !c.crosshair);
         cycle(VISUAL, "Прицел", Extras.STYLES, () -> c.crosshairStyle, i -> c.crosshairStyle = i);
+        toggle(VISUAL, "Без неба (FPS)", () -> c.noSky, () -> c.noSky = !c.noSky);
         cycle(VISUAL, "Небо", Skins.SKY, () -> c.sky, i -> c.sky = i);
         cycle(VISUAL, "Обводка блока", Outline.NAMES, () -> c.outline, i -> c.outline = i);
         slider(VISUAL, "Толщина обводки", 0.5, 4, c.outlineWidth, v -> c.outlineWidth = v);

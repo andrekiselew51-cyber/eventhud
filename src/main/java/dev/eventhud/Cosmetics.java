@@ -12,12 +12,12 @@ public class Cosmetics {
             var p = mc.player;
             if (p == null || mc.level == null || mc.isPaused() || p.isInvisible()) return;
             Config c = Config.INSTANCE;
-            if (c.halo && p.tickCount % 2 == 0) {
+            if (c.halo && p.tickCount % 4 == 0) {
                 double a = p.tickCount * 0.3;
                 mc.level.addParticle(ParticleTypes.WAX_ON, p.getX() + Math.cos(a) * 0.4,
                         p.getY() + 2.2, p.getZ() + Math.sin(a) * 0.4, 0, 0, 0);
             }
-            if (c.trail && p.getDeltaMovement().horizontalDistanceSqr() > 0.005)
+            if (c.trail && p.tickCount % 2 == 0 && p.getDeltaMovement().horizontalDistanceSqr() > 0.005)
                 mc.level.addParticle(ParticleTypes.END_ROD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0, 0);
         });
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SkyMixin {
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void eventhud$sky(ClientLevel level, float delta, Camera camera, SkyRenderState state, CallbackInfo ci) {
+        if (dev.eventhud.Config.INSTANCE.noSky) { // небо, солнце и звёзды не рисуются совсем
+            state.skybox = net.minecraft.world.level.dimension.DimensionType.Skybox.NONE;
+            return;
+        }
         if (Skins.skyIndex() == 0) return;
         state.skyColor = Skins.skyTop(state.skyColor);
         state.starBrightness = Skins.stars(state.starBrightness);
