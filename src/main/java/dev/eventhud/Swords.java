@@ -28,10 +28,11 @@ public class Swords {
         int style = Math.floorMod(c.swingStyle, NAMES.length);
         if (style == 10) { // меч всё время повёрнут влево, удар идёт прямо вперёд
             float open = 1 - Math.min(1, hit); // 1 — покой, 0 — пик удара
-            pose.translate(side * (-0.05f - hit * 0.19f), 0.19f - hit * 0.05f, -0.08f - hit * 0.27f);
-            pose.mulPose(Axis.XP.rotationDegrees(-hit * 70));
-            pose.mulPose(Axis.YP.rotationDegrees(-side * 60 * open));
-            pose.mulPose(Axis.ZP.rotationDegrees(side * 42 * open));
+            // поза в покое подобрана по видео: клинок лежит наискосок, остриё влево к прицелу
+            pose.translate(side * (0.09f - hit * 0.24f), 0.06f + hit * 0.06f, -0.13f - hit * 0.3f);
+            pose.mulPose(Axis.XP.rotationDegrees(-102 + hit * 25));
+            pose.mulPose(Axis.YP.rotationDegrees(side * 17 * open));
+            pose.mulPose(Axis.ZP.rotationDegrees(side * 34 * open));
         }
         if (progress > 0) switch (style) {
             case 1 -> { // как в 1.7: меч встаёт в блок и рубит
