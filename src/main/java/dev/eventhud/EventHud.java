@@ -46,6 +46,7 @@ public class EventHud implements ClientModInitializer {
         Drone.register();
         Binds.register(cat);
         Looks.register();
+        CheatHud.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "marks"), (g, delta) -> draw(g, delta));
     }
 

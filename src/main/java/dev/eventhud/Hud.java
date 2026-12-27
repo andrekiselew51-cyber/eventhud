@@ -43,8 +43,8 @@ public class Hud {
     }
 
     /**
-     * Стрелка только на того игрока, который сейчас виден тебе на экране: не за стеной, не за спиной,
-     * не невидимый и не крадущийся.
+     * Стрелка только на того, что сейчас есть у тебя на экране: сам игрок или его ник, который игра
+     * и так показывает сквозь стены. Не за спиной, не невидимый и не крадущийся.
      */
     private static void seenArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         var me = mc.player;
@@ -62,15 +62,34 @@ public class Hud {
         for (var other : mc.level.players()) {
             if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
             var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
+            if (!me.hasLineOfSight(other)) {
+                if (!nameSeen(me, other)) continue;
+                // за стеной виден только ник, поэтому целимся в него
+                to = other.getPosition(part).add(0, other.getBbHeight() + 0.5, 0).subtract(eye);
+            }
             double depth = to.dot(forward), x = to.dot(right), y = to.dot(up);
-            if (depth <= 0 || Math.abs(x) > depth * wide || Math.abs(y) > depth * tall || !me.hasLineOfSight(other))
-                continue;
+            if (depth <= 0 || Math.abs(x) > depth * wide || Math.abs(y) > depth * tall) continue;
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
             g.pose().rotate((float) Math.atan2(x, y));
             arrow(g, UI.accent());
             g.pose().popMatrix();
         }
+    }
+
+    /** Те же правила, по которым игра рисует ник над игроком. */
+    private static boolean nameSeen(net.minecraft.world.entity.player.Player me,
+                                    net.minecraft.world.entity.player.Player other) {
+        if (other.isVehicle() || me.distanceToSqr(other) > 64 * 64) return false;
+        var team = other.getTeam();
+        if (team == null) return true;
+        boolean mates = me.getTeam() != null && me.getTeam().isAlliedTo(team);
+        return switch (team.getNameTagVisibility()) {
+            case ALWAYS -> true;
+            case NEVER -> false;
+            case HIDE_FOR_OTHER_TEAMS -> mates;
+            case HIDE_FOR_OWN_TEAM -> !mates;
+        };
     }
 
     private static void arrow(GuiGraphics g, int color) {
