@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 public class Hud {
     static void draw(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         Config c = Config.INSTANCE;
+        if (c.seenArrows) seenArrows(g, mc, delta);
         if (c.arrows) arrows(g, mc, delta);
         if (c.compass) {
             Style.begin(g, "compass", g.guiWidth() / 2f, 3);
@@ -39,6 +40,37 @@ public class Hud {
             g.pose().popMatrix();
         });
         friendArrows(g, mc, delta, cx, cy, shown);
+    }
+
+    /**
+     * Стрелка только на того игрока, который сейчас виден тебе на экране: не за стеной, не за спиной,
+     * не невидимый и не крадущийся.
+     */
+    private static void seenArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
+        var me = mc.player;
+        if (me == null || mc.level == null || mc.getCameraEntity() != me || !mc.options.getCameraType().isFirstPerson())
+            return;
+        float part = delta.getGameTimeDeltaPartialTick(true);
+        var eye = mc.gameRenderer.getMainCamera().position();
+        var forward = me.getViewVector(part);
+        var right = forward.cross(new net.minecraft.world.phys.Vec3(0, 1, 0));
+        if (right.lengthSqr() < 1.0E-6) return; // смотрим строго вверх или вниз
+        right = right.normalize();
+        var up = right.cross(forward);
+        double tall = Math.tan(Math.toRadians(mc.options.fov().get()) / 2) * 0.95;
+        double wide = tall * g.guiWidth() / g.guiHeight();
+        for (var other : mc.level.players()) {
+            if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
+            var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
+            double depth = to.dot(forward), x = to.dot(right), y = to.dot(up);
+            if (depth <= 0 || Math.abs(x) > depth * wide || Math.abs(y) > depth * tall || !me.hasLineOfSight(other))
+                continue;
+            g.pose().pushMatrix();
+            g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
+            g.pose().rotate((float) Math.atan2(x, y));
+            arrow(g, UI.accent());
+            g.pose().popMatrix();
+        }
     }
 
     private static void arrow(GuiGraphics g, int color) {

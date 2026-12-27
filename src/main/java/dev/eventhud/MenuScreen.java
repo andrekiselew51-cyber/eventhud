@@ -14,12 +14,12 @@ import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
     private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню", "Темы", "Избранное"};
-    private static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10, FAV = 11;
+    static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10, FAV = 11;
     private static final int W = 416, H = 232, ROWS = 7;
 
     /** Одна настройка: вкладка, подпись (по ней идёт поиск) и как создать её кнопку. */
-    private record Option(int tab, Supplier<String> label, Factory factory) {}
-    private interface Factory { AbstractWidget create(int x, int y, int w); }
+    record Option(int tab, Supplier<String> label, Factory factory) {}
+    interface Factory { AbstractWidget create(int x, int y, int w); }
 
     private static int tab;
     private String query = "";
@@ -32,14 +32,14 @@ public class MenuScreen extends Screen {
     private AbstractWidget hovered;
     private long hoveredAt;
     private EditBox search, name, coords;
-    private final List<Option> options = new ArrayList<>();
+    final List<Option> options = new ArrayList<>();
     private final List<AbstractWidget> drawn = new ArrayList<>();
     private final List<AbstractWidget> tabs = new ArrayList<>();
-    private final java.util.Map<AbstractWidget, BooleanSupplier> switches = new java.util.HashMap<>();
+    final java.util.Map<AbstractWidget, BooleanSupplier> switches = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> anim = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> glow = new java.util.HashMap<>();
     private final List<AbstractWidget> gears = new ArrayList<>();
-    private static final java.util.Map<String, String> SETTINGS = java.util.Map.ofEntries(
+    static final java.util.Map<String, String> SETTINGS = java.util.Map.ofEntries(
             java.util.Map.entry("GPS", "gps"), java.util.Map.entry("Счётчик зелий", "potions"), java.util.Map.entry("Стрелка GPS", "gpsarrow"), java.util.Map.entry("Компас", "compass"),
             java.util.Map.entry("FPS и скорость", "fps"), java.util.Map.entry("CPS", "fps"),
             java.util.Map.entry("Клавиши", "keys"), java.util.Map.entry("Прочность брони", "armor"),
@@ -329,7 +329,7 @@ public class MenuScreen extends Screen {
         }
     }
 
-    private void fill() {
+    void fill() {
         Config c = Config.INSTANCE;
         options.clear();
         slider(HANDS, "Правая X", -1, 1, c.rightX, v -> c.rightX = v);
@@ -423,6 +423,7 @@ public class MenuScreen extends Screen {
         action(HUD, "GPS: куда смотрю", () -> { c.gpsArrow = true; Gps.aim(); onClose(); });
         action(HUD, "GPS: из буфера", () -> { c.gpsArrow = true; Gps.fromClipboard(); onClose(); });
         action(HUD, "GPS: выключить", Gps::off);
+        toggle(HUD, "Стрелки к видимым", () -> c.seenArrows, () -> c.seenArrows = !c.seenArrows);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
@@ -518,6 +519,11 @@ public class MenuScreen extends Screen {
 
         String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
                 "космос", "сакура", "ночной неон", "чистый", "жидкое стекло"};
+        toggle(MENU, "Меню как в читах", () -> c.clickGui, () -> {
+            c.clickGui = !c.clickGui;
+            Config.save();
+            minecraft.setScreen(open());
+        });
         toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
@@ -631,12 +637,17 @@ public class MenuScreen extends Screen {
         }));
     }
 
-    private abstract static class Slider extends AbstractSliderButton {
+    abstract static class Slider extends AbstractSliderButton {
         Slider(int x, int y, int w, double start) { super(x, y, w, 22, Component.empty(), start); }
         double progress() { return value; }
     }
 
     // ---------- рисование ----------
+
+    /** Только стандартные элементы экрана (поиск), без оформления этого меню. */
+    void renderWidgets(GuiGraphics g, int mouseX, int mouseY, float delta) { super.render(g, mouseX, mouseY, delta); }
+
+    static MenuScreen open() { return Config.INSTANCE.clickGui ? new ClickGui() : new MenuScreen(); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
@@ -793,7 +804,7 @@ public class MenuScreen extends Screen {
         g.drawString(font, second, x + 4, y + 13, 0xFF9A9AAE);
     }
 
-    private static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
+    static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
             java.util.Map.entry("GPS", "Карточка с координатами и направлением"),
             java.util.Map.entry("Стрелка GPS", "V — метка, куда смотришь; H — к ивенту"),
             java.util.Map.entry("Стрелки локатора", "К игрокам из полосы локатора, к друзьям — всегда"),

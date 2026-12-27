@@ -19,7 +19,7 @@ public class EventHud implements ClientModInitializer {
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping("Меню TopVisual",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (menu.consumeClick()) if (mc.player != null) mc.setScreen(new MenuScreen());
+            while (menu.consumeClick()) if (mc.player != null) mc.setScreen(MenuScreen.open());
         });
         KeyMapping zoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("Зум",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, cat));
