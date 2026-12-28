@@ -87,10 +87,12 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 box(n, -0.27f, -0.03f, -0.155f, 0.27f, 0.09f, 0.155f);
                 box(n, 0.05f, 0.09f, -0.165f, 0.17f, 0.42f, -0.135f);
             });
-            // хвост качается, поэтому собирается заново каждый кадр
+            // хвост качается, но покачивание округляем до небольшого числа положений,
+            // чтобы не собирать геометрию заново на каждом кадре — только при смене положения
             if (tail != 0) {
                 float sway = (float) Math.sin(state.ageInTicks * 0.12) * 0.05f;
-                draw(pose, nodes, light, null, () -> tail(tail, sway));
+                int bucket = Math.round(sway * 200);
+                draw(pose, nodes, light, "tail" + tail + "_" + bucket, () -> tail(tail, bucket / 200f));
             }
             if (pack != 0) draw(pose, nodes, light, "pack" + pack, () -> {
                 String name = "pack_" + PACK_ID[pack];

@@ -67,6 +67,8 @@ class CheatHud {
     }
 
     private static final ArrayList<String> on = new ArrayList<>();
+    private static final Comparator<String> BY_WIDTH =
+            Comparator.comparingInt((String s) -> Minecraft.getInstance().font.width(s)).reversed();
 
     // в правом нижнем углу, самые длинные сверху
     private static void list(GuiGraphics g, Minecraft mc, Config c) {
@@ -86,7 +88,7 @@ class CheatHud {
         add(c.wings, "Крылья");
         add(c.halo, "Нимб");
         add(c.trail, "След");
-        on.sort(Comparator.comparingInt((String s) -> mc.font.width(s)).reversed());
+        on.sort(BY_WIDTH);
         int y = g.guiHeight() - 4 - on.size() * 11;
         for (int i = 0; i < on.size(); i++, y += 11) {
             int wide = mc.font.width(on.get(i));

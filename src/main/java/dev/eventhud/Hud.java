@@ -20,13 +20,16 @@ public class Hud {
         }
     }
 
+    private static final java.util.HashSet<java.util.UUID> shownCache = new java.util.HashSet<>();
+
     // Только данные ванильной полосы локатора: сидящих, невидимых
     // и при выключенном локаторе сервер сюда не присылает
     private static void arrows(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         var me = mc.getCameraEntity();
         if (me == null || mc.level == null) return;
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
-        var shown = new java.util.HashSet<java.util.UUID>();
+        var shown = shownCache;
+        shown.clear();
         mc.player.connection.getWaypointManager().forEachWaypoint(me, point -> {
             var id = point.id().left();
             if (id.isEmpty() || id.get().equals(me.getUUID())) return;
@@ -101,19 +104,34 @@ public class Hud {
      * Друзья, которых ты сам добавил: зелёная стрелка и ник, даже если полоса локатора выключена.
      * Только те, кого клиент и так видит рядом; на остальных игроков такие стрелки не ставятся.
      */
+    private static String friendsRaw;
+    private static final java.util.HashSet<String> friendsCache = new java.util.HashSet<>();
+
+    // Строка друзей разбирается заново только когда она реально поменялась,
+    // а не на каждом кадре (раньше тут был split+HashSet при каждой отрисовке).
+    private static java.util.Set<String> friendNames() {
+        String raw = Config.INSTANCE.friends;
+        if (!raw.equals(friendsRaw)) {
+            friendsRaw = raw;
+            friendsCache.clear();
+            for (String name : raw.toLowerCase(java.util.Locale.ROOT).split("[, ]+"))
+                if (!name.isBlank()) friendsCache.add(name);
+        }
+        return friendsCache;
+    }
+
     private static void friendArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta, int cx, int cy,
                                      java.util.Set<java.util.UUID> shown) {
-        var friends = new java.util.HashSet<>(Config.INSTANCE.friendLooks.keySet());
-        for (String name : Config.INSTANCE.friends.toLowerCase(java.util.Locale.ROOT).split("[, ]+"))
-            if (!name.isBlank()) friends.add(name);
-        if (friends.isEmpty()) return;
+        var friends = friendNames();
+        var looks = Config.INSTANCE.friendLooks;
+        if (friends.isEmpty() && looks.isEmpty()) return;
         float part = delta.getGameTimeDeltaPartialTick(true);
         var eye = mc.gameRenderer.getMainCamera().position();
         float yaw = mc.getCameraEntity().getViewYRot(part);
         for (var other : mc.level.players()) {
-            String name = other.getName().getString();
+            String name = other.getName().getString().toLowerCase(java.util.Locale.ROOT);
             if (other == mc.player || other.isInvisible() || shown.contains(other.getUUID())
-                    || !friends.contains(name.toLowerCase(java.util.Locale.ROOT))) continue;
+                    || !(friends.contains(name) || looks.containsKey(name))) continue;
             var at = other.getPosition(part);
             double angle = Math.toRadians(net.minecraft.util.Mth.wrapDegrees(
                     (float) Math.toDegrees(Math.atan2(-(at.x - eye.x), at.z - eye.z)) - yaw));
