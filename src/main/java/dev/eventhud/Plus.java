@@ -13,6 +13,7 @@ import java.util.ArrayList;
 
 public class Plus {
     private static final long START = System.currentTimeMillis();
+    private static final java.util.List<String> STAT_LINES = new ArrayList<>();
     private static long hit;
     private static int combo;
     private static double reach;
@@ -77,15 +78,19 @@ public class Plus {
             if (c.reach) g.drawCenteredString(mc.font, String.format("%.2f м", reach), w / 2, h / 2 + 43, 0xFFFFFFFF);
         }
 
-        var lines = new ArrayList<String>();
+        var lines = STAT_LINES;
+        lines.clear();
         if (c.ram) {
             Runtime r = Runtime.getRuntime();
             lines.add("RAM: " + (r.totalMemory() - r.freeMemory()) / 1048576 + " / " + r.maxMemory() / 1048576 + " МБ");
         }
         if (c.light) lines.add("Свет блоков: " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p.blockPosition()));
         if (c.server && mc.getCurrentServer() != null) lines.add("Сервер: " + mc.getCurrentServer().ip);
-        if (c.freeSlots)
-            lines.add("Свободно слотов: " + p.getInventory().getNonEquipmentItems().stream().filter(s -> s.isEmpty()).count());
+        if (c.freeSlots) {
+            int free = 0;
+            for (var s : p.getInventory().getNonEquipmentItems()) if (s.isEmpty()) free++;
+            lines.add("Свободно слотов: " + free);
+        }
         if (c.session) {
             long min = (System.currentTimeMillis() - START) / 60000;
             lines.add("В игре: " + min / 60 + " ч " + min % 60 + " мин");

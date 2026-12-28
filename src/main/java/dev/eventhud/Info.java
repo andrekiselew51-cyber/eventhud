@@ -15,6 +15,8 @@ import java.util.ArrayList;
 
 /** Дополнительные сведения на экране и скрытие лишних элементов. */
 public class Info {
+    private static final ArrayList<String> LINES = new ArrayList<>();
+
     static void register() {
         hide(VanillaHudElements.SCOREBOARD, () -> Config.INSTANCE.hideScoreboard);
         hide(VanillaHudElements.BOSS_BAR, () -> Config.INSTANCE.hideBossBar);
@@ -49,7 +51,8 @@ public class Info {
             Style.end(g);
         }
 
-        var lines = new ArrayList<String>();
+        var lines = LINES;
+        lines.clear();
         if (c.gameTime) {
             long time = (mc.level.getDayTime() + 6000) % 24000;
             lines.add(String.format("Время мира %02d:%02d", time / 1000, time % 1000 * 60 / 1000));

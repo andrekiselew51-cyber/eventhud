@@ -6,6 +6,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public class Extras {
+    private static final EquipmentSlot[] ARMOR_SLOTS =
+            {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
     static void draw(GuiGraphics g, Minecraft mc) {
         Config c = Config.INSTANCE;
         int w = g.guiWidth(), h = g.guiHeight();
@@ -43,8 +45,7 @@ public class Extras {
         if (c.armor) {
             Style.begin(g, "armor", w - 4, h - 112);
             int y = h - 112;
-            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
-                    EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
+            for (EquipmentSlot slot : ARMOR_SLOTS) {
                 ItemStack s = mc.player.getItemBySlot(slot);
                 if (s.isEmpty()) continue;
                 UI.panel(g, w - 54, y - 1, 50, 18);

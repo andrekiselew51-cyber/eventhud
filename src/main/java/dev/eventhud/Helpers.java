@@ -34,7 +34,7 @@ public class Helpers {
 
         if (c.totemWarn && survival && !p.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING))
             g.drawCenteredString(mc.font, "Нет тотема в руке", w / 2, h / 2 + 92, 0xFFFF5555);
-        if (c.fullWarn && survival && p.getInventory().getNonEquipmentItems().stream().noneMatch(s -> s.isEmpty()))
+        if (c.fullWarn && survival && inventoryFull(p))
             g.drawCenteredString(mc.font, "Инвентарь полон", w / 2, h / 2 + 104, 0xFFFFAA00);
 
         var held = p.getMainHandItem();
@@ -49,5 +49,12 @@ public class Helpers {
             if (held.isDamageableItem()) text += "  (" + (held.getMaxDamage() - held.getDamageValue()) + ")";
             g.drawString(mc.font, text, w / 2 - 91, h - 62, UI.accent());
         }
+    }
+
+    // без Stream — проще и не собирает лямбды с коробками на каждом кадре
+    private static boolean inventoryFull(net.minecraft.world.entity.player.Player p) {
+        for (var s : p.getInventory().getNonEquipmentItems())
+            if (s.isEmpty()) return false;
+        return true;
     }
 }

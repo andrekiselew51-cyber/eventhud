@@ -18,6 +18,9 @@ public class More {
     private static boolean dead;
 
     private static final java.util.Map<String, Integer> longest = new java.util.HashMap<>();
+    private static final java.util.Set<String> ACTIVE_IDS = new java.util.HashSet<>();
+    private static final EquipmentSlot[] ARMOR_SLOTS =
+            {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 
     static void register() {
         // журнал: только то, что сервер сам пишет в чат
@@ -68,7 +71,9 @@ public class More {
             color = Style.color(Config.COLORS[c.color]);
             int y = g.guiHeight() / 2 - 30;
             var active = mc.player.getActiveEffects();
-            longest.keySet().removeIf(key -> active.stream().noneMatch(e -> e.getDescriptionId().equals(key)));
+            ACTIVE_IDS.clear();
+            for (var e : active) ACTIVE_IDS.add(e.getDescriptionId());
+            longest.keySet().removeIf(key -> !ACTIVE_IDS.contains(key));
             for (var e : active) {
                 int left = e.getDuration() / 20;
                 String time = e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", left / 60, left % 60);
@@ -89,8 +94,7 @@ public class More {
             Style.end(g);
         }
         if (c.armorWarn)
-            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
-                    EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
+            for (EquipmentSlot slot : ARMOR_SLOTS) {
                 var s = mc.player.getItemBySlot(slot);
                 if (s.isDamageableItem() && s.getMaxDamage() - s.getDamageValue() < s.getMaxDamage() / 10) {
                     g.drawCenteredString(mc.font, "Ломается: " + s.getHoverName().getString(),
