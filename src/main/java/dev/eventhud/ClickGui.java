@@ -63,7 +63,9 @@ class ClickGui extends MenuScreen {
     private final List<Line> lines = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
     private final java.util.Map<String, Boolean> cardOn = new java.util.HashMap<>();
-    private int left, top, wide, tall, deepest;
+    private int left, top, wide, tall, deepest, panel;
+    private static final net.minecraft.resources.ResourceLocation WAIFU =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("eventhud", "textures/preview/waifu.png");
 
     @Override
     protected void init() {
@@ -73,7 +75,9 @@ class ClickGui extends MenuScreen {
         switches.clear();
         wide = Math.min(520, width - 12);
         tall = Math.min(330, height - 12);
-        left = (width - wide) / 2;
+        // справа, как в читах, картинка — если места не хватает, просто не рисуем её
+        panel = width - 12 >= wide + 66 ? 60 : 0;
+        left = (width - wide - (panel > 0 ? panel + 6 : 0)) / 2;
         top = (height - tall) / 2;
 
         EditBox search = new EditBox(font, left + wide - 126, top + 7, 118, 12, Component.literal("Поиск"));
@@ -175,6 +179,14 @@ class ClickGui extends MenuScreen {
         for (int i = 3; i > 0; i--)
             Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
         Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
+        if (panel > 0) {
+            int px = left + wide + 6;
+            Glass.pane(g, px, top, panel, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
+            int iw = panel - 6, ih = iw * 76 / 44;
+            int iy = Math.max(top + 20, top + tall - ih - 4);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, WAIFU,
+                    px + (panel - iw) / 2, iy, 0, 0, iw, ih, 44, 76);
+        }
         g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
         Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
         g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
