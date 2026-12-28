@@ -36,6 +36,8 @@ public class MenuScreen extends Screen {
     private final List<AbstractWidget> drawn = new ArrayList<>();
     private final List<AbstractWidget> tabs = new ArrayList<>();
     final java.util.Map<AbstractWidget, BooleanSupplier> switches = new java.util.HashMap<>();
+    /** Включена ли настройка-переключатель, по названию — чтобы узнавать это без создания виджета. */
+    static final java.util.Map<String, BooleanSupplier> TOGGLES = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> anim = new java.util.HashMap<>();
     private final java.util.Map<AbstractWidget, Float> glow = new java.util.HashMap<>();
     private final List<AbstractWidget> gears = new ArrayList<>();
@@ -615,6 +617,7 @@ public class MenuScreen extends Screen {
     }
 
     private void toggle(int t, String label, BooleanSupplier on, Runnable flip) {
+        TOGGLES.put(label, on);
         options.add(new Option(t, () -> label, (x, y, w) -> {
             var b = button(label, x, y, w, flip);
             // после загрузки профиля INSTANCE другой, поэтому экран всегда пересобирается

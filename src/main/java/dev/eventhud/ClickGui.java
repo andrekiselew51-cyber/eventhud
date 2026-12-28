@@ -47,15 +47,29 @@ class ClickGui extends MenuScreen {
 
     private static int side = 2, offset;
     private static String find = "";
+    private static float barY = -100; // плавная полоска под выбранным разделом, как в читах
+
+    /** Есть ли в разделе хоть один включённый переключатель — зелёная точка у названия. */
+    private boolean busy(int tabSet) {
+        for (int tab : SHOWS[tabSet])
+            for (Option o : options) {
+                if (o.tab() != tab) continue;
+                var state = TOGGLES.get(o.label().get());
+                if (state != null && state.getAsBoolean()) return true;
+            }
+        return false;
+    }
 
     private final List<Line> lines = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
+    private final java.util.Map<String, Boolean> cardOn = new java.util.HashMap<>();
     private int left, top, wide, tall, deepest;
 
     @Override
     protected void init() {
         lines.clear();
         cards.clear();
+        cardOn.clear();
         switches.clear();
         wide = Math.min(520, width - 12);
         tall = Math.min(330, height - 12);
@@ -135,6 +149,12 @@ class ClickGui extends MenuScreen {
             var rows = content.get(i);
             int high = 17 + rows.size() * LINE + 3;
             cards.add(new Card(titles.get(i), x, y, cell, high));
+            boolean lit = false;
+            for (Option o : rows) {
+                var state = TOGGLES.get(o.label().get());
+                if (state != null && state.getAsBoolean()) { lit = true; break; }
+            }
+            cardOn.put(titles.get(i), lit);
             for (int r = 0; r < rows.size(); r++) {
                 int at = y + 16 + r * LINE;
                 if (at < top + HEAD || at + LINE > top + tall - 3) continue; // за краем окна не нажимается
@@ -158,12 +178,20 @@ class ClickGui extends MenuScreen {
         g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
         Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
         g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
+        // плавная полоска-индикатор ползёт к выбранному разделу, как в чит-клиентах
+        if (find.isEmpty()) {
+            float targetY = top + 28 + side * 16 + (side >= 7 ? 6 : 0);
+            if (barY < -50) barY = targetY;
+            barY += (targetY - barY) * 0.35f;
+            g.fill(left + 4, (int) barY, left + 6, (int) barY + 15, accent);
+        }
         for (int i = 0; i < SIDE.length; i++) {
             int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
             boolean active = i == side && find.isEmpty();
             boolean over = mouseX >= left + 5 && mouseX < left + SIDEBAR - 2 && mouseY >= y && mouseY < y + 15;
-            if (active || over) Glass.pane(g, left + 6, y, SIDEBAR - 9, 15, 6, active ? 0x60000000 | soft : 0x18FFFFFF);
+            if (active || over) Glass.pane(g, left + 6, y, SIDEBAR - 9, 15, 6, active ? 0x40000000 | soft : 0x18FFFFFF);
             small(g, MARK[i] + "  " + SIDE[i], left + 11, y + 4, active ? 0xFFFFFFFF : 0xFFD0D8E8, SIDEBAR - 18);
+            if (i < SHOWS.length && busy(i)) UI.round(g, left + SIDEBAR - 10, y + 6, 4, 4, 0xFF55FF7A);
         }
         if (minecraft.player != null && tall > 228)
             small(g, "● " + minecraft.player.getName().getString(), left + 9, top + tall - 14, 0xFF8FE3A0, SIDEBAR - 14);
@@ -173,6 +201,8 @@ class ClickGui extends MenuScreen {
         g.enableScissor(left, top + HEAD - 2, left + wide, top + tall - 3);
         for (Card card : cards) {
             Glass.pane(g, card.x(), card.y(), card.w(), card.h(), 8, 0x1CFFFFFF);
+            boolean lit = cardOn.getOrDefault(card.title(), false);
+            if (lit) g.fill(card.x() + 1, card.y() + 3, card.x() + 3, card.y() + card.h() - 3, accent);
             g.fill(card.x() + 3, card.y() + 14, card.x() + card.w() - 3, card.y() + 15, 0x30FFFFFF);
             small(g, "§l" + card.title(), card.x() + 6, card.y() + 4, 0xFFFFFFFF, card.w() - 12);
         }
