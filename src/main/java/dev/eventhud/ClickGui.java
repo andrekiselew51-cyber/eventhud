@@ -151,25 +151,28 @@ class ClickGui extends MenuScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
-        UI.round(g, left - 1, top - 1, wide + 2, tall + 2, 0x40FFFFFF);
-        UI.round(g, left, top, wide, tall, 0xF00D0F15);
-        UI.round(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 0xFF141721);
+        // стекло: игра сама размывает мир позади, а пластины полупрозрачные
+        for (int i = 3; i > 0; i--)
+            Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
+        Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
+        g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
+        Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
         g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
         for (int i = 0; i < SIDE.length; i++) {
             int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
             boolean active = i == side && find.isEmpty();
             boolean over = mouseX >= left + 5 && mouseX < left + SIDEBAR - 2 && mouseY >= y && mouseY < y + 15;
-            if (active || over) UI.round(g, left + 6, y, SIDEBAR - 9, 15, active ? 0x50000000 | soft : 0x20FFFFFF);
-            small(g, MARK[i] + "  " + SIDE[i], left + 11, y + 4, active ? 0xFFFFFFFF : 0xFFA8ADC0, SIDEBAR - 18);
+            if (active || over) Glass.pane(g, left + 6, y, SIDEBAR - 9, 15, 6, active ? 0x60000000 | soft : 0x18FFFFFF);
+            small(g, MARK[i] + "  " + SIDE[i], left + 11, y + 4, active ? 0xFFFFFFFF : 0xFFD0D8E8, SIDEBAR - 18);
         }
         if (minecraft.player != null && tall > 228)
             small(g, "● " + minecraft.player.getName().getString(), left + 9, top + tall - 14, 0xFF8FE3A0, SIDEBAR - 14);
         g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + SIDEBAR + 8, top + 9, 0xFFFFFFFF, false);
-        UI.round(g, left + wide - 130, top + 4, 124, 16, 0xFF181C28);
+        Glass.pane(g, left + wide - 130, top + 4, 124, 16, 7, 0x20FFFFFF);
 
         g.enableScissor(left, top + HEAD - 2, left + wide, top + tall - 3);
         for (Card card : cards) {
-            UI.round(g, card.x(), card.y(), card.w(), card.h(), 0xFF161A25);
+            Glass.pane(g, card.x(), card.y(), card.w(), card.h(), 8, 0x1CFFFFFF);
             g.fill(card.x() + 3, card.y() + 14, card.x() + card.w() - 3, card.y() + 15, 0x30FFFFFF);
             small(g, "§l" + card.title(), card.x() + 6, card.y() + 4, 0xFFFFFFFF, card.w() - 12);
         }
@@ -198,26 +201,26 @@ class ClickGui extends MenuScreen {
         if (w instanceof MenuScreen.Slider slider) {
             small(g, at < 0 ? text : text.substring(0, at), x + 3, y + 1, 0xFFD8DCEA, cell - 36);
             if (at >= 0) small(g, text.substring(at + 2), x + cell - 28, y + 1, 0xFFFFFFFF, 26);
-            g.fill(x + 3, y + 10, x + cell - 3, y + 11, 0xFF333A4D);
+            g.fill(x + 3, y + 10, x + cell - 3, y + 11, 0x40FFFFFF);
             int to = x + 3 + (int) ((cell - 6) * slider.progress());
             g.fill(x + 3, y + 10, to, y + 11, accent);
             UI.round(g, to - 2, y + 8, 5, 5, 0xFFFFFFFF);
         } else if (state != null) {
             boolean on = state.getAsBoolean();
-            small(g, text, x + 3, y + 3, on ? 0xFFFFFFFF : 0xFFA8ADC0, cell - 27 - dots);
-            UI.round(g, x + cell - 21, y + 2, 18, 9, on ? accent : 0xFF333A4D);
+            small(g, text, x + 3, y + 3, on ? 0xFFFFFFFF : 0xFFD0D8E8, cell - 27 - dots);
+            UI.round(g, x + cell - 21, y + 2, 18, 9, on ? accent : 0x40FFFFFF);
             UI.round(g, x + cell - (on ? 11 : 20), y + 3, 7, 7, 0xFFFFFFFF);
         } else if (at >= 0) {
             String value = text.substring(at + 2);
             int box = Math.min(cell / 2, Math.round(font.width(value) * 0.75f) + 8);
             small(g, text.substring(0, at), x + 3, y + 3, 0xFFD8DCEA, cell - box - 8);
-            UI.round(g, x + cell - box - 2, y + 1, box, 11, over ? 0xFF2E364B : 0xFF232A3B);
+            UI.round(g, x + cell - box - 2, y + 1, box, 11, over ? 0x50FFFFFF : 0x2CFFFFFF);
             small(g, value, x + cell - box + 2, y + 3, 0xFFFFFFFF, box - 8);
         } else {
-            UI.round(g, x + 2, y + 1, cell - 4, 11, over ? 0xFF2E364B : 0xFF1F2534);
+            UI.round(g, x + 2, y + 1, cell - 4, 11, over ? 0x50FFFFFF : 0x2CFFFFFF);
             small(g, text, x + 6, y + 3, 0xFFD8DCEA, cell - 12 - dots);
         }
-        if (dots > 0) g.drawString(font, "⋮", x + cell - (state != null ? 27 : 7), y + 2, 0xFF9A9AAE, false);
+        if (dots > 0) g.drawString(font, "⋮", x + cell - (state != null ? 27 : 7), y + 2, 0xFFD0D8E8, false);
     }
 
     /** Мелкий текст, который всегда помещается в отведённую ширину. */
@@ -226,7 +229,7 @@ class ClickGui extends MenuScreen {
         g.pose().pushMatrix();
         g.pose().translate(x, y + 3);
         g.pose().scale(fit, fit);
-        g.drawString(font, text, 0, -4, color, false);
+        g.drawString(font, text, 0, -4, color, true); // тень, чтобы читалось на стекле
         g.pose().popMatrix();
     }
 
