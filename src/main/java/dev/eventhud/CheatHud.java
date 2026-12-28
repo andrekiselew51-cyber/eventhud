@@ -2,26 +2,18 @@ package dev.eventhud;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-/** Вид как в читах, без преимущества: список включённого, кольцо у цели под прицелом, крестик при ударе. */
+/** Вид как в читах, без преимущества: список включённого, кольцо у цели под прицелом. */
 class CheatHud {
-    private static long hitAt;
-
     static void register() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "cheatlook"), (g, delta) -> draw(g));
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (level.isClientSide() && entity instanceof LivingEntity) hitAt = System.currentTimeMillis();
-            return InteractionResult.PASS;
-        });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (!Config.INSTANCE.targetRing || mc.level == null || mc.player == null || mc.isPaused()) return;
             // только тот, на кого ты сам навёл прицел вблизи
@@ -41,15 +33,6 @@ class CheatHud {
         Minecraft mc = Minecraft.getInstance();
         Config c = Config.INSTANCE;
         if (mc.player == null || mc.options.hideGui) return;
-        long age = System.currentTimeMillis() - hitAt;
-        if (c.hitMarker && age < 250) {
-            int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
-            int color = (int) (255 - age) << 24 | 0xFFFFFF;
-            for (int i = 3; i < 7; i++)
-                for (int sx = -1; sx <= 1; sx += 2)
-                    for (int sy = -1; sy <= 1; sy += 2)
-                        g.fill(cx + sx * i, cy + sy * i, cx + sx * i + 1, cy + sy * i + 1, color);
-        }
         if (c.moduleList && mc.screen == null) list(g, mc, c);
     }
 
@@ -67,7 +50,6 @@ class CheatHud {
         add(c.seenArrows, "Стрелки к видимым");
         add(c.targetInfo, "Кто под прицелом");
         add(c.targetRing, "Кольцо цели");
-        add(c.hitMarker, "Крестик удара");
         add(c.bindsOffhand, "Бинды");
         add(c.shiftSweep, "Быстрый сундук");
         add(c.wings, "Крылья");

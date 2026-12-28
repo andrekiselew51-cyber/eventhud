@@ -425,7 +425,6 @@ public class MenuScreen extends Screen {
         action(HUD, "GPS: выключить", Gps::off);
         toggle(HUD, "Список функций", () -> c.moduleList, () -> c.moduleList = !c.moduleList);
         toggle(FIGHT, "Кольцо цели", () -> c.targetRing, () -> c.targetRing = !c.targetRing);
-        toggle(FIGHT, "Крестик удара", () -> c.hitMarker, () -> c.hitMarker = !c.hitMarker);
         toggle(HUD, "Стрелки к видимым", () -> c.seenArrows, () -> c.seenArrows = !c.seenArrows);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
