@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню", "Темы", "Избранное"};
+    static final String[] TABS = {"Руки", "Оружие", "Визуал", "Косметика", "HUD", "Бой", "Клиент", "Метки", "Инфо", "Меню", "Темы", "Избранное"};
     static final int HANDS = 0, SWORD = 1, VISUAL = 2, COSMETIC = 3, HUD = 4, FIGHT = 5, CLIENT = 6, MARKS = 7, INFO = 8, MENU = 9, THEMES = 10, FAV = 11;
     private static final int W = 416, H = 232, ROWS = 7;
 
@@ -21,7 +21,7 @@ public class MenuScreen extends Screen {
     record Option(int tab, Supplier<String> label, Factory factory) {}
     interface Factory { AbstractWidget create(int x, int y, int w); }
 
-    private static int tab;
+    static int tab;
     private String query = "";
     private int scroll, left, top, total;
     private float opened, slide;
@@ -424,7 +424,10 @@ public class MenuScreen extends Screen {
         action(HUD, "GPS: из буфера", () -> { c.gpsArrow = true; Gps.fromClipboard(); onClose(); });
         action(HUD, "GPS: выключить", Gps::off);
         toggle(HUD, "Список функций", () -> c.moduleList, () -> c.moduleList = !c.moduleList);
-        toggle(FIGHT, "Кольцо цели", () -> c.targetRing, () -> c.targetRing = !c.targetRing);
+        toggle(VISUAL, "Кольцо цели", () -> c.targetRing, () -> c.targetRing = !c.targetRing);
+        cycle(VISUAL, "Вид кольца", CheatHud.RINGS, () -> c.ringStyle, i -> c.ringStyle = i);
+        toggle(VISUAL, "Круги при прыжке", () -> c.jumpCircles, () -> c.jumpCircles = !c.jumpCircles);
+        cycle(VISUAL, "Вид кругов", CheatHud.CIRCLES, () -> c.circleStyle, i -> c.circleStyle = i);
         toggle(HUD, "Стрелки к видимым", () -> c.seenArrows, () -> c.seenArrows = !c.seenArrows);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);

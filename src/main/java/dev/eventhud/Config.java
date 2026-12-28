@@ -33,7 +33,8 @@ public class Config {
     public java.util.Map<String, Style.S> styles = new java.util.HashMap<>();
     public boolean gps = true, gpsXyz = true, gpsDir = true, gpsBiome = true, gpsMarks = true, compassMarks = true;
     public int compassWidth = 100;
-    public boolean noSky, seenArrows, clickGui = true, moduleList, targetRing;
+    public boolean noSky, seenArrows, clickGui = true, moduleList, targetRing, jumpCircles;
+    public int ringStyle, circleStyle;
     public int pickSkin, shovelSkin, axeSkin, maceSkin;
     public double swingPower = 1, wingSpeed = 1, wingHeight;
     public int menuTheme = 4;

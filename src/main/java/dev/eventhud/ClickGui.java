@@ -10,127 +10,264 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * Меню колонками, как в чит-клиентах. Только внешний вид: кнопки и настройки те же, что в обычном меню.
- * Левая кнопка — включить, правая — настройки блока (если есть), колесо — листать колонку.
+ * Меню «разделы слева, карточки справа», как в чит-клиентах. Только расположение: настройки те же, что в обычном меню.
+ * Левая кнопка — включить или переключить, правая — настройки блока (если есть ⋮), колесо — листать.
  */
 class ClickGui extends MenuScreen {
-    private static final String[] NAMES = {"Бой", "Визуал", "HUD", "Образ", "Разное"};
-    private static final int[][] GROUPS = {{FIGHT}, {VISUAL, SWORD, HANDS}, {HUD, INFO, MARKS}, {COSMETIC, THEMES}, {CLIENT, MENU}};
-    private static final int ROW = 13, GAP = 4;
-    private static final int[] offset = new int[NAMES.length];
+    private static final String[] SIDE = {"Все", "Бой", "Визуал", "Образ", "HUD", "Клиент", "Настройки",
+            "Метки", "Друзья", "События"};
+    private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★"};
+    private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
+            {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
+    private static final int LINE = 14, SIDEBAR = 82, HEAD = 26, GAP = 5;
+
+    /** Карточка: название и подписи настроек, которые в неё входят (до двоеточия). */
+    private record Group(String title, String... labels) {}
+    private static final Group[] GROUPS = {
+            new Group("Зум", "Сила зума", "Плавный зум", "Зум колёсиком"),
+            new Group("Кольцо цели", "Кольцо цели", "Вид кольца"),
+            new Group("Круги прыжка", "Круги при прыжке", "Вид кругов"),
+            new Group("Эффект удара", "Эффект удара", "Звук удара", "Отметка удара", "Урон цифрами",
+                    "Дрон при победе", "Дрон", "Анимация тотема"),
+            new Group("Анимация меча", "Анимация меча", "Сила анимации", "Скорость взмаха", "Размер меча",
+                    "Парящий меч", "Без взмаха", "Огонь меча", "След меча"),
+            new Group("Скины", "Скин меча", "Меч без раскраски", "Меч без свечения", "Скин кирки", "Скин лопаты",
+                    "Скин топора", "Скин булавы", "Скин лука", "Скин щита", "Скин тотема"),
+            new Group("Руки", "Правая X", "Левая X", "Правая Y", "Левая Y", "Правая Z", "Левая Z",
+                    "Сменить руку (клавиша R)", "Статичные руки", "Без смены предмета"),
+            new Group("Небо и мир", "Небо", "Без неба (FPS)", "Без дождя", "Яркость", "Обводка блока", "Толщина обводки"),
+            new Group("Прицел", "Свой прицел", "Прицел", "Нарисовать прицел"),
+            new Group("Экран", "Без тряски урона", "Без огня на экране"),
+            new Group("Крылья", "Крылья", "Вид крыльев", "Размер крыльев", "Взмах крыльев", "Высота крыльев"),
+            new Group("Наряд", "Маска", "Шапка", "Рюкзак", "Очки", "Шарф", "Хвост", "Нимб", "След за игроком"),
+    };
+
+    private record Line(AbstractWidget widget, String settings, String label) {}
+    private record Card(String title, int x, int y, int w, int h) {}
+
+    private static int side = 2, offset;
     private static String find = "";
 
-    /** Строка колонки: кнопка и, если есть, ключ её настроек. */
-    private record Line(AbstractWidget widget, String settings, String label) {}
-
     private final List<Line> lines = new ArrayList<>();
-    private final int[] size = new int[NAMES.length];
-    private int x0, y0, wide, rows;
+    private final List<Card> cards = new ArrayList<>();
+    private int left, top, wide, tall, deepest;
 
     @Override
     protected void init() {
         lines.clear();
+        cards.clear();
         switches.clear();
-        wide = Math.min(104, (width - GAP * (NAMES.length + 1)) / NAMES.length);
-        x0 = (width - (wide + GAP) * NAMES.length + GAP) / 2;
-        y0 = 44;
-        rows = Math.max(3, (height - y0 - ROW - 10) / ROW);
+        wide = Math.min(520, width - 12);
+        tall = Math.min(330, height - 12);
+        left = (width - wide) / 2;
+        top = (height - tall) / 2;
 
-        EditBox search = new EditBox(font, width / 2 - 70, 8, 140, 14, Component.literal("Поиск"));
+        EditBox search = new EditBox(font, left + wide - 126, top + 7, 118, 12, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск..."));
+        search.setBordered(false);
         search.setValue(find);
         search.setResponder(text -> {
             if (text.equals(find)) return;
             find = text;
-            java.util.Arrays.fill(offset, 0);
+            offset = 0;
             rebuildWidgets();
         });
         addRenderableWidget(search);
 
         fill();
-        String wanted = find.trim().toLowerCase(Locale.ROOT);
-        for (int col = 0; col < NAMES.length; col++) {
-            var mine = new ArrayList<Option>();
-            for (int tab : GROUPS[col])
-                for (Option o : options)
-                    if (o.tab() == tab && o.label().get().toLowerCase(Locale.ROOT).contains(wanted)) mine.add(o);
-            size[col] = mine.size();
-            offset[col] = Math.max(0, Math.min(offset[col], mine.size() - rows));
-            for (int i = offset[col]; i < Math.min(mine.size(), offset[col] + rows); i++) {
-                String label = mine.get(i).label().get();
-                var w = mine.get(i).factory().create(x0 + col * (wide + GAP), y0 + ROW + 2 + (i - offset[col]) * ROW, wide);
-                w.setHeight(ROW);
-                lines.add(new Line(addWidget(w), SETTINGS.get(label), label));
-            }
+        layout();
+        if (offset > Math.max(0, deepest - (tall - HEAD - 4))) { // прокрутили дальше конца
+            offset = Math.max(0, deepest - (tall - HEAD - 4));
+            lines.forEach(line -> removeWidget(line.widget()));
+            lines.clear();
+            cards.clear();
+            layout();
         }
         if (!find.isEmpty()) setFocused(search);
+    }
+
+    private static String name(Option o) {
+        String label = o.label().get();
+        int at = label.indexOf(':');
+        // «Друзья: копировать…» и «GPS: из буфера» — это названия, а не значения
+        return at < 0 || label.startsWith("Друзья:") || label.startsWith("GPS:") ? label : label.substring(0, at);
+    }
+
+    /** Раскладывает карточки по колонкам: каждая идёт туда, где пока короче. */
+    private void layout() {
+        String wanted = find.trim().toLowerCase(Locale.ROOT);
+        var pool = new ArrayList<Option>();
+        for (int tab : SHOWS[wanted.isEmpty() ? side : 0])
+            for (Option o : options)
+                if (o.tab() == tab && o.label().get().toLowerCase(Locale.ROOT).contains(wanted)) pool.add(o);
+
+        var titles = new ArrayList<String>();
+        var content = new ArrayList<List<Option>>();
+        for (Group group : GROUPS) {
+            var mine = new ArrayList<Option>();
+            for (String label : group.labels())
+                for (Option o : pool)
+                    if (name(o).equals(label)) mine.add(o);
+            if (mine.isEmpty()) continue;
+            pool.removeAll(mine);
+            titles.add(group.title());
+            content.add(mine);
+        }
+        // остальное — по разделам, не больше восьми строк в карточке
+        while (!pool.isEmpty()) {
+            int tab = pool.getFirst().tab();
+            var mine = new ArrayList<>(pool.stream().filter(o -> o.tab() == tab).limit(8).toList());
+            pool.removeAll(mine);
+            titles.add(TABS[tab]);
+            content.add(mine);
+        }
+
+        int space = wide - SIDEBAR - GAP;
+        int columns = space >= 384 ? 3 : 2;
+        int cell = (space - columns * GAP) / columns;
+        int[] height = new int[columns];
+        for (int i = 0; i < content.size(); i++) {
+            int column = 0;
+            for (int k = 1; k < columns; k++)
+                if (height[k] < height[column]) column = k;
+            int x = left + SIDEBAR + GAP + column * (cell + GAP);
+            int y = top + HEAD + height[column] - offset;
+            var rows = content.get(i);
+            int high = 17 + rows.size() * LINE + 3;
+            cards.add(new Card(titles.get(i), x, y, cell, high));
+            for (int r = 0; r < rows.size(); r++) {
+                int at = y + 16 + r * LINE;
+                if (at < top + HEAD || at + LINE > top + tall - 3) continue; // за краем окна не нажимается
+                String label = rows.get(r).label().get();
+                var w = rows.get(r).factory().create(x + 3, at, cell - 6);
+                w.setHeight(LINE);
+                lines.add(new Line(addWidget(w), SETTINGS.get(label), label));
+            }
+            height[column] += high + GAP;
+        }
+        deepest = java.util.Arrays.stream(height).max().orElse(0);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int accent = UI.accent(), soft = accent & 0xFFFFFF;
-        g.fill(0, 0, width, height, 0x70000000);
-        g.drawString(font, "§lTopVisual", 8, 11, accent);
-        for (int col = 0; col < NAMES.length; col++) {
-            int x = x0 + col * (wide + GAP);
-            int tall = ROW + 4 + Math.min(rows, size[col]) * ROW;
-            UI.round(g, x, y0, wide, tall, 0xF0101016);
-            g.fill(x + 2, y0 + ROW, x + wide - 2, y0 + ROW + 1, accent);
-            g.drawCenteredString(font, "§l" + NAMES[col], x + wide / 2, y0 + 3, 0xFFFFFFFF);
-            if (size[col] > rows) { // полоска прокрутки
-                int track = rows * ROW, thumb = Math.max(8, track * rows / size[col]);
-                int top = y0 + ROW + 2 + (track - thumb) * offset[col] / (size[col] - rows);
-                g.fill(x + wide - 2, top, x + wide - 1, top + thumb, accent);
-            }
+        UI.round(g, left - 1, top - 1, wide + 2, tall + 2, 0x40FFFFFF);
+        UI.round(g, left, top, wide, tall, 0xF00D0F15);
+        UI.round(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 0xFF141721);
+        g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
+        for (int i = 0; i < SIDE.length; i++) {
+            int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
+            boolean active = i == side && find.isEmpty();
+            boolean over = mouseX >= left + 5 && mouseX < left + SIDEBAR - 2 && mouseY >= y && mouseY < y + 15;
+            if (active || over) UI.round(g, left + 6, y, SIDEBAR - 9, 15, active ? 0x50000000 | soft : 0x20FFFFFF);
+            small(g, MARK[i] + "  " + SIDE[i], left + 11, y + 4, active ? 0xFFFFFFFF : 0xFFA8ADC0, SIDEBAR - 18);
+        }
+        if (minecraft.player != null && tall > 228)
+            small(g, "● " + minecraft.player.getName().getString(), left + 9, top + tall - 14, 0xFF8FE3A0, SIDEBAR - 14);
+        g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + SIDEBAR + 8, top + 9, 0xFFFFFFFF, false);
+        UI.round(g, left + wide - 130, top + 4, 124, 16, 0xFF181C28);
+
+        g.enableScissor(left, top + HEAD - 2, left + wide, top + tall - 3);
+        for (Card card : cards) {
+            UI.round(g, card.x(), card.y(), card.w(), card.h(), 0xFF161A25);
+            g.fill(card.x() + 3, card.y() + 14, card.x() + card.w() - 3, card.y() + 15, 0x30FFFFFF);
+            small(g, "§l" + card.title(), card.x() + 6, card.y() + 4, 0xFFFFFFFF, card.w() - 12);
         }
         String hint = null;
         for (Line line : lines) {
-            var w = line.widget();
-            int x = w.getX(), y = w.getY();
-            var state = switches.get(w);
-            boolean on = state != null && state.getAsBoolean();
-            boolean over = w.isMouseOver(mouseX, mouseY);
-            if (on) g.fill(x + 1, y, x + wide - 3, y + ROW - 1, 0x60000000 | soft);
-            else if (over) g.fill(x + 1, y, x + wide - 3, y + ROW - 1, 0x30FFFFFF);
-            if (w instanceof MenuScreen.Slider slider)
-                g.fill(x + 3, y + ROW - 2, x + 3 + (int) ((wide - 8) * slider.progress()), y + ROW - 1, accent);
-            String text = w.getMessage().getString();
-            float fit = Math.min(0.75f, (wide - (line.settings() == null ? 9f : 16f)) / Math.max(1, font.width(text)));
-            g.pose().pushMatrix();
-            g.pose().translate(x + 4, y + ROW / 2f - 0.5f);
-            g.pose().scale(fit, fit);
-            g.drawString(font, text, 0, -4, on ? 0xFFFFFFFF : state != null ? 0xFF9A9AAE : 0xFFD8D8E4, false);
-            g.pose().popMatrix();
-            if (line.settings() != null) g.drawString(font, "⋮", x + wide - 9, y + 2, 0xFF9A9AAE, false);
-            if (over) hint = line.settings() != null ? "Правая кнопка мыши — настройки" : HINTS.get(line.label());
+            row(g, line, mouseX, mouseY);
+            if (line.widget().isMouseOver(mouseX, mouseY))
+                hint = line.settings() != null ? "Правая кнопка мыши — настройки" : HINTS.get(line.label());
         }
-        g.drawCenteredString(font, hint != null ? hint : "Метки и избранное — в обычном меню (кнопка в «Разное»)",
-                width / 2, height - 10, 0xFFAAAABB);
+        g.disableScissor();
+        if (hint != null && top + tall + 10 <= height) g.drawCenteredString(font, hint, width / 2, top + tall + 2, 0xFFCCCCDD);
         renderWidgets(g, mouseX, mouseY, delta);
+    }
+
+    /** Одна строка карточки: переключатель, список, ползунок или кнопка. */
+    private void row(GuiGraphics g, Line line, int mouseX, int mouseY) {
+        var w = line.widget();
+        int x = w.getX(), y = w.getY(), cell = w.getWidth();
+        int accent = UI.accent();
+        boolean over = w.isMouseOver(mouseX, mouseY);
+        String text = w.getMessage().getString();
+        var state = switches.get(w);
+        int at = text.startsWith("Друзья:") || text.startsWith("GPS:") ? -1 : text.indexOf(": ");
+        int dots = line.settings() != null ? 7 : 0;
+        if (over) UI.round(g, x, y, cell, LINE - 1, 0x18FFFFFF);
+        if (w instanceof MenuScreen.Slider slider) {
+            small(g, at < 0 ? text : text.substring(0, at), x + 3, y + 1, 0xFFD8DCEA, cell - 36);
+            if (at >= 0) small(g, text.substring(at + 2), x + cell - 28, y + 1, 0xFFFFFFFF, 26);
+            g.fill(x + 3, y + 10, x + cell - 3, y + 11, 0xFF333A4D);
+            int to = x + 3 + (int) ((cell - 6) * slider.progress());
+            g.fill(x + 3, y + 10, to, y + 11, accent);
+            UI.round(g, to - 2, y + 8, 5, 5, 0xFFFFFFFF);
+        } else if (state != null) {
+            boolean on = state.getAsBoolean();
+            small(g, text, x + 3, y + 3, on ? 0xFFFFFFFF : 0xFFA8ADC0, cell - 27 - dots);
+            UI.round(g, x + cell - 21, y + 2, 18, 9, on ? accent : 0xFF333A4D);
+            UI.round(g, x + cell - (on ? 11 : 20), y + 3, 7, 7, 0xFFFFFFFF);
+        } else if (at >= 0) {
+            String value = text.substring(at + 2);
+            int box = Math.min(cell / 2, Math.round(font.width(value) * 0.75f) + 8);
+            small(g, text.substring(0, at), x + 3, y + 3, 0xFFD8DCEA, cell - box - 8);
+            UI.round(g, x + cell - box - 2, y + 1, box, 11, over ? 0xFF2E364B : 0xFF232A3B);
+            small(g, value, x + cell - box + 2, y + 3, 0xFFFFFFFF, box - 8);
+        } else {
+            UI.round(g, x + 2, y + 1, cell - 4, 11, over ? 0xFF2E364B : 0xFF1F2534);
+            small(g, text, x + 6, y + 3, 0xFFD8DCEA, cell - 12 - dots);
+        }
+        if (dots > 0) g.drawString(font, "⋮", x + cell - (state != null ? 27 : 7), y + 2, 0xFF9A9AAE, false);
+    }
+
+    /** Мелкий текст, который всегда помещается в отведённую ширину. */
+    private void small(GuiGraphics g, String text, int x, int y, int color, int room) {
+        float fit = Math.min(0.75f, room / (float) Math.max(1, font.width(text)));
+        g.pose().pushMatrix();
+        g.pose().translate(x, y + 3);
+        g.pose().scale(fit, fit);
+        g.drawString(font, text, 0, -4, color, false);
+        g.pose().popMatrix();
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        double mx = event.x(), my = event.y();
         if (event.button() == 1) {
             for (Line line : lines)
-                if (line.settings() != null && line.widget().isMouseOver(event.x(), event.y())) {
+                if (line.settings() != null && line.widget().isMouseOver(mx, my)) {
                     minecraft.setScreen(new StyleScreen(this, line.settings(), line.label()));
-                    return true;
+                    break;
                 }
             return true;
         }
+        if (mx >= left + 5 && mx < left + SIDEBAR - 2)
+            for (int i = 0; i < SIDE.length; i++) {
+                int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
+                if (my < y || my >= y + 15) continue;
+                if (i == 7) { // метки добавляются в обычном меню
+                    MenuScreen.tab = MARKS;
+                    minecraft.setScreen(new MenuScreen());
+                } else if (i == 8) minecraft.setScreen(new FriendScreen(this, false));
+                else if (i == 9) minecraft.setScreen(new EventsScreen(this));
+                else {
+                    side = i;
+                    offset = 0;
+                    find = "";
+                    rebuildWidgets();
+                }
+                return true;
+            }
         return super.mouseClicked(event, twice);
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
-        for (int col = 0; col < NAMES.length; col++) {
-            int left = x0 + col * (wide + GAP);
-            if (x < left || x >= left + wide) continue;
-            offset[col] = Math.max(0, Math.min(size[col] - rows, offset[col] - (int) Math.signum(sy) * 2));
+        int next = Math.max(0, Math.min(deepest - (tall - HEAD - 4), offset - (int) Math.signum(sy) * LINE * 2));
+        if (next != offset) {
+            offset = next;
             rebuildWidgets();
-            return true;
         }
-        return false;
+        return true;
     }
 }
