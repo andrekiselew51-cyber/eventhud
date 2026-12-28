@@ -64,8 +64,8 @@ class ClickGui extends MenuScreen {
     private final List<Card> cards = new ArrayList<>();
     private final java.util.Map<String, Boolean> cardOn = new java.util.HashMap<>();
     private int left, top, wide, tall, deepest, panel;
-    private static final net.minecraft.resources.ResourceLocation WAIFU =
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("eventhud", "textures/preview/waifu.png");
+    private static final net.minecraft.resources.Identifier WAIFU =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("eventhud", "textures/preview/waifu.png");
 
     @Override
     protected void init() {
