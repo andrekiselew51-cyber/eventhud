@@ -75,8 +75,18 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
             g.pose().rotate((float) Math.atan2(x, y));
-            arrow(g, UI.accent());
+            bigArrow(g);
             g.pose().popMatrix();
+        }
+    }
+
+    // крупная белая стрелка у края прицела — как в видео с читами, но рисуется
+    // только для тех, кого seenArrows() уже признал видимым (см. правила выше)
+    private static void bigArrow(GuiGraphics g) {
+        for (int i = 0; i < 11; i++) {
+            int half = 11 - i;
+            g.fill(-half - 2, -58 + i, half + 2, -57 + i, 0xB0000000);
+            g.fill(-half, -58 + i, half, -57 + i, 0xFFFFFFFF);
         }
     }
 
