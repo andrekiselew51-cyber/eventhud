@@ -80,6 +80,7 @@ class CheatHud {
         add(c.noHurtCam, "Без тряски");
         add(c.arrows, "Стрелки локатора");
         add(c.seenArrows, "Стрелки к видимым");
+        add(c.seenModel, "Моделька видимого");
         add(c.targetInfo, "Кто под прицелом");
         add(c.targetRing, "Кольцо цели");
         add(c.jumpCircles, "Круги прыжка");

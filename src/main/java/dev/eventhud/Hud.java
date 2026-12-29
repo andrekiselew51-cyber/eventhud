@@ -12,6 +12,7 @@ public class Hud {
     static void draw(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         Config c = Config.INSTANCE;
         if (c.seenArrows) seenArrows(g, mc, delta);
+        if (c.seenModel) seenModel(g, mc, delta);
         if (c.arrows) arrows(g, mc, delta);
         if (c.compass) {
             Style.begin(g, "compass", g.guiWidth() / 2f, 3);
@@ -103,6 +104,36 @@ public class Hud {
             case HIDE_FOR_OTHER_TEAMS -> mates;
             case HIDE_FOR_OWN_TEAM -> !mates;
         };
+    }
+
+    // Моделька игрока, которого видно (или чей ник виден по ванильным правилам) — ближе всего к прицелу
+    private static void seenModel(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
+        var me = mc.player;
+        if (me == null || mc.level == null || mc.getCameraEntity() != me || !mc.options.getCameraType().isFirstPerson())
+            return;
+        float part = delta.getGameTimeDeltaPartialTick(true);
+        var eye = mc.gameRenderer.getMainCamera().position();
+        var forward = me.getViewVector(part);
+        net.minecraft.client.player.AbstractClientPlayer best = null;
+        double bestDot = 0.5; // только те, кто хотя бы примерно перед глазами
+        for (var other : mc.level.players()) {
+            if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
+            if (!me.hasLineOfSight(other) && !nameSeen(me, other)) continue;
+            var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
+            double len = to.length();
+            if (len < 1.0E-3) continue;
+            double dot = to.dot(forward) / len;
+            if (dot > bestDot) { bestDot = dot; best = other; }
+        }
+        if (best == null) return;
+        int x = 6, y = g.guiHeight() / 2 - 60, w = 70, h = 120;
+        Style.begin(g, "model", x, y);
+        UI.panel(g, x, y, w, h + 12);
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
+                g, x + 2, y + 2, x + w - 2, y + h - 2, 42, 0.0625f, x + w / 2f, y + h / 2f, best);
+        String name = best.getName().getString();
+        g.drawCenteredString(mc.font, name, x + w / 2, y + h, UI.accent());
+        Style.end(g);
     }
 
     private static void arrow(GuiGraphics g, int color) {

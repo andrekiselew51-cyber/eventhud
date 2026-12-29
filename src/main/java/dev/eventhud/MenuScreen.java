@@ -431,6 +431,7 @@ public class MenuScreen extends Screen {
         toggle(VISUAL, "Круги при прыжке", () -> c.jumpCircles, () -> c.jumpCircles = !c.jumpCircles);
         cycle(VISUAL, "Вид кругов", CheatHud.CIRCLES, () -> c.circleStyle, i -> c.circleStyle = i);
         toggle(HUD, "Стрелки к видимым", () -> c.seenArrows, () -> c.seenArrows = !c.seenArrows);
+        toggle(HUD, "Моделька видимого", () -> c.seenModel, () -> c.seenModel = !c.seenModel);
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
