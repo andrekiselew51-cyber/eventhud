@@ -55,7 +55,7 @@ public class Gps {
     }
 
     /** Координаты из текста; null, если их там нет. Высота без Y берётся своя. */
-    private static int[] find(String text) {
+    static int[] find(String text) {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return null;
         String clean = text.replaceAll("§.", "");

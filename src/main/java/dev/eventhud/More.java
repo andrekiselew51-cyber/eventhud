@@ -26,6 +26,7 @@ public class More {
         // журнал: только то, что сервер сам пишет в чат
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             String t = message.getString();
+            if (!overlay) Feed.on(t);
             String low = t.toLowerCase();
             if (overlay || !(low.contains("ивент") || low.contains("аирдроп") || low.contains("event"))) return;
             Events.add(t);

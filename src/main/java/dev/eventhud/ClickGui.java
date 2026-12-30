@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
  */
 class ClickGui extends MenuScreen {
     private static final String[] SIDE = {"Все", "Бой", "Визуал", "Образ", "HUD", "Клиент", "Настройки",
-            "Метки", "Друзья", "События"};
+            "Метки", "Друзья", "Ивенты"};
     private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★"};
     private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
             {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
