@@ -5,6 +5,19 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /** Стиль «жидкое стекло»: прозрачные скруглённые пластины с бликом и светлой кромкой. */
 class Glass {
+    /** Тёмный режим меню (в стиле современных читов): без стекла, плотные тёмные плиты и тонкая кромка. */
+    static boolean dark;
+
+    private static int darkFill(int w, int fill) {
+        if (w > 300) return 0xFF0E0E12;
+        float a = (fill >>> 24) / 255f * 0.6f;
+        int base = 0x16161C, rgb = fill & 0xFFFFFF, out = 0xFF000000;
+        for (int sh = 16; sh >= 0; sh -= 8) {
+            int b = (base >> sh) & 255, c = (rgb >> sh) & 255;
+            out |= (int) (b + (c - b) * a) << sh;
+        }
+        return out;
+    }
     /** Насколько строка отступает от края из-за скругления. */
     private static int inset(int row, int h, int r) {
         int d = Math.min(row, h - 1 - row);
@@ -26,6 +39,11 @@ class Glass {
     /** Пластина: заливка, отблеск сверху и тонкая кромка, яркая сверху и бледная снизу. */
     static void pane(GuiGraphics g, int x, int y, int w, int h, int r, int fill) {
         r = Math.min(r, Math.min(w, h) / 2);
+        if (dark) {
+            round(g, x - 1, y - 1, w + 2, h + 2, r + 1, 0xFF26262E);
+            round(g, x, y, w, h, r, darkFill(w, fill));
+            return;
+        }
         round(g, x, y, w, h, r, fill);
         g.fillGradient(x + r, y + 1, x + w - r, y + Math.min(h / 2, 26), 0x2CFFFFFF, 0x00FFFFFF);
         for (int i = 0; i < h; i++) {

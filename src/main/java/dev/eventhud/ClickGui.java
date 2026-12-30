@@ -169,13 +169,20 @@ class ClickGui extends MenuScreen {
     }
 
     @Override
+    public void removed() {
+        Glass.dark = false;
+        super.removed();
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        int accent = UI.accent(), soft = accent & 0xFFFFFF;
+        Glass.dark = Config.INSTANCE.wexMenu;
+        int accent = Glass.dark ? 0xFFFF7A1A : UI.accent(), soft = accent & 0xFFFFFF;
         // стекло: игра сама размывает мир позади, а пластины полупрозрачные
         for (int i = 3; i > 0; i--)
             Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
         Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
-        g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
+        if (!Glass.dark) g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
         Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
         g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
         // плавная полоска-индикатор ползёт к выбранному разделу, как в чит-клиентах
@@ -221,7 +228,7 @@ class ClickGui extends MenuScreen {
     private void row(GuiGraphics g, Line line, int mouseX, int mouseY) {
         var w = line.widget();
         int x = w.getX(), y = w.getY(), cell = w.getWidth();
-        int accent = UI.accent();
+        int accent = Glass.dark ? 0xFFFF7A1A : UI.accent();
         boolean over = w.isMouseOver(mouseX, mouseY);
         String text = w.getMessage().getString();
         var state = switches.get(w);

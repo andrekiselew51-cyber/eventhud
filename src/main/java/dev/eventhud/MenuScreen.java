@@ -527,6 +527,7 @@ public class MenuScreen extends Screen {
 
         String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
                 "космос", "сакура", "ночной неон", "чистый", "жидкое стекло"};
+        toggle(MENU, "Тёмное меню (оранжевое)", () -> c.wexMenu, () -> c.wexMenu = !c.wexMenu);
         toggle(MENU, "Меню как в читах", () -> c.clickGui, () -> {
             c.clickGui = !c.clickGui;
             Config.save();
