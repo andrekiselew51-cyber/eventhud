@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
  */
 class ClickGui extends MenuScreen {
     private static final String[] SIDE = {"Все", "Бой", "Визуал", "Образ", "HUD", "Клиент", "Настройки",
-            "Метки", "Друзья", "Ивенты"};
-    private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★"};
+            "Метки", "Друзья", "Ивенты", "Бинды"};
+    private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★", "⌨"};
     private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
             {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
     private static final int LINE = 14, SIDEBAR = 82, HEAD = 26, GAP = 5;
@@ -290,6 +290,7 @@ class ClickGui extends MenuScreen {
                     minecraft.setScreen(new MenuScreen());
                 } else if (i == 8) minecraft.setScreen(new FriendScreen(this, false));
                 else if (i == 9) minecraft.setScreen(new EventsScreen(this));
+                else if (i == 10) minecraft.setScreen(new BindsScreen(this));
                 else {
                     side = i;
                     offset = 0;

@@ -16,6 +16,7 @@ public class EventHud implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("eventhud", "main"));
+        CAT = cat;
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping("Меню Nori Visuals",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -51,6 +52,7 @@ public class EventHud implements ClientModInitializer {
     }
 
     public static KeyMapping ZOOM;
+    static KeyMapping.Category CAT;
 
     static String dim(Minecraft mc) { return mc.player.level().dimension().identifier().toString(); }
 

@@ -216,7 +216,7 @@ public class Hud {
     static int counters(GuiGraphics g, Minecraft mc, int y) {
         boolean refresh = System.currentTimeMillis() - counted > 250;
         if (refresh) counted = System.currentTimeMillis();
-        Item[] items = {Items.TOTEM_OF_UNDYING, Items.GOLDEN_APPLE, Items.ARROW};
+        Item[] items = COUNTED;
         for (int k = 0; k < items.length; k++) {
             Item item = items[k];
             if (refresh) cache[k] = count(mc, item);
@@ -230,7 +230,8 @@ public class Hud {
         return y;
     }
 
-    private static final int[] cache = new int[3];
+    private static final Item[] COUNTED = {Items.TOTEM_OF_UNDYING, Items.GOLDEN_APPLE, Items.ARROW, Items.FIREWORK_ROCKET};
+    private static final int[] cache = new int[COUNTED.length];
     private static long counted;
 
     private static int count(Minecraft mc, Item item) {
