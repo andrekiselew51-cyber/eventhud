@@ -184,7 +184,7 @@ class ClickGui extends MenuScreen {
         Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
         if (!Glass.dark) g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
         Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
-        g.drawString(font, "✦ §lTopVisual", left + 9, top + 9, accent, false);
+        g.drawString(font, "✦ §lNori Visuals", left + 9, top + 9, accent, false);
         // плавная полоска-индикатор ползёт к выбранному разделу, как в чит-клиентах
         if (find.isEmpty()) {
             float targetY = top + 28 + side * 16 + (side >= 7 ? 6 : 0);

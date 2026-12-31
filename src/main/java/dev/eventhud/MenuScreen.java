@@ -53,7 +53,7 @@ public class MenuScreen extends Screen {
             java.util.Map.entry("Дата", "info"), java.util.Map.entry("Опыт", "info"),
             java.util.Map.entry("Игроков онлайн", "info"), java.util.Map.entry("Высота", "info"));
 
-    public MenuScreen() { super(Component.literal("TopVisual")); }
+    public MenuScreen() { super(Component.literal("Nori Visuals")); }
 
     @Override
     protected void init() {
@@ -450,7 +450,7 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Статистика", () -> c.session, () -> c.session = !c.session);
         action(HUD, "Двигать HUD", () -> minecraft.setScreen(new Drag()));
 
-        toggle(HUD, "Полоска TopVisual", () -> c.watermark, () -> c.watermark = !c.watermark);
+        toggle(HUD, "Полоска Nori Visuals", () -> c.watermark, () -> c.watermark = !c.watermark);
         toggle(FIGHT, "Бинды в левую руку", () -> c.bindsOffhand, () -> c.bindsOffhand = !c.bindsOffhand);
         toggle(FIGHT, "Урон цифрами", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
         toggle(FIGHT, "Отсчёт щита", () -> c.shieldTimer, () -> c.shieldTimer = !c.shieldTimer);
@@ -706,8 +706,8 @@ public class MenuScreen extends Screen {
         else {
             int letter = left + 14;
             double hueTime = c.menuAnim ? System.currentTimeMillis() / 1500.0 : 0;
-            for (int i = 0; i < "TopVisual".length(); i++) {
-                String ch = "§l" + "TopVisual".charAt(i);
+            for (int i = 0; i < "Nori Visuals".length(); i++) {
+                String ch = "§l" + "Nori Visuals".charAt(i);
                 float mixed = (float) (0.5 + 0.5 * Math.sin(hueTime + i * 0.5));
                 g.drawString(font, ch, letter, top + 13, UI.mix(accent, UI.shift(accent), mixed), false);
                 letter += font.width(ch);

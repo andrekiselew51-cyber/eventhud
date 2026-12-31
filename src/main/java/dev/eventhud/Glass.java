@@ -91,6 +91,6 @@ class Glass {
     static void logo(GuiGraphics g, Font font, int x, int y, int accent) {
         pane(g, x, y, 13, 13, 4, 0xD0000000 | (accent & 0xFFFFFF));
         g.drawString(font, "§lT", x + 4, y + 3, 0xFF101420, false);
-        text(g, font, "§lTopVisual", x + 16, y + 3);
+        text(g, font, "§lNori Visuals", x + 16, y + 3);
     }
 }

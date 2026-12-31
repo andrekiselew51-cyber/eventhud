@@ -37,22 +37,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ver=$(jq -r .version src/main/resources/fabric.mod.json)
-          cp $(ls build/libs/*.jar | grep -v sources | head -1) TopVisual.jar
+          cp $(ls build/libs/*.jar | grep -v sources | head -1) NoriVisuals.jar
           cat > notes.md <<'TXT'
-          **TopVisual** — визуальный мод для Minecraft 1.21.11 (Fabric).
+          **Nori Visuals** — визуальный мод для Minecraft 1.21.11 (Fabric).
 
           Как установить:
           1. Поставь [Fabric Loader](https://fabricmc.net/use/installer/) для 1.21.11.
           2. Скачай [Fabric API](https://modrinth.com/mod/fabric-api) для 1.21.11.
-          3. Положи Fabric API и TopVisual.jar в папку `mods`. Старую версию удали.
+          3. Положи Fabric API и NoriVisuals.jar в папку `mods`. Старую версию удали.
           4. Запусти игру. Меню открывается правым Shift.
 
           Мод написан с помощью ИИ (Claude). Перед игрой на сервере проверь его правила.
           TXT
           if gh release view "v$ver" >/dev/null 2>&1; then
-            gh release upload "v$ver" TopVisual.jar --clobber
+            gh release upload "v$ver" NoriVisuals.jar --clobber
           else
-            gh release create "v$ver" TopVisual.jar --target "$GITHUB_SHA" --title "TopVisual $ver" --notes-file notes.md --latest
+            gh release create "v$ver" NoriVisuals.jar --target "$GITHUB_SHA" --title "Nori Visuals $ver" --notes-file notes.md --latest
           fi
       # список обновлений виден прямо на странице сборки в Actions
       - name: Список обновлений

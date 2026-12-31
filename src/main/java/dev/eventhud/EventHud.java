@@ -16,7 +16,7 @@ public class EventHud implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("eventhud", "main"));
-        KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping("Меню TopVisual",
+        KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping("Меню Nori Visuals",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menu.consumeClick()) if (mc.player != null) mc.setScreen(MenuScreen.open());
