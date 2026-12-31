@@ -13,7 +13,7 @@ public class Coords {
 
     static void draw(GuiGraphics g, Minecraft mc) {
         Config c = Config.INSTANCE;
-        if (!c.gps) return;
+        if (!c.gps || c.streamer) return;
         var p = mc.player;
         var font = mc.font;
         String dim = EventHud.dim(mc);

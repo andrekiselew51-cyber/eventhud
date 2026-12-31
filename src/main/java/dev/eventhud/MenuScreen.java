@@ -415,6 +415,10 @@ public class MenuScreen extends Screen {
         toggle(INFO, "Путь и время сессии", () -> c.sessionInfo, () -> c.sessionInfo = !c.sessionInfo);
         action(CLIENT, "Замок слота: K, координаты: J", () -> {});
         cycle(COSMETIC, "Эффект удара", Extra.EFFECTS, () -> c.hitEffect, i -> c.hitEffect = i);
+        cycle(COSMETIC, "Цвет удара", Extra.HIT_COLORS, () -> c.hitColor, i -> c.hitColor = i);
+        toggle(COSMETIC, "Пузырь при ударе", () -> c.hitBubble, () -> c.hitBubble = !c.hitBubble);
+        cycle(VISUAL, "Частицы в мире", Extra.WORLD_FX, () -> c.worldFx, i -> c.worldFx = i);
+        toggle(CLIENT, "Режим стримера", () -> c.streamer, () -> c.streamer = !c.streamer);
         cycle(COSMETIC, "Звук удара", Extra.SOUNDS, () -> c.hitSound, i -> c.hitSound = i);
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
@@ -529,11 +533,6 @@ public class MenuScreen extends Screen {
         String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
                 "космос", "сакура", "ночной неон", "чистый", "жидкое стекло"};
         toggle(MENU, "Тёмное меню (оранжевое)", () -> c.wexMenu, () -> c.wexMenu = !c.wexMenu);
-        toggle(MENU, "Меню как в читах", () -> c.clickGui, () -> {
-            c.clickGui = !c.clickGui;
-            Config.save();
-            minecraft.setScreen(open());
-        });
         toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
@@ -658,7 +657,7 @@ public class MenuScreen extends Screen {
     /** Только стандартные элементы экрана (поиск), без оформления этого меню. */
     void renderWidgets(GuiGraphics g, int mouseX, int mouseY, float delta) { super.render(g, mouseX, mouseY, delta); }
 
-    static MenuScreen open() { return Config.INSTANCE.clickGui ? new ClickGui() : new MenuScreen(); }
+    static MenuScreen open() { return new ClickGui(); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {

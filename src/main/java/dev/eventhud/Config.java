@@ -44,7 +44,8 @@ public class Config {
     public int mask, hat, backpack;
     public boolean eventSound = true, eventTitle = true, eventTimer = true, labels = true, showNotes = true, chatTime;
     public String[] messages = {"", "", ""}, notes = {"", "", ""};
-    public int hitEffect, hitSound;
+    public int hitEffect, hitSound, hitColor, worldFx;
+    public boolean hitBubble, streamer;
     public boolean breakReminder = true, nightWarn = true, stackTotal = true;
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;

@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,9 @@ import java.util.zip.GZIPOutputStream;
 
 /** Быстрые сообщения, эффекты удара и коды настроек. */
 public class Extra {
+    static final String[] HIT_COLORS = {"нет", "красный", "зелёный", "синий", "фиолетовый", "жёлтый", "розовый"};
+    private static final int[] HIT_RGB = {0, 0xFF2020, 0x30E040, 0x3070FF, 0xA040FF, 0xFFD820, 0xFF70C0};
+    static final String[] WORLD_FX = {"нет", "снег", "лепестки", "светлячки", "звёзды"};
     static final String[] EFFECTS = {"нет", "сердечки", "искры", "пламя", "снег", "ноты", "звёзды", "конфеты (пак)"};
     static final String[] SOUNDS = {"обычный", "монетка", "колокольчик", "наковальня", "пинг"};
     private static long sent;
@@ -39,6 +43,21 @@ public class Extra {
             if (mc.player == null) return;
             for (int i = 0; i < keys.length; i++)
                 while (keys[i].consumeClick()) send(mc, Config.INSTANCE.messages[i].trim());
+        });
+        // частицы в мире: снег, лепестки, светлячки — их видишь только ты
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            int mode = Config.INSTANCE.worldFx;
+            if (mode <= 0 || mc.level == null || mc.player == null || mc.isPaused()) return;
+            for (int i = 0; i < 3; i++) {
+                double x = mc.player.getX() + (Math.random() - 0.5) * 24, z = mc.player.getZ() + (Math.random() - 0.5) * 24;
+                double y = mc.player.getY() + (mode == 3 ? Math.random() * 3 : 2 + Math.random() * 7);
+                switch (mode) {
+                    case 1 -> mc.level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, 0.01, -0.04, 0.01);
+                    case 2 -> mc.level.addParticle(ParticleTypes.CHERRY_LEAVES, x, y, z, 0, 0, 0);
+                    case 3 -> mc.level.addParticle(ParticleTypes.FIREFLY, x, y, z, 0, 0, 0);
+                    default -> mc.level.addParticle(ParticleTypes.END_ROD, x, y, z, 0, -0.01, 0);
+                }
+            }
         });
         AttackEntityCallback.EVENT.register((player, level, hand, entity, result) -> {
             if (!level.isClientSide()) return InteractionResult.PASS;
@@ -57,6 +76,17 @@ public class Extra {
                 for (int i = 0; i < 8; i++)
                     level.addParticle(effect, entity.getX() + Math.random() - 0.5, entity.getY() + 0.5 + Math.random(),
                             entity.getZ() + Math.random() - 0.5, 0, 0.05, 0);
+            double hx = entity.getX(), hy = entity.getY() + entity.getBbHeight() * 0.5, hz = entity.getZ();
+            if (c.hitColor > 0 && c.hitColor < HIT_RGB.length)
+                for (int i = 0; i < 12; i++)
+                    level.addParticle(new DustParticleOptions(HIT_RGB[c.hitColor], 1.3f), hx + Math.random() - 0.5,
+                            hy + Math.random() - 0.5, hz + Math.random() - 0.5, 0, 0, 0);
+            if (c.hitBubble)
+                for (int i = 0; i < 16; i++) {
+                    double a = i * Math.PI / 8;
+                    level.addParticle(ParticleTypes.BUBBLE_POP, hx + Math.cos(a) * 0.5, hy, hz + Math.sin(a) * 0.5,
+                            Math.cos(a) * 0.06, 0.02, Math.sin(a) * 0.06);
+                }
             SoundEvent sound = switch (c.hitSound) {
                 case 1 -> SoundEvents.EXPERIENCE_ORB_PICKUP;
                 case 2 -> SoundEvents.AMETHYST_BLOCK_CHIME;

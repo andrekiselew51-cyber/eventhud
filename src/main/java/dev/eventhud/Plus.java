@@ -85,7 +85,7 @@ public class Plus {
             lines.add("RAM: " + (r.totalMemory() - r.freeMemory()) / 1048576 + " / " + r.maxMemory() / 1048576 + " МБ");
         }
         if (c.light) lines.add("Свет блоков: " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p.blockPosition()));
-        if (c.server && mc.getCurrentServer() != null) lines.add("Сервер: " + mc.getCurrentServer().ip);
+        if (c.server && !c.streamer && mc.getCurrentServer() != null) lines.add("Сервер: " + mc.getCurrentServer().ip);
         if (c.freeSlots) {
             int free = 0;
             for (var s : p.getInventory().getNonEquipmentItems()) if (s.isEmpty()) free++;
