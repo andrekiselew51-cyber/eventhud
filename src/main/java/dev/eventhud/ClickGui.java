@@ -19,7 +19,7 @@ class ClickGui extends MenuScreen {
     private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★", "⌨"};
     private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
             {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
-    private static final int LINE = 14, SIDEBAR = 82, HEAD = 26, GAP = 5;
+    private static final int LINE = 14, SIDEBAR = 3, HEAD = 48, GAP = 5;
 
     /** Карточка: название и подписи настроек, которые в неё входят (до двоеточия). */
     private record Group(String title, String... labels) {}
@@ -77,7 +77,7 @@ class ClickGui extends MenuScreen {
         left = (width - wide) / 2;
         top = (height - tall) / 2;
 
-        EditBox search = new EditBox(font, left + wide - 126, top + 7, 118, 12, Component.literal("Поиск"));
+        EditBox search = new EditBox(font, left + wide - 126, top + 31, 118, 12, Component.literal("Поиск"));
         search.setHint(Component.literal("Поиск..."));
         search.setBordered(false);
         search.setValue(find);
@@ -138,7 +138,7 @@ class ClickGui extends MenuScreen {
         }
 
         int space = wide - SIDEBAR - GAP;
-        int columns = space >= 384 ? 3 : 2;
+        int columns = space >= 470 ? 4 : space >= 340 ? 3 : 2;
         int cell = (space - columns * GAP) / columns;
         int[] height = new int[columns];
         for (int i = 0; i < content.size(); i++) {
@@ -184,27 +184,25 @@ class ClickGui extends MenuScreen {
             Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
         Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
         if (!Glass.dark) g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
-        Glass.pane(g, left + 3, top + 3, SIDEBAR - 3, tall - 6, 10, 0x1CFFFFFF);
-        g.drawString(font, "✦ §lNori Visuals", left + 9, top + 9, accent, false);
-        // плавная полоска-индикатор ползёт к выбранному разделу, как в чит-клиентах
-        if (find.isEmpty()) {
-            float targetY = top + 28 + side * 16 + (side >= 7 ? 6 : 0);
-            if (barY < -50) barY = targetY;
-            barY += (targetY - barY) * 0.35f;
-            g.fill(left + 4, (int) barY, left + 6, (int) barY + 15, accent);
-        }
+        // шапка: лист нори и название слева, плашки разделов справа, под ними линия
+        int lx = left + 9, ly = top + 7;
+        UI.round(g, lx, ly, 11, 11, 0xFF1C4A2B);                         // лист нори: тёмно-зелёный квадрат
+        for (int k = 0; k < 3; k++) g.fill(lx + 1, ly + 2 + k * 3, lx + 10, ly + 3 + k * 3, 0xFF2F7D46); // прожилки
+        g.fill(lx + 8, ly + 1, lx + 10, ly + 2, 0xFF4FA866);
+        g.drawString(font, "§lNori", lx + 15, top + 9, accent, false);
+        g.drawString(font, "§lVisuals", lx + 15 + font.width("§lNori") + 3, top + 9, 0xFFFFFFFF, false);
+        int[] t = tabs();
         for (int i = 0; i < SIDE.length; i++) {
-            int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
+            int x = t[i * 2], w = t[i * 2 + 1];
             boolean active = i == side && find.isEmpty();
-            boolean over = mouseX >= left + 5 && mouseX < left + SIDEBAR - 2 && mouseY >= y && mouseY < y + 15;
-            if (active || over) Glass.pane(g, left + 6, y, SIDEBAR - 9, 15, 6, active ? 0x40000000 | soft : 0x18FFFFFF);
-            small(g, MARK[i] + "  " + SIDE[i], left + 11, y + 4, active ? 0xFFFFFFFF : 0xFFD0D8E8, SIDEBAR - 18);
-            if (i < SHOWS.length && busy(i)) UI.round(g, left + SIDEBAR - 10, y + 6, 4, 4, 0xFF55FF7A);
+            boolean over = mouseX >= x && mouseX < x + w && mouseY >= top + 5 && mouseY < top + 20;
+            Glass.pane(g, x, top + 5, w, 15, 7, active ? 0x40000000 | soft : over ? 0x28FFFFFF : 0x14FFFFFF);
+            small(g, SIDE[i], x + 5, top + 9, active ? 0xFFFFFFFF : 0xFFD0D8E8, w - 10);
+            if (i < SHOWS.length && busy(i)) UI.round(g, x + w - 5, top + 7, 3, 3, 0xFF55FF7A);
         }
-        if (minecraft.player != null && tall > 228 && !Config.INSTANCE.streamer)
-            small(g, "● " + minecraft.player.getName().getString(), left + 9, top + tall - 14, 0xFF8FE3A0, SIDEBAR - 14);
-        g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + SIDEBAR + 8, top + 9, 0xFFFFFFFF, false);
-        Glass.pane(g, left + wide - 130, top + 4, 124, 16, 7, 0x20FFFFFF);
+        g.fill(left + 6, top + 25, left + wide - 6, top + 26, 0x30FFFFFF);
+        g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + 10, top + 33, 0xFFFFFFFF, false);
+        Glass.pane(g, left + wide - 130, top + 28, 124, 16, 7, 0x20FFFFFF);
 
         g.enableScissor(left, top + HEAD - 2, left + wide, top + tall - 3);
         for (Card card : cards) {
@@ -261,6 +259,23 @@ class ClickGui extends MenuScreen {
         if (dots > 0) g.drawString(font, "⋮", x + cell - (state != null ? 27 : 7), y + 2, 0xFFD0D8E8, false);
     }
 
+    /** Положение плашек разделов в шапке: пары (x, ширина), подогнанные под ширину окна. */
+    private int[] tabs() {
+        int n = SIDE.length, start = left + 104, room = wide - 104 - 8;
+        float total = 2 * (n - 1);
+        for (String name : SIDE) total += font.width(name) * 0.75f + 10;
+        float fit = Math.min(1f, room / total);
+        int[] r = new int[n * 2];
+        float x = start;
+        for (int i = 0; i < n; i++) {
+            int w = Math.round((font.width(SIDE[i]) * 0.75f + 10) * fit);
+            r[i * 2] = Math.round(x);
+            r[i * 2 + 1] = w;
+            x += w + 2 * fit;
+        }
+        return r;
+    }
+
     /** Мелкий текст, который всегда помещается в отведённую ширину. */
     private void small(GuiGraphics g, String text, int x, int y, int color, int room) {
         float fit = Math.min(0.75f, room / (float) Math.max(1, font.width(text)));
@@ -282,10 +297,10 @@ class ClickGui extends MenuScreen {
                 }
             return true;
         }
-        if (mx >= left + 5 && mx < left + SIDEBAR - 2)
+        if (my >= top + 5 && my < top + 20) {
+            int[] t = tabs();
             for (int i = 0; i < SIDE.length; i++) {
-                int y = top + 28 + i * 16 + (i >= 7 ? 6 : 0);
-                if (my < y || my >= y + 15) continue;
+                if (mx < t[i * 2] || mx >= t[i * 2] + t[i * 2 + 1]) continue;
                 if (i == 7) { // метки добавляются в обычном меню
                     MenuScreen.tab = MARKS;
                     minecraft.setScreen(new MenuScreen());
@@ -300,6 +315,7 @@ class ClickGui extends MenuScreen {
                 }
                 return true;
             }
+        }
         return super.mouseClicked(event, twice);
     }
 

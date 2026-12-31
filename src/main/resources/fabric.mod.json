@@ -1,4 +1,4 @@
-{"schemaVersion":1,"id":"eventhud","version":"1.71.0",
+{"schemaVersion":1,"id":"eventhud","version":"1.72.0",
   "license": "All-Rights-Reserved","name":"Nori Visuals","environment":"client",
 "entrypoints":{"client":["dev.eventhud.EventHud"]},"mixins":["eventhud.mixins.json"],
 "depends":{"fabricloader":">=0.18.1","minecraft":"1.21.11","fabric-api":"*"}}
