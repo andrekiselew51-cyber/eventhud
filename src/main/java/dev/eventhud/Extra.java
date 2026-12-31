@@ -25,7 +25,7 @@ import java.util.zip.GZIPOutputStream;
 
 /** Быстрые сообщения, эффекты удара и коды настроек. */
 public class Extra {
-    static final String[] EFFECTS = {"нет", "сердечки", "искры", "пламя", "снег", "ноты", "звёзды"};
+    static final String[] EFFECTS = {"нет", "сердечки", "искры", "пламя", "снег", "ноты", "звёзды", "конфеты (пак)"};
     static final String[] SOUNDS = {"обычный", "монетка", "колокольчик", "наковальня", "пинг"};
     private static long sent;
 
@@ -50,6 +50,7 @@ public class Extra {
                 case 4 -> ParticleTypes.SNOWFLAKE;
                 case 5 -> ParticleTypes.NOTE;
                 case 6 -> ParticleTypes.END_ROD;
+                case 7 -> entity instanceof net.minecraft.world.entity.player.Player ? ParticleTypes.HEART : null; // конфеты из пака — только при ударе по игроку
                 default -> null;
             };
             if (effect != null)
