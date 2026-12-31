@@ -10,7 +10,7 @@ public class Config {
     public double swingSpeed = 1, brightness = 1;
     public boolean noSwing, noEquip;
     public boolean fps = true, armor = true, keys = true, crosshair, halo, trail, swordFx;
-    public double swordSize = 1;
+    public double swordSize = 1, handSize = 1;
     public boolean beacon = true, deathMark = true, effects = true, armorWarn = true, clock = true;
     public java.util.Map<String, String> profiles = new java.util.HashMap<>();
     public int crosshairStyle;

@@ -31,6 +31,14 @@ public class HandMixin {
         pose.pushPose();
         if (right) pose.translate(c.rightX, c.rightY, c.rightZ);
         else pose.translate(c.leftX, c.leftY, c.leftZ);
+        if (c.handSize != 1) {
+            // руки (и предмет в них) меньше: масштаб вокруг точки, где рука держит предмет
+            double hx = right ? 0.56 : -0.56;
+            float k = (float) c.handSize;
+            pose.translate(hx, -0.52, -0.72);
+            pose.scale(k, k, k);
+            pose.translate(-hx, 0.52, 0.72);
+        }
         if (stack.is(net.minecraft.tags.ItemTags.SWORDS) && c.swordSize != 1) {
             // масштаб вокруг точки, где меч находится в руке
             double px = right ? 0.56 : -0.56;

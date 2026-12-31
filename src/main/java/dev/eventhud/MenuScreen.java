@@ -334,6 +334,7 @@ public class MenuScreen extends Screen {
     void fill() {
         Config c = Config.INSTANCE;
         options.clear();
+        slider(HANDS, "Размер рук", 0.4, 1.2, c.handSize, v -> c.handSize = v);
         slider(HANDS, "Правая X", -1, 1, c.rightX, v -> c.rightX = v);
         slider(HANDS, "Левая X", -1, 1, c.leftX, v -> c.leftX = v);
         slider(HANDS, "Правая Y", -1, 1, c.rightY, v -> c.rightY = v);
