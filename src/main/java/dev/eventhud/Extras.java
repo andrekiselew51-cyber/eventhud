@@ -14,13 +14,6 @@ public class Extras {
         g.pose().pushMatrix();
         g.pose().translate(c.infoX, c.infoY);
         var lines = new java.util.ArrayList<String>();
-        if (c.fps && !c.cardHud) {
-            var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
-            if (!c.watermark) // иначе они уже есть в полоске сверху
-                lines.add("FPS " + mc.getFps() + "  Пинг " + (info == null ? 0 : info.getLatency()));
-            var p = mc.player;
-            lines.add(String.format("%.1f бл/с", Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 20));
-        }
         if (c.cps) lines.add("CPS " + Tools.cps());
         if (c.timer) lines.add(Tools.time());
         int y0 = 5;

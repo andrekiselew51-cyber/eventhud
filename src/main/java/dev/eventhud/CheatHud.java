@@ -36,7 +36,6 @@ class CheatHud {
     }
 
     static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "cheatlook"), (g, delta) -> draw(g));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null || mc.player == null || mc.isPaused()) return;
             if (Config.INSTANCE.jumpCircles) jump(mc);
@@ -59,17 +58,6 @@ class CheatHud {
         });
     }
 
-    private static void draw(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance();
-        Config c = Config.INSTANCE;
-        if (mc.player == null || mc.options.hideGui) return;
-        if (c.moduleList && !c.cardHud && mc.screen == null) list(g, mc, c);
-    }
-
-    private static final ArrayList<String> on = new ArrayList<>();
-    private static final Comparator<String> BY_WIDTH =
-            Comparator.comparingInt((String s) -> Minecraft.getInstance().font.width(s)).reversed();
-
     static java.util.List<String> enabled(Config c) {
         on.clear();
         add(c.turboSaved != null, "Турбо FPS");
@@ -89,21 +77,6 @@ class CheatHud {
         add(c.halo, "Нимб");
         add(c.trail, "След");
         return on;
-    }
-
-    // в правом нижнем углу, самые длинные сверху
-    private static void list(GuiGraphics g, Minecraft mc, Config c) {
-        enabled(c);
-        on.sort(BY_WIDTH);
-        int y = g.guiHeight() - 4 - on.size() * 11;
-        for (int i = 0; i < on.size(); i++, y += 11) {
-            int wide = mc.font.width(on.get(i));
-            int color = UI.mix(UI.accent(), UI.shift(UI.accent()),
-                    (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 600.0 + i * 0.5)));
-            g.fill(g.guiWidth() - wide - 8, y, g.guiWidth() - 2, y + 11, 0x90101016);
-            g.fill(g.guiWidth() - 2, y, g.guiWidth(), y + 11, color);
-            g.drawString(mc.font, on.get(i), g.guiWidth() - wide - 5, y + 2, color);
-        }
     }
 
     private static void add(boolean enabled, String name) {

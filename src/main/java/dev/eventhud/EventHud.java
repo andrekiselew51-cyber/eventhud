@@ -43,7 +43,6 @@ public class EventHud implements ClientModInitializer {
         Extra.register(cat);
         Pocket.register(cat);
         Fight.register();
-        Watermark.register();
         Drone.register();
         Binds.register(cat);
         Looks.register();

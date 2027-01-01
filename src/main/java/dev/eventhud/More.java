@@ -17,8 +17,6 @@ public class More {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static boolean dead;
 
-    private static final java.util.Map<String, Integer> longest = new java.util.HashMap<>();
-    private static final java.util.Set<String> ACTIVE_IDS = new java.util.HashSet<>();
     private static final EquipmentSlot[] ARMOR_SLOTS =
             {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 
@@ -65,33 +63,6 @@ public class More {
             int top = c.compass ? 25 : 3, wide = mc.font.width(t) + 12;
             UI.round(g, g.guiWidth() / 2 - wide / 2, top, wide, 14, UI.BG);
             g.drawCenteredString(mc.font, t, g.guiWidth() / 2, top + 3, color);
-            Style.end(g);
-        }
-        if (c.effects && !c.cardHud) {
-            Style.begin(g, "effects", 2, g.guiHeight() / 2f - 30);
-            color = Style.color(Config.COLORS[c.color]);
-            int y = g.guiHeight() / 2 - 30;
-            var active = mc.player.getActiveEffects();
-            ACTIVE_IDS.clear();
-            for (var e : active) ACTIVE_IDS.add(e.getDescriptionId());
-            longest.keySet().removeIf(key -> !ACTIVE_IDS.contains(key));
-            for (var e : active) {
-                int left = e.getDuration() / 20;
-                String time = e.isInfiniteDuration() ? "∞" : String.format("%d:%02d", left / 60, left % 60);
-                String text = e.getEffect().value().getDisplayName().getString();
-                if (e.getAmplifier() > 0) text += " " + (e.getAmplifier() + 1);
-                // сколько было, когда эффект впервые увидели
-                int full = longest.merge(e.getDescriptionId(), e.getDuration(), Math::max);
-                float part = e.isInfiniteDuration() ? 1 : Math.min(1f, e.getDuration() / (float) Math.max(1, full));
-                int wide = Math.max(96, mc.font.width(text) + mc.font.width(time) + 22);
-                int potion = 0xFF000000 | e.getEffect().value().getColor();
-                UI.panel(g, 2, y - 4, wide, 17);
-                g.drawString(mc.font, text, 8, y, 0xFFFFFFFF);
-                g.drawString(mc.font, time, wide - 4 - mc.font.width(time), y,
-                        !e.isInfiniteDuration() && left < 10 ? 0xFFFF6B6B : color);
-                g.fill(6, y + 10, 6 + (int) ((wide - 8) * part), y + 11, potion);
-                y += 20;
-            }
             Style.end(g);
         }
         if (c.armorWarn)
