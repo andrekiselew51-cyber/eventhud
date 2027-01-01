@@ -1,14 +1,10 @@
 package dev.eventhud;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
-import java.util.Comparator;
 
 /** Вид как в читах, без преимущества: список включённого, кольцо у цели под прицелом. */
 class CheatHud {

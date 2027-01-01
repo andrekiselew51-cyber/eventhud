@@ -12,7 +12,9 @@ import net.minecraft.server.level.ParticleStatus;
 public class Care {
     private static long lastBreak = System.currentTimeMillis();
     private static boolean warned, dead;
-    private static int ticks;
+    private static int ticks, total;
+    private static long countedAt;
+    private static net.minecraft.world.item.Item countedItem;
 
     /** 0 — слабый ПК, 1 — баланс, 2 — красота. Меняет обычные настройки игры. */
     static void preset(Minecraft mc, int level) {
@@ -61,10 +63,14 @@ public class Care {
             if (p == null || mc.options.hideGui || !Config.INSTANCE.stackTotal) return;
             var held = p.getMainHandItem();
             if (held.isEmpty() || !held.isStackable()) return;
-            int total = 0;
-            var inv = p.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++)
-                if (inv.getItem(i).is(held.getItem())) total += inv.getItem(i).getCount();
+            if (held.getItem() != countedItem || System.currentTimeMillis() - countedAt >= 250) {
+                countedItem = held.getItem();
+                countedAt = System.currentTimeMillis();
+                total = 0;
+                var inv = p.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++)
+                    if (inv.getItem(i).is(held.getItem())) total += inv.getItem(i).getCount();
+            }
             g.drawString(mc.font, "Всего: " + total, g.guiWidth() / 2 + 96, g.guiHeight() - 20, UI.accent());
         });
     }

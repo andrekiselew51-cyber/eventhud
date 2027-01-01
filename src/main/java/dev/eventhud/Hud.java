@@ -66,6 +66,9 @@ public class Hud {
         for (var other : mc.level.players()) {
             if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
             var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
+            // дешёвая проверка «на экране ли» раньше дорогих лучей
+            var head = to.add(0, other.getBbHeight() / 2 + 0.5, 0);
+            if (!onScreen(to, forward, right, up, wide, tall) && !onScreen(head, forward, right, up, wide, tall)) continue;
             if (!bodySeen(me, other)) {
                 if (!nameSeen(me, other)) continue;
                 // за стеной виден только ник, поэтому целимся в него
@@ -79,6 +82,13 @@ public class Hud {
             bigArrow(g);
             g.pose().popMatrix();
         }
+    }
+
+    private static boolean onScreen(net.minecraft.world.phys.Vec3 to, net.minecraft.world.phys.Vec3 forward,
+                                    net.minecraft.world.phys.Vec3 right, net.minecraft.world.phys.Vec3 up,
+                                    double wide, double tall) {
+        double depth = to.dot(forward);
+        return depth > 0 && Math.abs(to.dot(right)) <= depth * wide && Math.abs(to.dot(up)) <= depth * tall;
     }
 
     // видно, если блоки не закрывают голову, тело или ноги (сквозь стекло тоже видно)
@@ -128,12 +138,11 @@ public class Hud {
         double bestDot = 0.5; // только те, кто хотя бы примерно перед глазами
         for (var other : mc.level.players()) {
             if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
-            if (!me.hasLineOfSight(other) && !nameSeen(me, other)) continue;
             var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
             double len = to.length();
             if (len < 1.0E-3) continue;
             double dot = to.dot(forward) / len;
-            if (dot > bestDot) { bestDot = dot; best = other; }
+            if (dot > bestDot && (me.hasLineOfSight(other) || nameSeen(me, other))) { bestDot = dot; best = other; }
         }
         if (best == null) return;
         int x = 6, y = g.guiHeight() / 2 - 60, w = 70, h = 120;

@@ -16,7 +16,8 @@ import java.util.TreeMap;
 
 /** Счётчик зелий, значения еды и своя анимация тотема. */
 public class Handy {
-    private static long popped;
+    private static long popped, counted;
+    private static final TreeMap<String, Integer> found = new TreeMap<>();
 
     static void register() {
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
@@ -68,9 +69,12 @@ public class Handy {
         }
 
         if (!c.potions) return;
-        var found = new TreeMap<String, Integer>();
-        var inv = p.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) count(found, inv.getItem(i));
+        if (System.currentTimeMillis() - counted >= 500) {
+            counted = System.currentTimeMillis();
+            found.clear();
+            var inv = p.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) count(found, inv.getItem(i));
+        }
         if (found.isEmpty()) return;
         Style.begin(g, "potions", w - 4, h / 2f + 50);
         int y = h / 2 + 50;

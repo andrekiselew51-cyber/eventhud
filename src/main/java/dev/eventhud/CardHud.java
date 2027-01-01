@@ -50,14 +50,13 @@ class CardHud {
         g.pose().scale(SCALE, SCALE);
         topBar(g, mc, c);
         coords(g, mc, c);
-        List<String> on = CheatHud.enabled(c);
-        notice(on);
-        if (c.moduleList) modules(g, mc, on);
+        refresh(mc, c, part);
+        if (c.moduleList) modules(g, mc);
         int x = c.moduleList ? 130 : 4;
         int y = 58;
-        y = card(g, mc, x, y, "Горячие клавиши", keys(mc));
-        y = card(g, mc, x, y, "Перезарядка", cooldowns(mc, part));
-        card(g, mc, x, y, "Эффекты", effects(mc));
+        y = card(g, mc, x, y, "Горячие клавиши", keyRows);
+        y = card(g, mc, x, y, "Перезарядка", cooldownRows);
+        card(g, mc, x, y, "Эффекты", effectRows);
 
         int right = x + 166, ry = 58;
         ry = target(g, mc, c, right, ry);
@@ -65,6 +64,24 @@ class CardHud {
         scan(mc);
         card(g, mc, right, ry, "Предметы рядом", loot);
         g.pose().popMatrix();
+    }
+
+    private static List<Row> keyRows = List.of(), cooldownRows = List.of(), effectRows = List.of();
+    private static List<String> sorted = List.of();
+    private static long refreshed;
+
+    private static void refresh(Minecraft mc, Config c, float part) {
+        long now = System.currentTimeMillis();
+        if (now - refreshed < 200) return;
+        refreshed = now;
+        List<String> on = CheatHud.enabled(c);
+        notice(on);
+        var list = new ArrayList<>(on);
+        list.sort(Comparator.comparingInt((String s) -> mc.font.width(s)).reversed());
+        sorted = list;
+        keyRows = keys(mc);
+        cooldownRows = cooldowns(mc, part);
+        effectRows = effects(mc);
     }
 
     private static void box(GuiGraphics g, int x, int y, int w, int h) {
@@ -119,9 +136,7 @@ class CardHud {
     }
 
     // слева столбиком — что включено в моде
-    private static void modules(GuiGraphics g, Minecraft mc, List<String> on) {
-        var sorted = new ArrayList<>(on);
-        sorted.sort(Comparator.comparingInt((String s) -> mc.font.width(s)).reversed());
+    private static void modules(GuiGraphics g, Minecraft mc) {
         int y = 58;
         for (String t : sorted) {
             g.fill(4, y, 6, y + 12, UI.accent());

@@ -442,11 +442,9 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Стрелки локатора", () -> c.arrows, () -> c.arrows = !c.arrows);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
-        toggle(HUD, "FPS и скорость", () -> c.fps, () -> c.fps = !c.fps);
         toggle(HUD, "CPS", () -> c.cps, () -> c.cps = !c.cps);
         toggle(HUD, "Прочность брони", () -> c.armor, () -> c.armor = !c.armor);
         toggle(HUD, "Клавиши", () -> c.keys, () -> c.keys = !c.keys);
-        toggle(HUD, "Таймеры зелий", () -> c.effects, () -> c.effects = !c.effects);
         toggle(HUD, "Часы", () -> c.clock, () -> c.clock = !c.clock);
         toggle(HUD, "Сытость", () -> c.saturation, () -> c.saturation = !c.saturation);
         toggle(HUD, "Предмет в руке", () -> c.heldItem, () -> c.heldItem = !c.heldItem);
@@ -456,7 +454,6 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Статистика", () -> c.session, () -> c.session = !c.session);
         action(HUD, "Двигать HUD", () -> minecraft.setScreen(new Drag()));
 
-        toggle(HUD, "Полоска Nori Visuals", () -> c.watermark, () -> c.watermark = !c.watermark);
         toggle(FIGHT, "Бинды в левую руку", () -> c.bindsOffhand, () -> c.bindsOffhand = !c.bindsOffhand);
         toggle(FIGHT, "Урон цифрами", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
         toggle(FIGHT, "Отсчёт щита", () -> c.shieldTimer, () -> c.shieldTimer = !c.shieldTimer);
@@ -487,8 +484,6 @@ public class MenuScreen extends Screen {
             video.save();
         });
         action(CLIENT, "FPS: слабый ПК", () -> Care.preset(minecraft, 0));
-        action(CLIENT, "FPS: баланс", () -> Care.preset(minecraft, 1));
-        action(CLIENT, "FPS: красота", () -> Care.preset(minecraft, 2));
         toggle(CLIENT, "Напоминать о перерыве", () -> c.breakReminder, () -> c.breakReminder = !c.breakReminder);
         toggle(CLIENT, "Скоро ночь", () -> c.nightWarn, () -> c.nightWarn = !c.nightWarn);
         toggle(CLIENT, "Всего в инвентаре", () -> c.stackTotal, () -> c.stackTotal = !c.stackTotal);
@@ -508,7 +503,6 @@ public class MenuScreen extends Screen {
         toggle(CLIENT, "Присесть: вкл/выкл", () -> c.toggleSneak, () -> c.toggleSneak = !c.toggleSneak);
         toggle(CLIENT, "Память (RAM)", () -> c.ram, () -> c.ram = !c.ram);
         toggle(CLIENT, "Уровень света", () -> c.light, () -> c.light = !c.light);
-        toggle(CLIENT, "Адрес сервера", () -> c.server, () -> c.server = !c.server);
         toggle(CLIENT, "Таймер (B / N)", () -> c.timer, () -> c.timer = !c.timer);
         slider(CLIENT, "Таймер, мин", 0, 60, c.timerMinutes, v -> c.timerMinutes = (int) Math.round(v));
         for (String id : new String[]{"PvP", "Ивент", "Стройка"}) {
@@ -537,11 +531,7 @@ public class MenuScreen extends Screen {
         toggle(MENU, "Тёмное меню (оранжевое)", () -> c.wexMenu, () -> c.wexMenu = !c.wexMenu);
         cycle(MENU, "Цвет меню", new String[]{"оранжевый", "болотный"}, () -> c.menuPalette, i -> c.menuPalette = i);
         cycle(MENU, "Размер текста", new String[]{"маленький", "средний", "большой"}, () -> c.menuSize, i -> c.menuSize = i);
-        toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
-        cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
-        slider(MENU, "Размер текста меню", 0.6, 1.2, c.menuText, v -> c.menuText = v);
-        toggle(MENU, "Анимации меню", () -> c.menuAnim, () -> c.menuAnim = !c.menuAnim);
         String[] accents = {"белый", "голубой", "красный", "зелёный", "розовый", "золотой"};
         cycle(MENU, "Цвет", accents, () -> c.color, i -> c.color = i);
 
