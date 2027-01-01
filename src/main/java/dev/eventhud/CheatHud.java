@@ -54,6 +54,8 @@ class CheatHud {
         });
     }
 
+    private static final ArrayList<String> on = new ArrayList<>();
+
     static java.util.List<String> enabled(Config c) {
         on.clear();
         add(c.turboSaved != null, "Турбо FPS");
