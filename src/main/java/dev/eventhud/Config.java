@@ -52,6 +52,7 @@ public class Config {
     public boolean noGrass;
     public int hudStyle;
     public boolean watermark = true, cardHud = true;
+    public int cardLogo;
     public double menuText = 0.9;
     public boolean noSwordSkin, noGlint;
     public boolean shiftSweep = true;

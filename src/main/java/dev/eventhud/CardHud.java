@@ -21,6 +21,7 @@ import java.util.List;
 class CardHud {
     private static final int BG = 0xE01E222B, WHITE = 0xFFFFFFFF, GRAY = 0xFF9AA0AD, GREEN = 0xFFA8CDB4;
     private static final float SCALE = 0.75f;
+    static final String[] LOGOS = {"N", "Nori Visuals", "без значка"};
     private static final EquipmentSlot[] GEAR = {EquipmentSlot.MAINHAND, EquipmentSlot.HEAD,
             EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND};
 
@@ -83,11 +84,16 @@ class CardHud {
         String server = c.streamer ? "сервер скрыт"
                 : mc.getCurrentServer() == null ? "одиночная игра" : mc.getCurrentServer().ip;
         server += "  " + (info == null ? 0 : info.getLatency()) + " мс";
-        int w = 26 + 16 + mc.font.width(nick) + 14 + mc.font.width(fps) + 14 + mc.font.width(server) + 10;
+        int style = Math.floorMod(c.cardLogo, LOGOS.length);
+        String title = style == 1 ? "§lNori Visuals" : "§lN";
+        int mark = style == 2 ? 0 : Math.max(14, mc.font.width(title) + 8);
+        int w = (mark == 0 ? 6 : mark + 12) + 16 + mc.font.width(nick) + 14 + mc.font.width(fps) + 14 + mc.font.width(server) + 10;
         box(g, 4, 4, w, 22);
-        Glass.round(g, 10, 8, 14, 14, 3, 0xFF1F4A2C);
-        text(g, mc, "§lN", 14, 11, GREEN);
-        int x = 30;
+        if (mark > 0) {
+            Glass.round(g, 10, 8, mark, 14, 3, 0xFF1F4A2C);
+            g.drawCenteredString(mc.font, title, 10 + mark / 2, 11, GREEN);
+        }
+        int x = mark == 0 ? 10 : mark + 16;
         if (!c.streamer) PlayerFaceRenderer.draw(g, p.getSkin(), x, 9, 12);
         x += 16;
         text(g, mc, nick, x, 11, WHITE);
