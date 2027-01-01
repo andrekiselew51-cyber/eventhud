@@ -14,10 +14,10 @@ import net.minecraft.network.chat.Component;
  * Левая кнопка — включить или переключить, правая — настройки блока (если есть ⋮), колесо — листать.
  */
 class ClickGui extends MenuScreen {
-    private static final String[] SIDE = {"Все", "Бой", "Визуал", "Образ", "HUD", "Клиент", "Настройки",
+    static final String[] SIDE = {"Все", "Бой", "Визуал", "Образ", "HUD", "Клиент", "Настройки",
             "Метки", "Друзья", "Ивенты", "Бинды"};
     private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★", "⌨"};
-    private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
+    static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
             {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
     private static final int SIDEBAR = 3, HEAD = 48, GAP = 5;
     private static int LINE = 14;      // высота строки зависит от размера текста
@@ -75,10 +75,8 @@ class ClickGui extends MenuScreen {
         cards.clear();
         cardOn.clear();
         switches.clear();
-        int size = Math.floorMod(Config.INSTANCE.menuSize, 3);
-        LINE = new int[]{14, 16, 18}[size];
-        TEXT = new float[]{0.75f, 0.9f, 1.05f}[size];
-        wide = Math.min(size == 0 ? 520 : 580, width - 12);
+        applySize();
+        wide = Math.min(Config.INSTANCE.menuSize == 0 ? 520 : 580, width - 12);
         tall = Math.min(330, height - 12);
         left = (width - wide) / 2;
         top = (height - tall) / 2;
@@ -187,28 +185,7 @@ class ClickGui extends MenuScreen {
         Glass.dark = Config.INSTANCE.wexMenu;
         Glass.palette = Config.INSTANCE.menuPalette;
         int accent = Glass.dark ? swamp(0xFFFF7A1A, 0xFF93B84A) : UI.accent(), soft = accent & 0xFFFFFF;
-        // стекло: игра сама размывает мир позади, а пластины полупрозрачные
-        for (int i = 3; i > 0; i--)
-            Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
-        Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
-        if (!Glass.dark) g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
-        // шапка: лист нори и название слева, плашки разделов справа, под ними линия
-        int lx = left + 9, ly = top + 7;
-        UI.round(g, lx, ly, 11, 11, 0xFF1C4A2B);                         // лист нори: тёмно-зелёный квадрат
-        for (int k = 0; k < 3; k++) g.fill(lx + 1, ly + 2 + k * 3, lx + 10, ly + 3 + k * 3, 0xFF2F7D46); // прожилки
-        g.fill(lx + 8, ly + 1, lx + 10, ly + 2, 0xFF4FA866);
-        g.drawString(font, "§lNori", lx + 15, top + 9, accent, false);
-        g.drawString(font, "§lVisuals", lx + 15 + font.width("§lNori") + 3, top + 9, 0xFFFFFFFF, false);
-        int[] t = tabs();
-        for (int i = 0; i < SIDE.length; i++) {
-            int x = t[i * 2], w = t[i * 2 + 1];
-            boolean active = i == side && find.isEmpty();
-            boolean over = mouseX >= x && mouseX < x + w && mouseY >= top + 5 && mouseY < top + 20;
-            Glass.pane(g, x, top + 5, w, 15, 7, active ? 0x40000000 | soft : over ? 0x28FFFFFF : 0x14FFFFFF);
-            small(g, SIDE[i], x + 5, top + 9, active ? 0xFFFFFFFF : 0xFFD0D8E8, w - 10);
-            if (i < SHOWS.length && busy(i)) UI.round(g, x + w - 5, top + 7, 3, 3, 0xFF55FF7A);
-        }
-        g.fill(left + 6, top + 25, left + wide - 6, top + 26, 0x30FFFFFF);
+        window(g, font, left, top, wide, tall, find.isEmpty() ? side : -1, mouseX, mouseY, accent, soft, this::busy);
         g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + 10, top + 33, 0xFFFFFFFF, false);
         Glass.pane(g, left + wide - 130, top + 28, 124, 16, 7, 0x20FFFFFF);
 
@@ -268,8 +245,67 @@ class ClickGui extends MenuScreen {
         if (dots > 0) g.drawString(font, "⋮", x + cell - (state != null ? 27 : 7), y + 2, 0xFFD0D8E8, false);
     }
 
+    /** Окно меню: тень, стекло, шапка с листом нори и плашки разделов. Рисуют и ClickGui, и страницы меток, друзей, ивентов, биндов. */
+    static void window(GuiGraphics g, net.minecraft.client.gui.Font font, int left, int top, int wide, int tall,
+                       int active, int mouseX, int mouseY, int accent, int soft, java.util.function.IntPredicate busy) {
+        // стекло: игра сама размывает мир позади, а пластины полупрозрачные
+        for (int i = 3; i > 0; i--)
+            Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
+        Glass.pane(g, left, top, wide, tall, 12, (int) (Config.INSTANCE.menuOpacity * 130) << 24 | 0x16213A);
+        if (!Glass.dark) g.fillGradient(left + 12, top + tall - 60, left + wide - 12, top + tall - 3, soft, 0x20000000 | soft);
+        // шапка: лист нори и название слева, плашки разделов справа, под ними линия
+        int lx = left + 9, ly = top + 7;
+        UI.round(g, lx, ly, 11, 11, 0xFF1C4A2B);                         // лист нори: тёмно-зелёный квадрат
+        for (int k = 0; k < 3; k++) g.fill(lx + 1, ly + 2 + k * 3, lx + 10, ly + 3 + k * 3, 0xFF2F7D46); // прожилки
+        g.fill(lx + 8, ly + 1, lx + 10, ly + 2, 0xFF4FA866);
+        g.drawString(font, "§lNori", lx + 15, top + 9, accent, false);
+        g.drawString(font, "§lVisuals", lx + 15 + font.width("§lNori") + 3, top + 9, 0xFFFFFFFF, false);
+        int[] t = tabs(font, left, wide);
+        for (int i = 0; i < SIDE.length; i++) {
+            int x = t[i * 2], w = t[i * 2 + 1];
+            boolean on = i == active;
+            boolean over = mouseX >= x && mouseX < x + w && mouseY >= top + 5 && mouseY < top + 20;
+            Glass.pane(g, x, top + 5, w, 15, 7, on ? 0x40000000 | soft : over ? 0x28FFFFFF : 0x14FFFFFF);
+            smallText(g, font, SIDE[i], x + 5, top + 9, on ? 0xFFFFFFFF : 0xFFD0D8E8, w - 10);
+            if (busy != null && i < SHOWS.length && busy.test(i)) UI.round(g, x + w - 5, top + 7, 3, 3, 0xFF55FF7A);
+        }
+        g.fill(left + 6, top + 25, left + wide - 6, top + 26, 0x30FFFFFF);
+    }
+
+    static int lineHeight() { return LINE; }
+
+    /** Размеры строки и текста по выбранному размеру. */
+    static void applySize() {
+        int size = Math.floorMod(Config.INSTANCE.menuSize, 3);
+        LINE = new int[]{14, 16, 18}[size];
+        TEXT = new float[]{0.75f, 0.9f, 1.05f}[size];
+    }
+
+    /** Переход по плашке раздела из любого окна меню. */
+    static void go(net.minecraft.client.Minecraft mc, net.minecraft.client.gui.screens.Screen from, int i) {
+        if (i == 7) mc.setScreen(new MarksScreen());
+        else if (i == 8) mc.setScreen(new FriendScreen(from, false));
+        else if (i == 9) mc.setScreen(new EventsScreen(from));
+        else if (i == 10) mc.setScreen(new BindsScreen(from));
+        else {
+            side = i;
+            offset = 0;
+            find = "";
+            if (from instanceof ClickGui gui) gui.rebuildWidgets();
+            else mc.setScreen(new ClickGui());
+        }
+    }
+
+    /** Какая плашка под курсором, или -1. */
+    static int tabAt(net.minecraft.client.gui.Font font, int left, int top, int wide, double mx, double my) {
+        if (my < top + 5 || my >= top + 20) return -1;
+        int[] t = tabs(font, left, wide);
+        for (int i = 0; i < SIDE.length; i++) if (mx >= t[i * 2] && mx < t[i * 2] + t[i * 2 + 1]) return i;
+        return -1;
+    }
+
     /** Положение плашек разделов в шапке: пары (x, ширина), подогнанные под ширину окна. */
-    private int[] tabs() {
+    static int[] tabs(net.minecraft.client.gui.Font font, int left, int wide) {
         int n = SIDE.length, start = left + 104, room = wide - 104 - 8;
         float total = 2 * (n - 1);
         for (String name : SIDE) total += font.width(name) * TEXT + 10;
@@ -285,10 +321,12 @@ class ClickGui extends MenuScreen {
         return r;
     }
 
-    private static int swamp(int orange, int green) { return Config.INSTANCE.menuPalette == 1 ? green : orange; }
+    static int swamp(int orange, int green) { return Config.INSTANCE.menuPalette == 1 ? green : orange; }
 
     /** Мелкий текст, который всегда помещается в отведённую ширину. */
-    private void small(GuiGraphics g, String text, int x, int y, int color, int room) {
+    private void small(GuiGraphics g, String text, int x, int y, int color, int room) { smallText(g, font, text, x, y, color, room); }
+
+    static void smallText(GuiGraphics g, net.minecraft.client.gui.Font font, String text, int x, int y, int color, int room) {
         float fit = Math.min(TEXT, room / (float) Math.max(1, font.width(text)));
         g.pose().pushMatrix();
         g.pose().translate(x, y + 3);
@@ -308,25 +346,8 @@ class ClickGui extends MenuScreen {
                 }
             return true;
         }
-        if (my >= top + 5 && my < top + 20) {
-            int[] t = tabs();
-            for (int i = 0; i < SIDE.length; i++) {
-                if (mx < t[i * 2] || mx >= t[i * 2] + t[i * 2 + 1]) continue;
-                if (i == 7) { // метки добавляются в обычном меню
-                    MenuScreen.tab = MARKS;
-                    minecraft.setScreen(new MenuScreen());
-                } else if (i == 8) minecraft.setScreen(new FriendScreen(this, false));
-                else if (i == 9) minecraft.setScreen(new EventsScreen(this));
-                else if (i == 10) minecraft.setScreen(new BindsScreen(this));
-                else {
-                    side = i;
-                    offset = 0;
-                    find = "";
-                    rebuildWidgets();
-                }
-                return true;
-            }
-        }
+        int tab = tabAt(font, left, top, wide, mx, my);
+        if (tab >= 0) { go(minecraft, this, tab); return true; }
         return super.mouseClicked(event, twice);
     }
 
