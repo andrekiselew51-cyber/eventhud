@@ -66,21 +66,35 @@ class TileScreen extends Shell {
         g.blit(RenderPipelines.GUI_TEXTURED, GearLayer.picture(name), x, y, 0, 0, 56, 70, 96, 120, 96, 120);
     }
 
-    // рисунок неба теми же цветами, которые мод ставит в игре
+    // рисунок неба теми же цветами, которые мод ставит в игре; рисуем вчетверо мельче, чтобы не было квадратов
     private void drawSky(GuiGraphics g, int i, int x, int y, int w, int h) {
-        int topColor = 0xFF000000 | Skins.previewTop(i), horizon = 0xFF000000 | Skins.previewHorizon(i);
-        g.fillGradient(x, y, x + w, y + h, topColor, horizon);
-        if (Skins.hasStars(i)) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(0.25f, 0.25f);
+        int wide = w * 4, high = h * 4;
+        g.fillGradient(0, 0, wide, high, 0xFF000000 | Skins.previewTop(i), 0xFF000000 | Skins.previewHorizon(i));
+        boolean night = Skins.hasStars(i);
+        if (night) {
             var random = new java.util.Random(i);
-            for (int k = 0; k < 24; k++) {
-                int px = x + random.nextInt(w - 1), py = y + random.nextInt(h - 14);
-                g.fill(px, py, px + 1, py + 1, 0xFFFFFFFF);
-            }
+            for (int k = 0; k < 40; k++)
+                disc(g, 3 + random.nextInt(wide - 6), 3 + random.nextInt(high - 60), k % 8 == 0 ? 2 : 1, 0xE0FFFFFF);
         }
-        g.fill(x + w - 18, y + 7, x + w - 9, y + 16, Skins.hasStars(i) ? 0xFFE8F0FF : 0xFFFFF2B0);
-        for (int px = 0; px < w; px += 6) { // земля ступеньками, как блоки
-            int tall = 8 + (int) (3 * Math.sin(px / 13.0));
-            g.fill(x + px, y + h - tall, x + Math.min(w, px + 6), y + h, 0xFF152018);
+        int light = night ? 0xE8F0FF : 0xFFF2B0, sx = wide - 54, sy = 46;
+        for (int r = 34; r > 17; r -= 4) disc(g, sx, sy, r, 0x14000000 | light); // мягкое свечение
+        disc(g, sx, sy, 17, 0xFF000000 | light);
+        for (int px = 0; px < wide; px++) { // два плавных холма
+            int far = 40 + (int) (12 * Math.sin(px / 47.0 + 2));
+            int near = 26 + (int) (9 * Math.sin(px / 31.0));
+            g.fill(px, high - far, px + 1, high, 0x80152018);
+            g.fill(px, high - near, px + 1, high, 0xFF152018);
+        }
+        g.pose().popMatrix();
+    }
+
+    private static void disc(GuiGraphics g, int x, int y, int r, int color) {
+        for (int row = -r; row <= r; row++) {
+            int half = (int) Math.round(Math.sqrt(r * r - row * row));
+            g.fill(x - half, y + row, x + half + 1, y + row + 1, color);
         }
     }
 
