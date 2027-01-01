@@ -46,6 +46,7 @@ public class Config {
     public String[] messages = {"", "", ""}, notes = {"", "", ""};
     public int hitEffect, hitSound, hitColor, worldFx;
     public boolean hitBubble, streamer;
+    public int menuPalette, menuSize = 1;
     public boolean breakReminder = true, nightWarn = true, stackTotal = true;
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;

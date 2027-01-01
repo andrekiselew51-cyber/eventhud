@@ -19,7 +19,9 @@ class ClickGui extends MenuScreen {
     private static final String[] MARK = {"▦", "⚔", "☀", "✦", "▣", "⚙", "☰", "⚑", "♥", "★", "⌨"};
     private static final int[][] SHOWS = {{FIGHT, VISUAL, SWORD, HANDS, COSMETIC, HUD, INFO, CLIENT, THEMES, MENU},
             {FIGHT}, {VISUAL, SWORD, HANDS}, {COSMETIC}, {HUD, INFO, MARKS}, {CLIENT, THEMES}, {MENU}};
-    private static final int LINE = 14, SIDEBAR = 3, HEAD = 48, GAP = 5;
+    private static final int SIDEBAR = 3, HEAD = 48, GAP = 5;
+    private static int LINE = 14;      // высота строки зависит от размера текста
+    private static float TEXT = 0.75f;  // масштаб текста
 
     /** Карточка: название и подписи настроек, которые в неё входят (до двоеточия). */
     private record Group(String title, String... labels) {}
@@ -36,6 +38,7 @@ class ClickGui extends MenuScreen {
             new Group("Руки", "Правая X", "Левая X", "Правая Y", "Левая Y", "Правая Z", "Левая Z",
                     "Сменить руку (клавиша R)", "Статичные руки", "Без смены предмета"),
             new Group("Небо и мир", "Небо", "Частицы в мире", "Без неба (FPS)", "Без дождя", "Яркость", "Обводка блока", "Толщина обводки"),
+            new Group("Вид меню", "Цвет меню", "Размер текста", "Тёмное меню (оранжевое)", "Непрозрачность", "Стиль меню", "Значки"),
             new Group("Стример", "Режим стримера", "Адрес сервера"),
             new Group("Прицел", "Свой прицел", "Прицел", "Нарисовать прицел"),
             new Group("Экран", "Без тряски урона", "Без огня на экране"),
@@ -72,7 +75,10 @@ class ClickGui extends MenuScreen {
         cards.clear();
         cardOn.clear();
         switches.clear();
-        wide = Math.min(520, width - 12);
+        int size = Math.floorMod(Config.INSTANCE.menuSize, 3);
+        LINE = new int[]{14, 16, 18}[size];
+        TEXT = new float[]{0.75f, 0.9f, 1.05f}[size];
+        wide = Math.min(size == 0 ? 520 : 580, width - 12);
         tall = Math.min(330, height - 12);
         left = (width - wide) / 2;
         top = (height - tall) / 2;
@@ -138,7 +144,7 @@ class ClickGui extends MenuScreen {
         }
 
         int space = wide - SIDEBAR - GAP;
-        int columns = space >= 470 ? 4 : space >= 340 ? 3 : 2;
+        int columns = Config.INSTANCE.menuSize == 0 && space >= 470 ? 4 : space >= 340 ? 3 : 2;
         int cell = (space - columns * GAP) / columns;
         int[] height = new int[columns];
         for (int i = 0; i < content.size(); i++) {
@@ -172,13 +178,15 @@ class ClickGui extends MenuScreen {
     @Override
     public void removed() {
         Glass.dark = false;
+        Glass.palette = 0;
         super.removed();
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Glass.dark = Config.INSTANCE.wexMenu;
-        int accent = Glass.dark ? 0xFFFF7A1A : UI.accent(), soft = accent & 0xFFFFFF;
+        Glass.palette = Config.INSTANCE.menuPalette;
+        int accent = Glass.dark ? swamp(0xFFFF7A1A, 0xFF93B84A) : UI.accent(), soft = accent & 0xFFFFFF;
         // стекло: игра сама размывает мир позади, а пластины полупрозрачные
         for (int i = 3; i > 0; i--)
             Glass.round(g, left - i, top - i + 2, wide + i * 2, tall + i * 2, 12 + i, 0x14000000);
@@ -227,20 +235,21 @@ class ClickGui extends MenuScreen {
     private void row(GuiGraphics g, Line line, int mouseX, int mouseY) {
         var w = line.widget();
         int x = w.getX(), y = w.getY(), cell = w.getWidth();
-        int accent = Glass.dark ? 0xFFFF7A1A : UI.accent();
+        int accent = Glass.dark ? swamp(0xFFFF7A1A, 0xFF93B84A) : UI.accent();
         boolean over = w.isMouseOver(mouseX, mouseY);
         String text = w.getMessage().getString();
         var state = switches.get(w);
         int at = text.startsWith("Друзья:") || text.startsWith("GPS:") ? -1 : text.indexOf(": ");
         int dots = line.settings() != null ? 7 : 0;
         if (over) UI.round(g, x, y, cell, LINE - 1, 0x18FFFFFF);
+        if (!(w instanceof MenuScreen.Slider)) y += (LINE - 14) / 2;
         if (w instanceof MenuScreen.Slider slider) {
             small(g, at < 0 ? text : text.substring(0, at), x + 3, y + 1, 0xFFD8DCEA, cell - 36);
             if (at >= 0) small(g, text.substring(at + 2), x + cell - 28, y + 1, 0xFFFFFFFF, 26);
-            g.fill(x + 3, y + 10, x + cell - 3, y + 11, 0x40FFFFFF);
+            g.fill(x + 3, y + LINE - 4, x + cell - 3, y + LINE - 3, 0x40FFFFFF);
             int to = x + 3 + (int) ((cell - 6) * slider.progress());
-            g.fill(x + 3, y + 10, to, y + 11, accent);
-            UI.round(g, to - 2, y + 8, 5, 5, 0xFFFFFFFF);
+            g.fill(x + 3, y + LINE - 4, to, y + LINE - 3, accent);
+            UI.round(g, to - 2, y + LINE - 6, 5, 5, 0xFFFFFFFF);
         } else if (state != null) {
             boolean on = state.getAsBoolean();
             small(g, text, x + 3, y + 3, on ? 0xFFFFFFFF : 0xFFD0D8E8, cell - 27 - dots);
@@ -263,12 +272,12 @@ class ClickGui extends MenuScreen {
     private int[] tabs() {
         int n = SIDE.length, start = left + 104, room = wide - 104 - 8;
         float total = 2 * (n - 1);
-        for (String name : SIDE) total += font.width(name) * 0.75f + 10;
+        for (String name : SIDE) total += font.width(name) * TEXT + 10;
         float fit = Math.min(1f, room / total);
         int[] r = new int[n * 2];
         float x = start;
         for (int i = 0; i < n; i++) {
-            int w = Math.round((font.width(SIDE[i]) * 0.75f + 10) * fit);
+            int w = Math.round((font.width(SIDE[i]) * TEXT + 10) * fit);
             r[i * 2] = Math.round(x);
             r[i * 2 + 1] = w;
             x += w + 2 * fit;
@@ -276,9 +285,11 @@ class ClickGui extends MenuScreen {
         return r;
     }
 
+    private static int swamp(int orange, int green) { return Config.INSTANCE.menuPalette == 1 ? green : orange; }
+
     /** Мелкий текст, который всегда помещается в отведённую ширину. */
     private void small(GuiGraphics g, String text, int x, int y, int color, int room) {
-        float fit = Math.min(0.75f, room / (float) Math.max(1, font.width(text)));
+        float fit = Math.min(TEXT, room / (float) Math.max(1, font.width(text)));
         g.pose().pushMatrix();
         g.pose().translate(x, y + 3);
         g.pose().scale(fit, fit);

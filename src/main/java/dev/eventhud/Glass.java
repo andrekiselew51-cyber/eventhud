@@ -7,11 +7,13 @@ import net.minecraft.client.gui.GuiGraphics;
 class Glass {
     /** Тёмный режим меню (в стиле современных читов): без стекла, плотные тёмные плиты и тонкая кромка. */
     static boolean dark;
+    /** 0 — оранжевая тёмная тема, 1 — болотная. */
+    static int palette;
 
     private static int darkFill(int w, int fill) {
-        if (w > 300) return 0xFF0E0E12;
+        if (w > 300) return palette == 1 ? 0xFF0C120C : 0xFF0E0E12;
         float a = (fill >>> 24) / 255f * 0.6f;
-        int base = 0x16161C, rgb = fill & 0xFFFFFF, out = 0xFF000000;
+        int base = palette == 1 ? 0x151D14 : 0x16161C, rgb = fill & 0xFFFFFF, out = 0xFF000000;
         for (int sh = 16; sh >= 0; sh -= 8) {
             int b = (base >> sh) & 255, c = (rgb >> sh) & 255;
             out |= (int) (b + (c - b) * a) << sh;
@@ -40,7 +42,7 @@ class Glass {
     static void pane(GuiGraphics g, int x, int y, int w, int h, int r, int fill) {
         r = Math.min(r, Math.min(w, h) / 2);
         if (dark) {
-            round(g, x - 1, y - 1, w + 2, h + 2, r + 1, 0xFF26262E);
+            round(g, x - 1, y - 1, w + 2, h + 2, r + 1, palette == 1 ? 0xFF2B3D27 : 0xFF26262E);
             round(g, x, y, w, h, r, darkFill(w, fill));
             return;
         }

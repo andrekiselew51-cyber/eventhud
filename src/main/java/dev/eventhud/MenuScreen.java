@@ -533,6 +533,8 @@ public class MenuScreen extends Screen {
         String[] themes = {"тёмное", "стекло", "3D", "неон", "аврора", "мороз", "объём", "новогоднее",
                 "космос", "сакура", "ночной неон", "чистый", "жидкое стекло"};
         toggle(MENU, "Тёмное меню (оранжевое)", () -> c.wexMenu, () -> c.wexMenu = !c.wexMenu);
+        cycle(MENU, "Цвет меню", new String[]{"оранжевый", "болотный"}, () -> c.menuPalette, i -> c.menuPalette = i);
+        cycle(MENU, "Размер текста", new String[]{"маленький", "средний", "большой"}, () -> c.menuSize, i -> c.menuSize = i);
         toggle(MENU, "Значки", () -> c.menuIcons, () -> { c.menuIcons = !c.menuIcons; rebuildWidgets(); });
         cycle(MENU, "Стиль меню", themes, () -> c.menuTheme, i -> c.menuTheme = i);
         slider(MENU, "Непрозрачность", 0.3, 1, c.menuOpacity, v -> c.menuOpacity = v);
