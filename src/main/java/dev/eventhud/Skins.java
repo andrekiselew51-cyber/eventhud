@@ -7,9 +7,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** Небо, скины меча и крыльев. Всё видно только тебе. */
 public class Skins {
-    static final String[] SKY = {"обычное", "закат", "ночь со звёздами", "розовое", "кровавое", "мятное", "космос", "радуга"};
-    private static final int[] TOP = {0, 0x3B2A6B, 0x050A24, 0xF58FD0, 0x4A0A0A, 0x4FD8B0, 0x0B0018, 0};
-    private static final int[] HORIZON = {0, 0xFF8A4A, 0x14204A, 0xFFD1EC, 0xB02818, 0xCFFFEA, 0x2A0A4A, 0};
+    static final String[] SKY = {"обычное", "закат", "ночь со звёздами", "розовое", "кровавое", "мятное", "космос", "радуга", "рассвет", "ясное", "сумерки", "аврора", "океан", "лава", "лаванда", "золотое", "чёрное", "изумрудное", "сакура", "киберпанк", "снежное", "полночь", "туман", "персиковое"};
+    private static final int[] TOP = {0, 0x3B2A6B, 0x050A24, 0xF58FD0, 0x4A0A0A, 0x4FD8B0, 0x0B0018, 0, 0x5B6FC4, 0x2A7BFF, 0x1E1B4A, 0x031A22, 0x063A6B, 0x2A0500, 0x7A6AD8, 0xC98A16, 0x000000, 0x04402C, 0xE88AB4, 0x1A0540, 0x9FB8D0, 0x000010, 0x6E7888, 0xF08A6A};
+    private static final int[] HORIZON = {0, 0xFF8A4A, 0x14204A, 0xFFD1EC, 0xB02818, 0xCFFFEA, 0x2A0A4A, 0, 0xFFC9A0, 0xA8E0FF, 0x9A5A9E, 0x1FAF7A, 0x3FC4D8, 0xFF6A00, 0xE4D4FF, 0xFFE7A0, 0x101018, 0x5CF0A0, 0xFFE4EE, 0xFF2FA8, 0xF2F7FF, 0x1A2A60, 0xC4CAD4, 0xFFE0B8};
 
     static final String[] SWORD = {"обычный", "огненный", "ледяной", "аметист", "неон", "кровавый",
             "золотой", "изумруд", "галактика", "бездна",
@@ -56,9 +56,17 @@ public class Skins {
         return i == 7 ? rainbow(0.35f, 1f) : HORIZON[i];
     }
 
+    static boolean hasStars(int i) {
+        return i == 2 || i == 6 || i == 10 || i == 11 || i == 16 || i == 19 || i == 21;
+    }
+
+    static int previewTop(int i) { return i == 0 ? 0x78A7FF : i == 7 ? rainbow(0.6f, 0.9f) : TOP[i]; }
+
+    static int previewHorizon(int i) { return i == 0 ? 0xC0D8FF : i == 7 ? rainbow(0.35f, 1f) : HORIZON[i]; }
+
     public static float stars(float original) {
         int i = skyIndex();
-        return i == 2 || i == 6 ? 1f : original;
+        return hasStars(i) ? 1f : original;
     }
 
     private static int rainbow(float saturation, float light) {

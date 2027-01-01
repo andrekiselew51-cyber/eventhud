@@ -187,6 +187,11 @@ class ClickGui extends MenuScreen {
         int accent = Glass.dark ? swamp(0xFFFF7A1A, 0xFF93B84A) : UI.accent(), soft = accent & 0xFFFFFF;
         window(g, font, left, top, wide, tall, find.isEmpty() ? side : -1, mouseX, mouseY, accent, soft, this::busy);
         g.drawString(font, "§l" + (find.isEmpty() ? SIDE[side] : "Найдено"), left + 10, top + 33, 0xFFFFFFFF, false);
+        if (gallery()) {
+            boolean over = onGallery(mouseX, mouseY);
+            Glass.pane(g, left + 70, top + 28, 130, 16, 7, over ? 0x60000000 | soft : 0x40000000 | soft);
+            small(g, side == 2 ? "§lНебо с картинками ›" : "§lГардероб с картинками ›", left + 76, top + 32, 0xFFFFFFFF, 118);
+        }
         Glass.pane(g, left + wide - 130, top + 28, 124, 16, 7, 0x20FFFFFF);
 
         g.enableScissor(left, top + HEAD - 2, left + wide, top + tall - 3);
@@ -346,9 +351,20 @@ class ClickGui extends MenuScreen {
                 }
             return true;
         }
+        if (gallery() && onGallery(mx, my)) {
+            minecraft.setScreen(new TileScreen(side == 2));
+            return true;
+        }
         int tab = tabAt(font, left, top, wide, mx, my);
         if (tab >= 0) { go(minecraft, this, tab); return true; }
         return super.mouseClicked(event, twice);
+    }
+
+    // на вкладках «Визуал» и «Образ» — кнопка выбора по картинкам
+    private static boolean gallery() { return find.isEmpty() && (side == 2 || side == 3); }
+
+    private boolean onGallery(double mx, double my) {
+        return mx >= left + 70 && mx < left + 200 && my >= top + 28 && my < top + 44;
     }
 
     @Override
