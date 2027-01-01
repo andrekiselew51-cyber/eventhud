@@ -66,7 +66,7 @@ public class Hud {
         for (var other : mc.level.players()) {
             if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
             var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
-            if (!me.hasLineOfSight(other)) {
+            if (!bodySeen(me, other)) {
                 if (!nameSeen(me, other)) continue;
                 // за стеной виден только ник, поэтому целимся в него
                 to = other.getPosition(part).add(0, other.getBbHeight() + 0.5, 0).subtract(eye);
@@ -81,13 +81,23 @@ public class Hud {
         }
     }
 
-    // крупная белая стрелка у края прицела — как в видео с читами, но рисуется
+    // видно, если блоки не закрывают голову, тело или ноги (сквозь стекло тоже видно)
+    private static boolean bodySeen(net.minecraft.world.entity.player.Player me,
+                                    net.minecraft.world.entity.player.Player other) {
+        double h = other.getBbHeight();
+        for (double part : new double[]{0.9, 0.5, 0.15})
+            if (me.hasLineOfSight(other, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, other.getY() + h * part)) return true;
+        return false;
+    }
+
+    // маленькая белая стрелка у прицела — как в видео с читами, но рисуется
     // только для тех, кого seenArrows() уже признал видимым (см. правила выше)
     private static void bigArrow(GuiGraphics g) {
-        for (int i = 0; i < 11; i++) {
-            int half = 11 - i;
-            g.fill(-half - 2, -58 + i, half + 2, -57 + i, 0xB0000000);
-            g.fill(-half, -58 + i, half, -57 + i, 0xFFFFFFFF);
+        for (int i = 0; i < 6; i++) {
+            int half = 6 - i;
+            g.fill(-half - 1, -36 + i, half + 1, -35 + i, 0xB0000000);
+            g.fill(-half, -36 + i, half, -35 + i, 0xFFFFFFFF);
         }
     }
 
