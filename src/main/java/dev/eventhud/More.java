@@ -67,7 +67,7 @@ public class More {
             g.drawCenteredString(mc.font, t, g.guiWidth() / 2, top + 3, color);
             Style.end(g);
         }
-        if (c.effects) {
+        if (c.effects && !c.cardHud) {
             Style.begin(g, "effects", 2, g.guiHeight() / 2f - 30);
             color = Style.color(Config.COLORS[c.color]);
             int y = g.guiHeight() / 2 - 30;

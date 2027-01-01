@@ -14,7 +14,7 @@ public class Extras {
         g.pose().pushMatrix();
         g.pose().translate(c.infoX, c.infoY);
         var lines = new java.util.ArrayList<String>();
-        if (c.fps) {
+        if (c.fps && !c.cardHud) {
             var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
             if (!c.watermark) // иначе они уже есть в полоске сверху
                 lines.add("FPS " + mc.getFps() + "  Пинг " + (info == null ? 0 : info.getLatency()));

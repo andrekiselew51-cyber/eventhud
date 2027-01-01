@@ -48,6 +48,7 @@ public class EventHud implements ClientModInitializer {
         Binds.register(cat);
         Looks.register();
         CheatHud.register();
+        CardHud.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("eventhud", "marks"), (g, delta) -> draw(g, delta));
     }
 

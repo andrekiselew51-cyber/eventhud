@@ -63,15 +63,14 @@ class CheatHud {
         Minecraft mc = Minecraft.getInstance();
         Config c = Config.INSTANCE;
         if (mc.player == null || mc.options.hideGui) return;
-        if (c.moduleList && mc.screen == null) list(g, mc, c);
+        if (c.moduleList && !c.cardHud && mc.screen == null) list(g, mc, c);
     }
 
     private static final ArrayList<String> on = new ArrayList<>();
     private static final Comparator<String> BY_WIDTH =
             Comparator.comparingInt((String s) -> Minecraft.getInstance().font.width(s)).reversed();
 
-    // в правом нижнем углу, самые длинные сверху
-    private static void list(GuiGraphics g, Minecraft mc, Config c) {
+    static java.util.List<String> enabled(Config c) {
         on.clear();
         add(c.turboSaved != null, "Турбо FPS");
         add(c.noSky, "Без неба");
@@ -89,6 +88,12 @@ class CheatHud {
         add(c.wings, "Крылья");
         add(c.halo, "Нимб");
         add(c.trail, "След");
+        return on;
+    }
+
+    // в правом нижнем углу, самые длинные сверху
+    private static void list(GuiGraphics g, Minecraft mc, Config c) {
+        enabled(c);
         on.sort(BY_WIDTH);
         int y = g.guiHeight() - 4 - on.size() * 11;
         for (int i = 0; i < on.size(); i++, y += 11) {

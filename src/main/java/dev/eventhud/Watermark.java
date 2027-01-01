@@ -13,7 +13,7 @@ class Watermark {
 
     private static void draw(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Config.INSTANCE.watermark || mc.player == null || mc.options.hideGui) return;
+        if (!Config.INSTANCE.watermark || Config.INSTANCE.cardHud || mc.player == null || mc.options.hideGui) return;
         var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
         String text = mc.getFps() + " FPS  |  " + (info == null ? 0 : info.getLatency()) + " мс";
         int accent = UI.accent();

@@ -51,7 +51,7 @@ public class Config {
     public Turbo.Saved turboSaved; // не null, пока включён турбо-режим
     public boolean noGrass;
     public int hudStyle;
-    public boolean watermark = true;
+    public boolean watermark = true, cardHud = true;
     public double menuText = 0.9;
     public boolean noSwordSkin, noGlint;
     public boolean shiftSweep = true;

@@ -423,6 +423,7 @@ public class MenuScreen extends Screen {
         toggle(COSMETIC, "Нимб", () -> c.halo, () -> c.halo = !c.halo);
         toggle(COSMETIC, "След за игроком", () -> c.trail, () -> c.trail = !c.trail);
 
+        toggle(HUD, "Клиентский HUD", () -> c.cardHud, () -> c.cardHud = !c.cardHud);
         toggle(HUD, "GPS", () -> c.gps, () -> c.gps = !c.gps);
         toggle(HUD, "Счётчик зелий", () -> c.potions, () -> c.potions = !c.potions);
         toggle(HUD, "Инфо о еде", () -> c.foodInfo, () -> c.foodInfo = !c.foodInfo);
