@@ -408,6 +408,14 @@ public class MenuScreen extends Screen {
         cycle(COSMETIC, "Очки", GearLayer.GLASSES, () -> c.glasses, i -> c.glasses = i);
         cycle(COSMETIC, "Шарф", GearLayer.SCARVES, () -> c.scarf, i -> c.scarf = i);
         cycle(COSMETIC, "Хвост", GearLayer.TAILS, () -> c.tail, i -> c.tail = i);
+        toggle(CLIENT, "Цена за штуку (/ah)", () -> c.unitPrice, () -> c.unitPrice = !c.unitPrice);
+        toggle(CLIENT, "Дешёвые зелёным (/ah)", () -> c.cheapGreen, () -> c.cheapGreen = !c.cheapGreen);
+        slider(CLIENT, "Дешевле на, %", 5, 60, c.cheapPercent, v -> c.cheapPercent = (int) Math.round(v));
+        toggle(CLIENT, "Таймеры предметов", () -> c.itemTimers, () -> c.itemTimers = !c.itemTimers);
+        slider(CLIENT, "Трапка, сек", 0, 60, c.trapSeconds, v -> c.trapSeconds = (int) Math.round(v));
+        slider(CLIENT, "Пласт, сек", 0, 60, c.layerSeconds, v -> c.layerSeconds = (int) Math.round(v));
+        slider(CLIENT, "Явная пыль, сек", 0, 60, c.dustSeconds, v -> c.dustSeconds = (int) Math.round(v));
+        slider(CLIENT, "Дезориентация, сек", 0, 60, c.disorientSeconds, v -> c.disorientSeconds = (int) Math.round(v));
         toggle(CLIENT, "Быстрый сундук", () -> c.shiftSweep, () -> c.shiftSweep = !c.shiftSweep);
         toggle(CLIENT, "Просмотр шалкера", () -> c.shulkerView, () -> c.shulkerView = !c.shulkerView);
         toggle(CLIENT, "Таймер динамита", () -> c.tntTimer, () -> c.tntTimer = !c.tntTimer);

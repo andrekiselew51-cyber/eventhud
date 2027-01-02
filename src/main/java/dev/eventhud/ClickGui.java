@@ -27,6 +27,8 @@ class ClickGui extends MenuScreen {
     private record Group(String title, String... labels) {}
     private static final Group[] GROUPS = {
             new Group("Arrows", "Arrows", "Вид Arrows", "Цвет Arrows"),
+            new Group("SpookyTime", "Цена за штуку (/ah)", "Дешёвые зелёным (/ah)", "Дешевле на, %", "Таймеры предметов",
+                    "Трапка, сек", "Пласт, сек", "Явная пыль, сек", "Дезориентация, сек"),
             new Group("Зум", "Сила зума", "Плавный зум", "Зум колёсиком"),
             new Group("Кольцо цели", "Кольцо цели", "Вид кольца"),
             new Group("Круги прыжка", "Круги при прыжке", "Вид кругов"),

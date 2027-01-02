@@ -26,7 +26,7 @@ public class More {
             String t = message.getString();
             if (!overlay) Feed.on(t);
             String low = t.toLowerCase();
-            if (overlay || !(low.contains("ивент") || low.contains("аирдроп") || low.contains("event"))) return;
+            if (overlay || Feed.kind(low) != 1) return;
             Events.add(t);
             events.addFirst(LocalTime.now().format(TIME) + " " + t);
             while (events.size() > 5) events.removeLast();

@@ -29,7 +29,8 @@ final class Feed {
     static int kind(String low) {
         if (low.contains("маяк") || low.contains("beacon")) return 3;
         if (low.contains("шахт")) return 2;
-        if (low.contains("ивент") || low.contains("event") || low.contains("аирдроп") || low.contains("airdrop")) return 1;
+        if (low.contains("ивент") || low.contains("event") || low.contains("аирдроп") || low.contains("airdrop")
+                || low.contains("гейзер") || low.contains("кладбищ") || low.contains("дед мороз")) return 1;
         return 0;
     }
 
