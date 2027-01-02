@@ -450,6 +450,7 @@ public class MenuScreen extends Screen {
         toggle(HUD, "Arrows", () -> c.arrows, () -> c.arrows = !c.arrows);
         cycle(HUD, "Вид Arrows", Hud.ARROW_STYLES, () -> c.arrowStyle, i -> c.arrowStyle = i);
         cycle(HUD, "Цвет Arrows", Hud.ARROW_COLORS, () -> c.arrowColor, i -> c.arrowColor = i);
+        slider(HUD, "Память Arrows, сек", 0, 20, c.arrowMemory, v -> c.arrowMemory = (int) Math.round(v));
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
         toggle(HUD, "CPS", () -> c.cps, () -> c.cps = !c.cps);

@@ -39,7 +39,7 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(cx, cy);
             g.pose().rotate((float) Math.toRadians(angle));
-            arrow(g);
+            arrow(g, 1);
             g.pose().popMatrix();
         });
         seenArrows(g, mc, delta, shown);
@@ -80,7 +80,36 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
             g.pose().rotate((float) Math.atan2(x, y));
-            arrow(g);
+            arrow(g, 1);
+            g.pose().popMatrix();
+            seenAt.put(other.getUUID(), new Seen(other.getPosition(part), System.currentTimeMillis(), mc.level));
+            shown.add(other.getUUID());
+        }
+        remembered(g, mc, eye, me.getViewYRot(part), shown);
+    }
+
+    /** Где игрока видели в последний раз. Место не обновляется, пока ты снова его не увидишь. */
+    private record Seen(net.minecraft.world.phys.Vec3 at, long time, net.minecraft.world.level.Level level) {}
+
+    private static final java.util.HashMap<java.util.UUID, Seen> seenAt = new java.util.HashMap<>();
+
+    // отвернулся — стрелка ещё несколько секунд показывает на то место и плавно гаснет
+    private static void remembered(GuiGraphics g, Minecraft mc, net.minecraft.world.phys.Vec3 eye, float yaw,
+                                   java.util.Set<java.util.UUID> shown) {
+        long now = System.currentTimeMillis(), keep = Config.INSTANCE.arrowMemory * 1000L;
+        var it = seenAt.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            var seen = e.getValue();
+            long age = now - seen.time();
+            if (age >= keep || seen.level() != mc.level) { it.remove(); continue; }
+            if (shown.contains(e.getKey())) continue;
+            double angle = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(
+                    Math.atan2(-(seen.at().x - eye.x), seen.at().z - eye.z)) - yaw);
+            g.pose().pushMatrix();
+            g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
+            g.pose().rotate((float) Math.toRadians(angle));
+            arrow(g, 0.75f * Math.min(1f, (keep - age) / 1500f));
             g.pose().popMatrix();
         }
     }
@@ -151,7 +180,7 @@ public class Hud {
     private static final int[] ARROW_RGB = {0xFF29E0FF, 0xFFFFFFFF, 0xFF4CFF3B, 0xFFFF3DB8, 0xFFFFE600, 0xFFFF2D2D, 0xFFB14CFF};
 
     // гладкая стрелка из картинки на кольце вокруг прицела, остриём наружу
-    private static void arrow(GuiGraphics g) {
+    private static void arrow(GuiGraphics g, float alpha) {
         Config c = Config.INSTANCE;
         int style = Math.floorMod(c.arrowStyle, ARROW_STYLES.length);
         int i = Math.floorMod(c.arrowColor, ARROW_COLORS.length);
@@ -159,7 +188,7 @@ public class Hud {
                 : 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f, 0.85f, 1f);
         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("eventhud", "textures/arrow/" + style + ".png"),
-                -10, -68, 0, 0, 20, 20, 64, 64, 64, 64, color);
+                -10, -68, 0, 0, 20, 20, 64, 64, 64, 64, (int) (alpha * 255) << 24 | color & 0xFFFFFF);
     }
 
     private static void compass(GuiGraphics g, Minecraft mc) {

@@ -18,7 +18,7 @@ public class Config {
     public int color, timerMinutes;
     public int sky, swordSkin, wingStyle;
     public boolean toggleSneak, noHurtCam, noFire, noRain, ram, light, server;
-    public int arrowStyle, arrowColor;
+    public int arrowStyle, arrowColor, arrowMemory = 8;
     public boolean unitPrice = true, cheapGreen = true, itemTimers = true;
     public int cheapPercent = 20, trapSeconds, layerSeconds, dustSeconds, disorientSeconds;
     public boolean arrows = true, compass = true, counters = true, smoothZoom = true;
