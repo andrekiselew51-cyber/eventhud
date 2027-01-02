@@ -39,10 +39,9 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(cx, cy);
             g.pose().rotate((float) Math.toRadians(angle));
-            arrow(g, ARROW);
+            arrow(g);
             g.pose().popMatrix();
         });
-        friendArrows(g, mc, delta, cx, cy, shown);
         seenArrows(g, mc, delta, shown);
     }
 
@@ -81,7 +80,7 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
             g.pose().rotate((float) Math.atan2(x, y));
-            arrow(g, ARROW);
+            arrow(g);
             g.pose().popMatrix();
         }
     }
@@ -147,64 +146,20 @@ public class Hud {
         Style.end(g);
     }
 
-    private static final int ARROW = 0xFFE6F4FF;
+    static final String[] ARROW_STYLES = {"стрела", "треугольник", "галочка", "игла"};
+    static final String[] ARROW_COLORS = {"голубой", "белый", "салатовый", "розовый", "жёлтый", "красный", "фиолетовый", "радуга"};
+    private static final int[] ARROW_RGB = {0xFF29E0FF, 0xFFFFFFFF, 0xFF4CFF3B, 0xFFFF3DB8, 0xFFFFE600, 0xFFFF2D2D, 0xFFB14CFF};
 
-    // светящийся треугольник на кольце вокруг прицела, остриём наружу
-    private static void arrow(GuiGraphics g, int color) {
-        for (int i = 0; i < 9; i++) { // мягкое свечение
-            int half = i * 2 / 3 + 2;
-            g.fill(-half, -65 + i, half, -64 + i, 0x404FA8FF);
-        }
-        for (int i = 0; i < 7; i++) {
-            int half = i * 2 / 3 + 1;
-            g.fill(-half, -63 + i, half, -62 + i, color);
-        }
-    }
-
-    /**
-     * Друзья, которых ты сам добавил: зелёная стрелка и ник, даже если полоса локатора выключена.
-     * Только те, кого клиент и так видит рядом; на остальных игроков такие стрелки не ставятся.
-     */
-    private static String friendsRaw;
-    private static final java.util.HashSet<String> friendsCache = new java.util.HashSet<>();
-
-    // Строка друзей разбирается заново только когда она реально поменялась,
-    // а не на каждом кадре (раньше тут был split+HashSet при каждой отрисовке).
-    private static java.util.Set<String> friendNames() {
-        String raw = Config.INSTANCE.friends;
-        if (!raw.equals(friendsRaw)) {
-            friendsRaw = raw;
-            friendsCache.clear();
-            for (String name : raw.toLowerCase(java.util.Locale.ROOT).split("[, ]+"))
-                if (!name.isBlank()) friendsCache.add(name);
-        }
-        return friendsCache;
-    }
-
-    private static void friendArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta, int cx, int cy,
-                                     java.util.Set<java.util.UUID> shown) {
-        var friends = friendNames();
-        var looks = Config.INSTANCE.friendLooks;
-        if (friends.isEmpty() && looks.isEmpty()) return;
-        float part = delta.getGameTimeDeltaPartialTick(true);
-        var eye = mc.gameRenderer.getMainCamera().position();
-        float yaw = mc.getCameraEntity().getViewYRot(part);
-        for (var other : mc.level.players()) {
-            String name = other.getName().getString().toLowerCase(java.util.Locale.ROOT);
-            if (other == mc.player || other.isInvisible() || shown.contains(other.getUUID())
-                    || !(friends.contains(name) || looks.containsKey(name))) continue;
-            var at = other.getPosition(part);
-            double angle = Math.toRadians(net.minecraft.util.Mth.wrapDegrees(
-                    (float) Math.toDegrees(Math.atan2(-(at.x - eye.x), at.z - eye.z)) - yaw));
-            g.pose().pushMatrix();
-            g.pose().translate(cx, cy);
-            g.pose().rotate((float) angle);
-            arrow(g, 0xFF55FF7A);
-            shown.add(other.getUUID());
-            g.pose().popMatrix();
-            g.drawCenteredString(mc.font, name + " " + (int) at.distanceTo(eye) + " м",
-                    cx + (int) (Math.sin(angle) * 82), cy - 4 - (int) (Math.cos(angle) * 78), 0xFF55FF7A);
-        }
+    // гладкая стрелка из картинки на кольце вокруг прицела, остриём наружу
+    private static void arrow(GuiGraphics g) {
+        Config c = Config.INSTANCE;
+        int style = Math.floorMod(c.arrowStyle, ARROW_STYLES.length);
+        int i = Math.floorMod(c.arrowColor, ARROW_COLORS.length);
+        int color = i < ARROW_RGB.length ? ARROW_RGB[i]
+                : 0xFF000000 | java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f, 0.85f, 1f);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("eventhud", "textures/arrow/" + style + ".png"),
+                -10, -68, 0, 0, 20, 20, 64, 64, 64, 64, color);
     }
 
     private static void compass(GuiGraphics g, Minecraft mc) {

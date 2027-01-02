@@ -18,6 +18,7 @@ public class Config {
     public int color, timerMinutes;
     public int sky, swordSkin, wingStyle;
     public boolean toggleSneak, noHurtCam, noFire, noRain, ram, light, server;
+    public int arrowStyle, arrowColor;
     public boolean arrows = true, compass = true, counters = true, smoothZoom = true;
     public double zoomPower = 4;
     public boolean lowHp = true, hitMarker = true, blockName = true, netherCoords = true, freeSlots, session;

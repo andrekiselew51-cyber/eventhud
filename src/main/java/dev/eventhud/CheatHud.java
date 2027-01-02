@@ -63,7 +63,7 @@ class CheatHud {
         add(c.noRain, "Без дождя");
         add(c.noFire, "Без огня");
         add(c.noHurtCam, "Без тряски");
-        add(c.arrows, "Стрелки вокруг прицела");
+        add(c.arrows, "Arrows");
         add(c.seenModel, "Моделька видимого");
         add(c.targetInfo, "Кто под прицелом");
         add(c.targetRing, "Кольцо цели");

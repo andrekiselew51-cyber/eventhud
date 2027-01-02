@@ -26,6 +26,7 @@ class ClickGui extends MenuScreen {
     /** Карточка: название и подписи настроек, которые в неё входят (до двоеточия). */
     private record Group(String title, String... labels) {}
     private static final Group[] GROUPS = {
+            new Group("Arrows", "Arrows", "Вид Arrows", "Цвет Arrows"),
             new Group("Зум", "Сила зума", "Плавный зум", "Зум колёсиком"),
             new Group("Кольцо цели", "Кольцо цели", "Вид кольца"),
             new Group("Круги прыжка", "Круги при прыжке", "Вид кругов"),

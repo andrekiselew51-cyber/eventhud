@@ -438,7 +438,9 @@ public class MenuScreen extends Screen {
         toggle(VISUAL, "Круги при прыжке", () -> c.jumpCircles, () -> c.jumpCircles = !c.jumpCircles);
         cycle(VISUAL, "Вид кругов", CheatHud.CIRCLES, () -> c.circleStyle, i -> c.circleStyle = i);
         toggle(HUD, "Моделька видимого", () -> c.seenModel, () -> c.seenModel = !c.seenModel);
-        toggle(HUD, "Стрелки вокруг прицела", () -> c.arrows, () -> c.arrows = !c.arrows);
+        toggle(HUD, "Arrows", () -> c.arrows, () -> c.arrows = !c.arrows);
+        cycle(HUD, "Вид Arrows", Hud.ARROW_STYLES, () -> c.arrowStyle, i -> c.arrowStyle = i);
+        cycle(HUD, "Цвет Arrows", Hud.ARROW_COLORS, () -> c.arrowColor, i -> c.arrowColor = i);
         toggle(HUD, "Компас", () -> c.compass, () -> c.compass = !c.compass);
         toggle(HUD, "Счётчики предметов", () -> c.counters, () -> c.counters = !c.counters);
         toggle(HUD, "CPS", () -> c.cps, () -> c.cps = !c.cps);
@@ -810,7 +812,7 @@ public class MenuScreen extends Screen {
     static final java.util.Map<String, String> HINTS = java.util.Map.ofEntries(
             java.util.Map.entry("GPS", "Карточка с координатами и направлением"),
             java.util.Map.entry("Стрелка GPS", "V — метка, куда смотришь; H — к ивенту"),
-            java.util.Map.entry("Стрелки вокруг прицела", "Видимые игроки, друзья и полоса локатора"),
+            java.util.Map.entry("Arrows", "Видимые игроки и полоса локатора"),
             java.util.Map.entry("Плавные чанки, сек", "Новые участки мира появляются плавно"),
             java.util.Map.entry("FPS: слабый ПК", "Уменьшает дальность и частицы в настройках игры"),
             java.util.Map.entry("Турбо FPS", "Трава, частицы, листва и мелочь. Дальность не меняется"),
