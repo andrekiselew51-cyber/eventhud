@@ -11,7 +11,6 @@ import net.minecraft.world.item.Items;
 public class Hud {
     static void draw(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
         Config c = Config.INSTANCE;
-        if (c.seenArrows) seenArrows(g, mc, delta);
         if (c.seenModel) seenModel(g, mc, delta);
         if (c.arrows) arrows(g, mc, delta);
         if (c.compass) {
@@ -40,17 +39,19 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(cx, cy);
             g.pose().rotate((float) Math.toRadians(angle));
-            arrow(g, UI.accent());
+            arrow(g, ARROW);
             g.pose().popMatrix();
         });
         friendArrows(g, mc, delta, cx, cy, shown);
+        seenArrows(g, mc, delta, shown);
     }
 
     /**
      * Стрелка только на того, что сейчас есть у тебя на экране: сам игрок или его ник, который игра
      * и так показывает сквозь стены. Не за спиной, не невидимый и не крадущийся.
      */
-    private static void seenArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta) {
+    private static void seenArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta,
+                                   java.util.Set<java.util.UUID> shown) {
         var me = mc.player;
         if (me == null || mc.level == null || mc.getCameraEntity() != me || !mc.options.getCameraType().isFirstPerson())
             return;
@@ -65,6 +66,7 @@ public class Hud {
         double wide = tall * g.guiWidth() / g.guiHeight();
         for (var other : mc.level.players()) {
             if (other == me || other.isInvisible() || other.isSpectator() || other.isCrouching()) continue;
+            if (shown.contains(other.getUUID())) continue; // стрелка на него уже есть
             var to = other.getPosition(part).add(0, other.getBbHeight() / 2, 0).subtract(eye);
             // дешёвая проверка «на экране ли» раньше дорогих лучей
             var head = to.add(0, other.getBbHeight() / 2 + 0.5, 0);
@@ -79,7 +81,7 @@ public class Hud {
             g.pose().pushMatrix();
             g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2);
             g.pose().rotate((float) Math.atan2(x, y));
-            bigArrow(g);
+            arrow(g, ARROW);
             g.pose().popMatrix();
         }
     }
@@ -99,16 +101,6 @@ public class Hud {
             if (me.hasLineOfSight(other, net.minecraft.world.level.ClipContext.Block.VISUAL,
                     net.minecraft.world.level.ClipContext.Fluid.NONE, other.getY() + h * part)) return true;
         return false;
-    }
-
-    // маленькая белая стрелка у прицела — как в видео с читами, но рисуется
-    // только для тех, кого seenArrows() уже признал видимым (см. правила выше)
-    private static void bigArrow(GuiGraphics g) {
-        for (int i = 0; i < 6; i++) {
-            int half = 6 - i;
-            g.fill(-half - 1, -36 + i, half + 1, -35 + i, 0xB0000000);
-            g.fill(-half, -36 + i, half, -35 + i, 0xFFFFFFFF);
-        }
     }
 
     /** Те же правила, по которым игра рисует ник над игроком. */
@@ -155,9 +147,18 @@ public class Hud {
         Style.end(g);
     }
 
+    private static final int ARROW = 0xFFE6F4FF;
+
+    // светящийся треугольник на кольце вокруг прицела, остриём наружу
     private static void arrow(GuiGraphics g, int color) {
-        for (int i = 0; i < 6; i++) g.fill(-i - 1, -31 + i, i + 1, -30 + i, 0xA0000000);
-        for (int i = 0; i < 5; i++) g.fill(-i, -30 + i, i, -29 + i, color);
+        for (int i = 0; i < 9; i++) { // мягкое свечение
+            int half = i * 2 / 3 + 2;
+            g.fill(-half, -65 + i, half, -64 + i, 0x404FA8FF);
+        }
+        for (int i = 0; i < 7; i++) {
+            int half = i * 2 / 3 + 1;
+            g.fill(-half, -63 + i, half, -62 + i, color);
+        }
     }
 
     /**
@@ -199,9 +200,10 @@ public class Hud {
             g.pose().translate(cx, cy);
             g.pose().rotate((float) angle);
             arrow(g, 0xFF55FF7A);
+            shown.add(other.getUUID());
             g.pose().popMatrix();
             g.drawCenteredString(mc.font, name + " " + (int) at.distanceTo(eye) + " м",
-                    cx + (int) (Math.sin(angle) * 48), cy - 4 - (int) (Math.cos(angle) * 44), 0xFF55FF7A);
+                    cx + (int) (Math.sin(angle) * 82), cy - 4 - (int) (Math.cos(angle) * 78), 0xFF55FF7A);
         }
     }
 
