@@ -52,11 +52,13 @@ public class Hud {
     private static void seenArrows(GuiGraphics g, Minecraft mc, DeltaTracker delta,
                                    java.util.Set<java.util.UUID> shown) {
         var me = mc.player;
-        if (me == null || mc.level == null || mc.getCameraEntity() != me || !mc.options.getCameraType().isFirstPerson())
+        if (me == null || mc.level == null || mc.getCameraEntity() != me)
             return;
         float part = delta.getGameTimeDeltaPartialTick(true);
         var eye = mc.gameRenderer.getMainCamera().position();
-        var forward = me.getViewVector(part);
+        // вид спереди (F5 дважды) смотрит в обратную сторону
+        boolean mirrored = mc.options.getCameraType().isMirrored();
+        var forward = mirrored ? me.getViewVector(part).reverse() : me.getViewVector(part);
         var right = forward.cross(new net.minecraft.world.phys.Vec3(0, 1, 0));
         if (right.lengthSqr() < 1.0E-6) return; // смотрим строго вверх или вниз
         right = right.normalize();
@@ -85,7 +87,7 @@ public class Hud {
             seenAt.put(other.getUUID(), new Seen(other.getPosition(part), System.currentTimeMillis(), mc.level));
             shown.add(other.getUUID());
         }
-        remembered(g, mc, eye, me.getViewYRot(part), shown);
+        remembered(g, mc, eye, me.getViewYRot(part) + (mirrored ? 180 : 0), shown);
     }
 
     /** Где игрока видели в последний раз. Место не обновляется, пока ты снова его не увидишь. */
