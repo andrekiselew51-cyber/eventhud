@@ -357,7 +357,8 @@ public class MenuScreen extends Screen {
         cycle(SWORD, "Скин щита", Skins.SMALL, () -> c.shieldSkin, i -> c.shieldSkin = i);
         cycle(SWORD, "Скин тотема", Skins.SMALL, () -> c.totemSkin, i -> c.totemSkin = i);
         slider(SWORD, "Сила анимации", 0.3, 2, c.swingPower, v -> c.swingPower = v);
-        slider(SWORD, "Скорость взмаха", 0.25, 3, c.swingSpeed, v -> c.swingSpeed = v);
+        cycle(SWORD, "Скорость анимации", Swords.SPEEDS, Swords::speedIndex, Swords::setSpeed);
+        slider(SWORD, "Скорость точно", 0.25, 3, c.swingSpeed, v -> c.swingSpeed = v);
         slider(SWORD, "Размер меча", 0.5, 2, c.swordSize, v -> c.swordSize = v);
         toggle(SWORD, "Парящий меч", () -> c.swordFloat, () -> c.swordFloat = !c.swordFloat);
         toggle(SWORD, "Без взмаха", () -> c.noSwing, () -> c.noSwing = !c.noSwing);

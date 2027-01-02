@@ -8,6 +8,19 @@ public class Swords {
     static final String[] NAMES = {"обычная", "1.7 блок-удар", "плавный взмах", "срез", "толчок",
             "вниз", "вертушка", "маятник", "обратный", "размах"};
 
+    static final String[] SPEEDS = {"очень медленная", "медленная", "обычная", "быстрая", "очень быстрая"};
+    private static final double[] SPEED = {0.35, 0.6, 1, 1.6, 2.4};
+
+    /** Ближайшая готовая скорость к той, что стоит сейчас. */
+    static int speedIndex() {
+        int best = 0;
+        for (int i = 1; i < SPEED.length; i++)
+            if (Math.abs(SPEED[i] - Config.INSTANCE.swingSpeed) < Math.abs(SPEED[best] - Config.INSTANCE.swingSpeed)) best = i;
+        return best;
+    }
+
+    static void setSpeed(int i) { Config.INSTANCE.swingSpeed = SPEED[Math.floorMod(i, SPEED.length)]; }
+
     /**
      * progress идёт от 0 до 1 за один взмах. Все движения начинаются и кончаются в покое:
      * hit — быстрый удар и мягкий возврат, turn — поворот вбок в начале удара.
@@ -50,8 +63,8 @@ public class Swords {
                 pose.mulPose(Axis.ZP.rotationDegrees(side * hit * 15));
             }
             case 5 -> {
-                pose.translate(0, turn * 0.1f - hit * 0.12f, -hit * 0.2f);
-                pose.mulPose(Axis.XP.rotationDegrees(-hit * 95));
+                pose.translate(-side * hit * 0.1f, turn * 0.15f - hit * 0.32f, -hit * 0.25f);
+                pose.mulPose(Axis.XP.rotationDegrees(-hit * 115));
             }
             case 6 -> {
                 pose.translate(0, wave * 0.08f, -wave * 0.15f);
